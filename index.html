@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>鱮GO! (tanaGo!) - Japanese Traditional Micro Fishing in Sapporo</title>
 <style>
-  /* 画面全体のリセットと中央配置（和紙のベース色に馴染ませる） */
   * {
     box-sizing: border-box;
     margin: 0;
@@ -15,7 +14,7 @@
   html, body {
     width: 100%;
     height: 100%;
-    background-color: #f3efe4; /* 画像の和紙に近い背景色 */
+    background-color: #f3efe4;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -23,17 +22,15 @@
     font-family: "Courier New", Courier, monospace;
   }
 
-  /* 16:9の比率を厳密に維持するステージコンテナ */
   .stage {
     position: relative;
     width: 100vw;
-    height: 56.25vw; /* 16:9 (9 / 16 = 0.5625) */
+    height: 56.25vw;
     max-height: 100vh;
-    max-width: 177.78vh; /* 16:9 (16 / 9 = 1.7778) */
+    max-width: 177.78vh;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   }
 
-  /* メインのロゴ画像 */
   .logo-img {
     width: 100%;
     height: 100%;
@@ -43,23 +40,17 @@
     -webkit-user-drag: none;
   }
 
-  /* 「G」の空間内に配置する Coming soon... */
   .coming-soon {
     position: absolute;
-    /* Gのカーブ内部の空間にピタリと収まる座標（%指定なので画面サイズが変わってもズレません） */
     top: 63%;
     left: 48%;
     transform: translate(-50%, -50%);
-    
-    /* 画面幅に連動するレスポンシブな文字サイズ */
     font-size: clamp(12px, 2.2vw, 32px);
     font-weight: bold;
     letter-spacing: 0.06em;
-    color: #2b2723; /* 真っ黒ではなく墨色に馴染む濃いチャコール */
+    color: #2b2723;
     white-space: nowrap;
     pointer-events: none;
-
-    /* 滑らかな点滅アニメーション */
     animation: blink-smooth 2.2s ease-in-out infinite;
   }
 
@@ -76,10 +67,7 @@
 <body>
 
   <div class="stage">
-    <!-- 保存した画像ファイル名に合わせて src を変更してください -->
-    <img src="logo.png" alt="鱮GO! tanaGo! Japanese Traditional Micro Fishing in Sapporo" class="logo-img">
-    
-    <!-- Gの空間内の点滅テキスト -->
+    <img src="logo.jpg" alt="鱮GO! tanaGo! Japanese Traditional Micro Fishing in Sapporo" class="logo-img">
     <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗...</div>
   </div>
 
