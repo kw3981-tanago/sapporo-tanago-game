@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<!-- ホーム画面に追加した際にアドレスバーを消して全画面アプリ化する設定 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,44 +14,46 @@
     padding: 0;
   }
 
+  /* 下に20%分の和紙色スペースを作り、スクロールでアドレスバーを収納できるようにする */
   html, body {
     width: 100%;
-    height: 100%;
+    min-height: 120vh;
     background-color: #f3efe4;
-    overflow: hidden;
     font-family: "Courier New", Courier, monospace;
+    overscroll-behavior-y: none;
   }
 
-  /* アドレスバーの高さを考慮した動的ビューポート（dvw / dvh）を使用 */
+  /* スクロールしてもロゴ画面は常に画面の定位置に留まる（sticky） */
   .viewport-wrapper {
-    position: fixed;
+    position: sticky;
     top: 0;
     left: 0;
-    width: 100dvw;
+    width: 100vw;
     height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
     background-color: #f3efe4;
+    overflow: hidden;
   }
 
   /* 16:9の比率を厳密に維持するステージ */
   .stage {
     position: relative;
-    width: 100dvw;
-    height: 56.25dvw;
+    width: 100vw;
+    height: 56.25vw;
     max-height: 100dvh;
     max-width: 177.78dvh;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   }
 
-  /* 鮮やかなブルーに変更し、視認性を高めるためごく薄い白フチ（光彩）を追加 */
+  /* 鮮やかなブルーの点滅テキスト */
   .coming-soon {
     position: absolute;
     top: 63%;
     left: 48%;
     transform: translate(-50%, -50%);
-    font-size: min(2.4vw, 4.2vh);
+    font-size: min(2.4vw, 4.2dvh);
     font-weight: bold;
     letter-spacing: 0.06em;
     color: #0066ff;
@@ -62,25 +63,18 @@
     animation: blink-smooth 2.2s ease-in-out infinite;
   }
 
-  /* スマホ縦持ち（portrait）時は強制的に90度回転して横型固定にする */
+  /* スマホ縦持ち（portrait）時は90度回転して横型固定にする */
   @media screen and (orientation: portrait) {
-    .viewport-wrapper {
-      width: 100dvh;
-      height: 100dvw;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(90deg);
-    }
-
     .stage {
       width: 100dvh;
       height: 56.25dvh;
-      max-height: 100dvw;
-      max-width: 177.78dvw;
+      max-height: 100vw;
+      max-width: 177.78vw;
+      transform: rotate(90deg);
     }
 
     .coming-soon {
-      font-size: min(2.4vh, 4.2vw);
+      font-size: min(2.4dvh, 4.2vw);
     }
   }
 
