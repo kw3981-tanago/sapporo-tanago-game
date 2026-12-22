@@ -64,13 +64,13 @@
       pointer-events: none;
     }
 
-    /* 2層目（中間）：タナゴと気泡（丸「O」の周辺エリアに制限） */
+    /* 2層目（中間）：丸「O」の内側（内径）だけに完全に収めたスイム枠 */
     .swim-zone {
       position: absolute;
-      top: 50.5%;
-      left: 72.6%;
-      width: 21%;
-      height: 37.3%;
+      top: 54.5%;
+      left: 72.8%;
+      width: 15.2%;
+      height: 27.0%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
       overflow: hidden;
@@ -78,54 +78,75 @@
       pointer-events: none;
     }
 
+    /* タナゴを70%サイズ（width: 44%）に設定し、3往復後に制止（計9.2秒） */
     .tanago-mover {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 62%;
-      transform: translate(-185%, -55%) scale(0.32);
-      animation: tanagoSwimSequence 6.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      width: 44%;
+      transform: translate(-220%, -55%) scale(0.32);
+      animation: tanagoSwimSequence 9.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
     }
 
     .tanago-canvas {
       width: 100%;
       height: auto;
       display: block;
-      animation: tanagoHover 2.2s ease-in-out 6.8s infinite;
+      animation: tanagoHover 2.2s ease-in-out 9.2s infinite;
     }
 
     @keyframes tanagoSwimSequence {
+      /* 1往復目：左奥から小さく出現 → 手前へ近づきながら右へ抜ける */
       0% {
-        transform: translate(-185%, -55%) scale(0.32) scaleX(1);
+        transform: translate(-220%, -55%) scale(0.32) scaleX(1);
         opacity: 0;
       }
-      6% { opacity: 1; }
-      32% {
-        transform: translate(115%, -45%) scale(1.15) scaleX(1);
+      4% { opacity: 1; }
+      22% {
+        transform: translate(135%, -45%) scale(1.15) scaleX(1);
         opacity: 1;
       }
-      35% {
-        transform: translate(145%, -44%) scale(1.2) scaleX(1);
+      24% {
+        transform: translate(170%, -44%) scale(1.2) scaleX(1);
         opacity: 0;
       }
-      36% {
-        transform: translate(85%, -55%) scale(0.32) scaleX(-1);
+
+      /* 2往復目：左向き反転して右奥から小さく出現 → 手前へ近づきながら左へ抜ける */
+      25% {
+        transform: translate(120%, -55%) scale(0.32) scaleX(-1);
         opacity: 0;
       }
-      42% { opacity: 1; }
-      68% {
-        transform: translate(-215%, -45%) scale(1.15) scaleX(-1);
+      29% { opacity: 1; }
+      47% {
+        transform: translate(-235%, -45%) scale(1.15) scaleX(-1);
         opacity: 1;
       }
-      71% {
-        transform: translate(-245%, -44%) scale(1.2) scaleX(-1);
+      49% {
+        transform: translate(-270%, -44%) scale(1.2) scaleX(-1);
         opacity: 0;
       }
+
+      /* 3往復目：再び右向きで左奥から小さく出現 → 手前へ近づきながら右へ抜ける */
+      50% {
+        transform: translate(-220%, -55%) scale(0.32) scaleX(1);
+        opacity: 0;
+      }
+      54% { opacity: 1; }
       72% {
-        transform: translate(-165%, -53%) scale(0.38) scaleX(1);
+        transform: translate(135%, -45%) scale(1.15) scaleX(1);
+        opacity: 1;
+      }
+      74% {
+        transform: translate(170%, -44%) scale(1.2) scaleX(1);
         opacity: 0;
       }
-      78% { opacity: 1; }
+
+      /* フィニッシュ：左奥から登場 → 丸の中央（等倍）でピタッと制止 */
+      75% {
+        transform: translate(-190%, -53%) scale(0.38) scaleX(1);
+        opacity: 0;
+      }
+      79% { opacity: 1; }
       100% {
         transform: translate(-50%, -50%) scale(1) scaleX(1);
         opacity: 1;
@@ -137,44 +158,44 @@
       50% { transform: translateY(-2.5%) rotate(-1.5deg); }
     }
 
-    /* 気泡：タナゴが中央で制止した位置の口元に固定発生 */
+    /* 気泡：3往復完了＆制止後（9.5s以降）に3秒サイクルで発生 */
     .bubble {
       position: absolute;
-      left: 77%;
-      top: 46%;
+      left: 71%;
+      top: 47%;
       border-radius: 50%;
-      border: 1.5px solid rgba(45, 105, 140, 0.7);
+      border: 1.5px solid rgba(45, 105, 140, 0.75);
       background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(160, 215, 245, 0.35));
       opacity: 0;
     }
 
     .bubble.b1 {
-      width: 5.2%;
-      padding-bottom: 5.2%;
-      animation: bubbleRise 3s ease-out 7.1s infinite;
+      width: 5.5%;
+      padding-bottom: 5.5%;
+      animation: bubbleRise 3s ease-out 9.5s infinite;
     }
 
     .bubble.b2 {
-      width: 3.6%;
-      padding-bottom: 3.6%;
-      left: 80%;
-      animation: bubbleRiseSmall 3s ease-out 7.35s infinite;
+      width: 3.8%;
+      padding-bottom: 3.8%;
+      left: 74.5%;
+      animation: bubbleRiseSmall 3s ease-out 9.75s infinite;
     }
 
     @keyframes bubbleRise {
       0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
       12% { opacity: 0.95; }
-      45% { transform: translate(16%, -210%) scale(1.15); opacity: 0.85; }
-      60% { transform: translate(8%, -290%) scale(1.25); opacity: 0; }
-      100% { transform: translate(8%, -290%) scale(1.25); opacity: 0; }
+      45% { transform: translate(16%, -220%) scale(1.15); opacity: 0.85; }
+      60% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
+      100% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
     }
 
     @keyframes bubbleRiseSmall {
       0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
       12% { opacity: 0.85; }
-      42% { transform: translate(-14%, -180%) scale(1.05); opacity: 0.75; }
-      56% { transform: translate(-6%, -250%) scale(1.1); opacity: 0; }
-      100% { transform: translate(-6%, -250%) scale(1.1); opacity: 0; }
+      42% { transform: translate(-14%, -190%) scale(1.05); opacity: 0.75; }
+      56% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
+      100% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
     }
 
     /* 3層目（最前面）：和紙を透過して筆文字・印・サブタイトルだけを残したマスク層 */
@@ -224,7 +245,7 @@
         <!-- 1層目：和紙ベース -->
         <img src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
 
-        <!-- 2層目：タナゴ＆気泡 -->
+        <!-- 2層目：丸の内側限定スイムゾーン -->
         <div class="swim-zone">
           <div class="tanago-mover">
             <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
@@ -242,7 +263,6 @@
   </div>
 
   <script>
-    // 1. 和紙の明るい部分だけを透明化し、筆文字の墨と朱色印だけを前景マスクとして抽出
     const bgImg = new Image();
     bgImg.src = 'image_8a6eff35.jpg';
     bgImg.onload = () => {
@@ -260,14 +280,11 @@
         const g = data[i + 1];
         const b = data[i + 2];
 
-        // 和紙のベージュ（明るく彩度が低いピクセル）を判定して透明化
         const minC = Math.min(r, g, b);
         const maxC = Math.max(r, g, b);
         const diff = maxC - minC;
 
-        // 墨（暗い）やハンコ朱色（赤と青緑の差が大きい）は残し、和紙地色だけ抜く
         if (minC > 175 && diff < 35) {
-          // 境界の滑らかさ（アンチエイリアス）
           const alpha = Math.max(0, Math.min(255, (205 - minC) * 8.5));
           data[i + 3] = alpha;
         }
@@ -276,7 +293,6 @@
       ctx.putImageData(imgData, 0, 0);
     };
 
-    // 2. タナゴ画像の白背景を透過＆本体のみ自動トリミング
     const fishImg = new Image();
     fishImg.src = 'image_a9c32517-1.jpg';
     fishImg.onload = () => {
