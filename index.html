@@ -2,7 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- ホーム画面に追加した際にアドレスバーを消して全画面アプリ化する設定 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>鱮GO! (tanaGo!) - Japanese Traditional Micro Fishing in Sapporo</title>
 <style>
   * {
@@ -19,13 +23,13 @@
     font-family: "Courier New", Courier, monospace;
   }
 
-  /* 画面全体を包むラッパー（横向き・PC時のデフォルト） */
+  /* アドレスバーの高さを考慮した動的ビューポート（dvw / dvh）を使用 */
   .viewport-wrapper {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100dvw;
+    height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -35,47 +39,48 @@
   /* 16:9の比率を厳密に維持するステージ */
   .stage {
     position: relative;
-    width: 100vw;
-    height: 56.25vw;
-    max-height: 100vh;
-    max-width: 177.78vh;
+    width: 100dvw;
+    height: 56.25dvw;
+    max-height: 100dvh;
+    max-width: 177.78dvh;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   }
 
-  /* 文字サイズをステージ基準（16:9の短辺基準）で計算 */
+  /* 鮮やかなブルーに変更し、視認性を高めるためごく薄い白フチ（光彩）を追加 */
   .coming-soon {
     position: absolute;
     top: 63%;
     left: 48%;
     transform: translate(-50%, -50%);
-    font-size: min(2.2vw, 3.9vh);
+    font-size: min(2.4vw, 4.2vh);
     font-weight: bold;
     letter-spacing: 0.06em;
-    color: #2b2723;
+    color: #0066ff;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
     white-space: nowrap;
     pointer-events: none;
     animation: blink-smooth 2.2s ease-in-out infinite;
   }
 
-  /* 【重要】スマホを縦持ち（portrait）にした時、強制的に90度回転して横型固定にする */
+  /* スマホ縦持ち（portrait）時は強制的に90度回転して横型固定にする */
   @media screen and (orientation: portrait) {
     .viewport-wrapper {
-      width: 100vh;
-      height: 100vw;
+      width: 100dvh;
+      height: 100dvw;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) rotate(90deg);
     }
 
     .stage {
-      width: 100vh;
-      height: 56.25vh;
-      max-height: 100vw;
-      max-width: 177.78vw;
+      width: 100dvh;
+      height: 56.25dvh;
+      max-height: 100dvw;
+      max-width: 177.78dvw;
     }
 
     .coming-soon {
-      font-size: min(2.2vh, 3.9vw);
+      font-size: min(2.4vh, 4.2vw);
     }
   }
 
@@ -93,7 +98,7 @@
       opacity: 1;
     }
     50% {
-      opacity: 0.15;
+      opacity: 0.2;
     }
   }
 </style>
