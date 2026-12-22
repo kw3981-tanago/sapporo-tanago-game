@@ -45,7 +45,203 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   }
 
-  /* 鮮やかなブルーの点滅テキスト（Gの懐の白い余白に配置） */
+  .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* =========================================================
+     丸（O）の内側：水槽の覗き窓（クリッピング領域）
+     ========================================================= */
+  .o-window {
+    position: absolute;
+    /* 丸（O）の内側の白地部分に合わせた座標と楕円サイズ */
+    top: 41.2%;
+    left: 68.1%;
+    width: 12.6%;
+    height: 22.8%;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* 元画像の静止タナゴを隠すための和紙テクスチャパッチ */
+  .washi-cover {
+    position: absolute;
+    inset: -5%;
+    background-image: url('image_6a7d0f81.jpg');
+    /* 元画像の余白（和紙テクスチャ部分）を参照して自然に馴染ませる */
+    background-size: 800% 800%;
+    background-position: 8% 82%;
+    filter: brightness(1.03) contrast(0.96);
+    border-radius: 50%;
+  }
+
+  /* 動くタナゴのラッパー（軌跡・奥行き・ミラー反転を制御） */
+  .tanago-actor {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 82%;
+    height: 46%;
+    transform-origin: center center;
+    animation: tanago-entrance 2.6s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+  }
+
+  /* 制止後の微細な水中ホバリング揺れ */
+  .tanago-hover {
+    width: 100%;
+    height: 100%;
+    animation: tanago-idle 2.4s ease-in-out 2.6s infinite;
+  }
+
+  /* 元画像からタナゴ本体だけを精密に切り抜いたスプライト */
+  .tanago-sprite {
+    width: 100%;
+    height: 100%;
+    background-image: url('image_6a7d0f81.jpg');
+    /* ステージ全体(100%x100%)に対する丸窓内の相対サイズと位置合わせ */
+    background-size: 965% 950%;
+    background-position: 74.1% 52.3%;
+    /* タナゴの輪郭（吻端〜背ビレ〜尾ビレ上下〜腹ビレ）に沿った切り抜き */
+    clip-path: polygon(
+      3% 52%, 14% 38%, 32% 24%, 48% 12%, 62% 22%, 76% 36%,
+      96% 18%, 90% 50%, 97% 82%, 75% 66%, 58% 84%, 38% 86%, 18% 72%
+    );
+    /* 和紙の白地を透過させて背後の和紙と完全に一体化させる */
+    mix-blend-mode: multiply;
+  }
+
+  /* =========================================================
+     あぶく（3秒おきにぷくぷく）
+     ========================================================= */
+  .bubbles {
+    position: absolute;
+    /* 制止したタナゴの口元（左側）付近 */
+    top: 42%;
+    left: 20%;
+    width: 30%;
+    height: 45%;
+    pointer-events: none;
+  }
+
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(70, 130, 180, 0.75);
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(173, 216, 230, 0.35));
+    opacity: 0;
+  }
+
+  .b1 {
+    width: 16%;
+    aspect-ratio: 1;
+    bottom: 10%;
+    left: 55%;
+    animation: bubble-rise 3s ease-out 2.8s infinite;
+  }
+
+  .b2 {
+    width: 22%;
+    aspect-ratio: 1;
+    bottom: 15%;
+    left: 45%;
+    animation: bubble-rise 3s ease-out 3.05s infinite;
+  }
+
+  .b3 {
+    width: 28%;
+    aspect-ratio: 1;
+    bottom: 20%;
+    left: 35%;
+    animation: bubble-rise 3s ease-out 3.3s infinite;
+  }
+
+  /* =========================================================
+     タナゴの登場アニメーション（絵コンテ準拠）
+     1. 左奥(小・右向き) -> 2. 右手前(大)へ駆け抜け消える
+     3. 右奥(小・ミラー左向き) -> 4. 手前中央でピタッと制止
+     ========================================================= */
+  @keyframes tanago-entrance {
+    /* 1コマ目：左奥から顔を出す（小さく右向き） */
+    0% {
+      transform: translate(-125%, -68%) scale(0.35) rotate(6deg);
+      opacity: 0;
+    }
+    8% {
+      transform: translate(-105%, -62%) scale(0.42) rotate(5deg);
+      opacity: 1;
+    }
+    /* 2〜3コマ目：右手前へ大きくなりながら泳ぎ抜ける */
+    38% {
+      transform: translate(15%, -42%) scale(1.05) rotate(2deg);
+      opacity: 1;
+    }
+    48% {
+      transform: translate(115%, -32%) scale(1.18) rotate(-2deg);
+      opacity: 0;
+    }
+    /* 瞬時に右奥へ移動＆ミラー反転（左向き）に切り替え */
+    49% {
+      transform: translate(115%, -68%) scaleX(-0.38) scaleY(0.38) rotate(5deg);
+      opacity: 0;
+    }
+    /* 4コマ目：右奥から小さく現れる（左向き） */
+    56% {
+      transform: translate(85%, -62%) scaleX(-0.45) scaleY(0.45) rotate(4deg);
+      opacity: 1;
+    }
+    /* 5〜6コマ目：手前中央へ近づきながら制止（左向き・等倍） */
+    88% {
+      transform: translate(-52%, -46%) scaleX(-1.02) scaleY(1.02) rotate(-1deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -48%) scaleX(-1) scaleY(1) rotate(0deg);
+      opacity: 1;
+    }
+  }
+
+  /* 制止後の微細なホバリング */
+  @keyframes tanago-idle {
+    0%, 100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-2.5%) rotate(1.5deg);
+    }
+  }
+
+  /* 3秒周期で「ぷくっ」と浮かんで丸の左上縁へ消えるあぶく */
+  @keyframes bubble-rise {
+    0% {
+      transform: translate(0, 0) scale(0.5);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.95;
+    }
+    35% {
+      transform: translate(-80%, -180%) scale(1.05);
+      opacity: 0.85;
+    }
+    50% {
+      transform: translate(-140%, -310%) scale(1.15);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(-140%, -310%) scale(1.15);
+      opacity: 0;
+    }
+  }
+
+  /* =========================================================
+     鮮やかなブルーの点滅テキスト
+     ========================================================= */
   .coming-soon {
     position: absolute;
     top: 63.5%;
@@ -74,15 +270,6 @@
     }
   }
 
-  .logo-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-
   @keyframes blink-smooth {
     0%, 100% {
       opacity: 1;
@@ -98,6 +285,22 @@
   <div class="viewport-wrapper">
     <div class="stage">
       <img src="image_6a7d0f81.jpg" alt="鱮GO! tanaGo! Japanese Traditional Micro Fishing in Sapporo" class="logo-img">
+
+      <!-- 丸（O）の中のタナゴ＆あぶくアニメーション -->
+      <div class="o-window">
+        <div class="washi-cover"></div>
+        <div class="tanago-actor">
+          <div class="tanago-hover">
+            <div class="tanago-sprite"></div>
+          </div>
+        </div>
+        <div class="bubbles">
+          <span class="bubble b1"></span>
+          <span class="bubble b2"></span>
+          <span class="bubble b3"></span>
+        </div>
+      </div>
+
       <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗</div>
     </div>
   </div>
