@@ -15,13 +15,24 @@
     width: 100%;
     height: 100%;
     background-color: #f3efe4;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     overflow: hidden;
     font-family: "Courier New", Courier, monospace;
   }
 
+  /* 画面全体を包むラッパー（横向き・PC時のデフォルト） */
+  .viewport-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f3efe4;
+  }
+
+  /* 16:9の比率を厳密に維持するステージ */
   .stage {
     position: relative;
     width: 100vw;
@@ -31,6 +42,43 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   }
 
+  /* 文字サイズをステージ基準（16:9の短辺基準）で計算 */
+  .coming-soon {
+    position: absolute;
+    top: 63%;
+    left: 48%;
+    transform: translate(-50%, -50%);
+    font-size: min(2.2vw, 3.9vh);
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    color: #2b2723;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: blink-smooth 2.2s ease-in-out infinite;
+  }
+
+  /* 【重要】スマホを縦持ち（portrait）にした時、強制的に90度回転して横型固定にする */
+  @media screen and (orientation: portrait) {
+    .viewport-wrapper {
+      width: 100vh;
+      height: 100vw;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+
+    .stage {
+      width: 100vh;
+      height: 56.25vh;
+      max-height: 100vw;
+      max-width: 177.78vw;
+    }
+
+    .coming-soon {
+      font-size: min(2.2vh, 3.9vw);
+    }
+  }
+
   .logo-img {
     width: 100%;
     height: 100%;
@@ -38,20 +86,6 @@
     display: block;
     user-select: none;
     -webkit-user-drag: none;
-  }
-
-  .coming-soon {
-    position: absolute;
-    top: 63%;
-    left: 48%;
-    transform: translate(-50%, -50%);
-    font-size: clamp(12px, 2.2vw, 32px);
-    font-weight: bold;
-    letter-spacing: 0.06em;
-    color: #2b2723;
-    white-space: nowrap;
-    pointer-events: none;
-    animation: blink-smooth 2.2s ease-in-out infinite;
   }
 
   @keyframes blink-smooth {
@@ -66,9 +100,11 @@
 </head>
 <body>
 
-  <div class="stage">
-    <img src="image_6a7d0f81.jpg" alt="鱮GO! tanaGo! Japanese Traditional Micro Fishing in Sapporo" class="logo-img">
-    <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗...</div>
+  <div class="viewport-wrapper">
+    <div class="stage">
+      <img src="image_6a7d0f81.jpg" alt="鱮GO! tanaGo! Japanese Traditional Micro Fishing in Sapporo" class="logo-img">
+      <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗...</div>
+    </div>
   </div>
 
 </body>
