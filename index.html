@@ -18,7 +18,6 @@
       overscroll-behavior-y: none;
     }
 
-    /* アドレスバー隠し用のスクロール領域（合計220vh） */
     .scroll-wrapper {
       position: relative;
       width: 100%;
@@ -26,7 +25,6 @@
       background-color: #f3efe4;
     }
 
-    /* 画面固定ステージ */
     .sticky-viewport {
       position: sticky;
       top: 0;
@@ -36,7 +34,6 @@
       background-color: #f3efe4;
     }
 
-    /* 16:9 横型メインコンテナ（縦持ち時は90度回転して全画面フィット） */
     .stage {
       position: absolute;
       top: 50%;
@@ -55,181 +52,143 @@
       }
     }
 
-    /* 背景ロゴ（タナゴ無し和紙画像） */
-    .bg-logo {
+    /* 1層目（最背面）：元の和紙テクスチャそのまま */
+    .bg-washi-base {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-
-    /* 丸「O」の内側マスク領域 */
-    .circle-o-mask {
-      position: absolute;
-      top: 52.8%;
-      left: 72.8%;
-      width: 15.8%;
-      height: 28.1%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      overflow: hidden;
+      z-index: 1;
       pointer-events: none;
     }
 
-    /* タナゴの移動・奥行き・反転制御ラッパー */
+    /* 2層目（中間）：タナゴと気泡（丸「O」の周辺エリアに制限） */
+    .swim-zone {
+      position: absolute;
+      top: 50.5%;
+      left: 72.6%;
+      width: 21%;
+      height: 37.3%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      overflow: hidden;
+      z-index: 2;
+      pointer-events: none;
+    }
+
     .tanago-mover {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 78%;
-      height: auto;
-      transform: translate(-180%, -58%) scale(0.32);
+      width: 62%;
+      transform: translate(-185%, -55%) scale(0.32);
       animation: tanagoSwimSequence 6.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
     }
 
-    /* タナゴ本体（白背景を乗算で透過＆微細ホバリング） */
-    .tanago-img {
+    .tanago-canvas {
       width: 100%;
       height: auto;
       display: block;
-      mix-blend-mode: multiply;
       animation: tanagoHover 2.2s ease-in-out 6.8s infinite;
     }
 
-    /* 2往復スイム → 中央制止のキーフレーム */
     @keyframes tanagoSwimSequence {
-      /* 1往復目：左奥から小さく出現 → 手前へ近づきながら右へ抜ける */
       0% {
-        transform: translate(-185%, -58%) scale(0.32) scaleX(1);
+        transform: translate(-185%, -55%) scale(0.32) scaleX(1);
         opacity: 0;
       }
-      6% {
-        opacity: 1;
-      }
+      6% { opacity: 1; }
       32% {
-        transform: translate(145%, -46%) scale(1.18) scaleX(1);
+        transform: translate(115%, -45%) scale(1.15) scaleX(1);
         opacity: 1;
       }
       35% {
-        transform: translate(175%, -45%) scale(1.22) scaleX(1);
+        transform: translate(145%, -44%) scale(1.2) scaleX(1);
         opacity: 0;
       }
-
-      /* 2往復目：左向き反転して右奥から小さく出現 → 手前へ近づきながら左へ抜ける */
       36% {
-        transform: translate(85%, -58%) scale(0.32) scaleX(-1);
+        transform: translate(85%, -55%) scale(0.32) scaleX(-1);
         opacity: 0;
       }
-      42% {
-        opacity: 1;
-      }
+      42% { opacity: 1; }
       68% {
-        transform: translate(-245%, -46%) scale(1.18) scaleX(-1);
+        transform: translate(-215%, -45%) scale(1.15) scaleX(-1);
         opacity: 1;
       }
       71% {
-        transform: translate(-275%, -45%) scale(1.22) scaleX(-1);
+        transform: translate(-245%, -44%) scale(1.2) scaleX(-1);
         opacity: 0;
       }
-
-      /* フィニッシュ：右向きで左奥から登場 → 中央（等倍）でピタッと制止 */
       72% {
-        transform: translate(-175%, -56%) scale(0.38) scaleX(1);
+        transform: translate(-165%, -53%) scale(0.38) scaleX(1);
         opacity: 0;
       }
-      78% {
-        opacity: 1;
-      }
+      78% { opacity: 1; }
       100% {
         transform: translate(-50%, -50%) scale(1) scaleX(1);
         opacity: 1;
       }
     }
 
-    /* 制止後の微細なホバリング揺れ */
     @keyframes tanagoHover {
-      0%, 100% {
-        transform: translateY(0px) rotate(0deg);
-      }
-      50% {
-        transform: translateY(-2.5%) rotate(-1.5deg);
-      }
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-2.5%) rotate(-1.5deg); }
     }
 
-    /* 気泡（あぶく）コンテナ：制止後（6.8s以降）に3秒サイクルで発生 */
+    /* 気泡：タナゴが中央で制止した位置の口元に固定発生 */
     .bubble {
       position: absolute;
       left: 77%;
-      top: 47%;
+      top: 46%;
       border-radius: 50%;
-      border: 1.5px solid rgba(40, 95, 130, 0.65);
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(170, 220, 245, 0.35));
+      border: 1.5px solid rgba(45, 105, 140, 0.7);
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(160, 215, 245, 0.35));
       opacity: 0;
-      pointer-events: none;
     }
 
     .bubble.b1 {
-      width: 6.5%;
-      padding-bottom: 6.5%;
+      width: 5.2%;
+      padding-bottom: 5.2%;
       animation: bubbleRise 3s ease-out 7.1s infinite;
     }
 
     .bubble.b2 {
-      width: 4.5%;
-      padding-bottom: 4.5%;
+      width: 3.6%;
+      padding-bottom: 3.6%;
       left: 80%;
       animation: bubbleRiseSmall 3s ease-out 7.35s infinite;
     }
 
     @keyframes bubbleRise {
-      0% {
-        transform: translate(0, 0) scale(0.4);
-        opacity: 0;
-      }
-      12% {
-        opacity: 0.9;
-      }
-      45% {
-        transform: translate(18%, -260%) scale(1.15);
-        opacity: 0.85;
-      }
-      60% {
-        transform: translate(10%, -360%) scale(1.25);
-        opacity: 0;
-      }
-      100% {
-        transform: translate(10%, -360%) scale(1.25);
-        opacity: 0;
-      }
+      0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+      12% { opacity: 0.95; }
+      45% { transform: translate(16%, -210%) scale(1.15); opacity: 0.85; }
+      60% { transform: translate(8%, -290%) scale(1.25); opacity: 0; }
+      100% { transform: translate(8%, -290%) scale(1.25); opacity: 0; }
     }
 
     @keyframes bubbleRiseSmall {
-      0% {
-        transform: translate(0, 0) scale(0.4);
-        opacity: 0;
-      }
-      12% {
-        opacity: 0.8;
-      }
-      42% {
-        transform: translate(-15%, -220%) scale(1.05);
-        opacity: 0.75;
-      }
-      56% {
-        transform: translate(-8%, -310%) scale(1.1);
-        opacity: 0;
-      }
-      100% {
-        transform: translate(-8%, -310%) scale(1.1);
-        opacity: 0;
-      }
+      0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+      12% { opacity: 0.85; }
+      42% { transform: translate(-14%, -180%) scale(1.05); opacity: 0.75; }
+      56% { transform: translate(-6%, -250%) scale(1.1); opacity: 0; }
+      100% { transform: translate(-6%, -250%) scale(1.1); opacity: 0; }
     }
 
-    /* Coming soon 点滅表示（Gの空間内） */
+    /* 3層目（最前面）：和紙を透過して筆文字・印・サブタイトルだけを残したマスク層 */
+    .fg-ink-mask {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Coming soon 点滅表示 */
     .coming-soon {
       position: absolute;
       top: 63.5%;
@@ -242,6 +201,7 @@
       letter-spacing: 0.04em;
       white-space: nowrap;
       user-select: none;
+      z-index: 4;
       animation: blinkText 1.6s ease-in-out infinite;
     }
 
@@ -261,19 +221,103 @@
   <div class="scroll-wrapper">
     <div class="sticky-viewport">
       <div class="stage">
-        <img src="image_8a6eff35.jpg" alt="鱮GO! tanaGo!" class="bg-logo">
+        <!-- 1層目：和紙ベース -->
+        <img src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
 
-        <div class="circle-o-mask">
+        <!-- 2層目：タナゴ＆気泡 -->
+        <div class="swim-zone">
           <div class="tanago-mover">
-            <img src="image_a9c32517-1.jpg" alt="Tanago" class="tanago-img">
+            <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
           </div>
           <div class="bubble b1"></div>
           <div class="bubble b2"></div>
         </div>
 
+        <!-- 3層目：筆文字・印・サブタイトルの前景マスク -->
+        <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
+
         <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗</div>
       </div>
     </div>
   </div>
+
+  <script>
+    // 1. 和紙の明るい部分だけを透明化し、筆文字の墨と朱色印だけを前景マスクとして抽出
+    const bgImg = new Image();
+    bgImg.src = 'image_8a6eff35.jpg';
+    bgImg.onload = () => {
+      const canvas = document.getElementById('fgInkCanvas');
+      const w = canvas.width = bgImg.naturalWidth;
+      const h = canvas.height = bgImg.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bgImg, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+
+        // 和紙のベージュ（明るく彩度が低いピクセル）を判定して透明化
+        const minC = Math.min(r, g, b);
+        const maxC = Math.max(r, g, b);
+        const diff = maxC - minC;
+
+        // 墨（暗い）やハンコ朱色（赤と青緑の差が大きい）は残し、和紙地色だけ抜く
+        if (minC > 175 && diff < 35) {
+          // 境界の滑らかさ（アンチエイリアス）
+          const alpha = Math.max(0, Math.min(255, (205 - minC) * 8.5));
+          data[i + 3] = alpha;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    };
+
+    // 2. タナゴ画像の白背景を透過＆本体のみ自動トリミング
+    const fishImg = new Image();
+    fishImg.src = 'image_a9c32517-1.jpg';
+    fishImg.onload = () => {
+      const tempCanvas = document.createElement('canvas');
+      const w = tempCanvas.width = fishImg.naturalWidth;
+      const h = tempCanvas.height = fishImg.naturalHeight;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.drawImage(fishImg, 0, 0);
+
+      const imgData = tCtx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      let top = h, bottom = 0, left = w, right = 0;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const p = (y * w + x) * 4;
+          const minChannel = Math.min(data[p], data[p + 1], data[p + 2]);
+          if (minChannel > 235) {
+            data[p + 3] = 0;
+          } else if (minChannel > 210) {
+            data[p + 3] = Math.floor(((235 - minChannel) / 25) * 255);
+          }
+
+          if (data[p + 3] > 20) {
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+            if (x < left) left = x;
+            if (x > right) right = x;
+          }
+        }
+      }
+      tCtx.putImageData(imgData, 0, 0);
+
+      const cropW = Math.max(1, right - left + 1);
+      const cropH = Math.max(1, bottom - top + 1);
+      const fishCanvas = document.getElementById('tanagoCanvas');
+      fishCanvas.width = cropW;
+      fishCanvas.height = cropH;
+      fishCanvas.getContext('2d').drawImage(tempCanvas, left, top, cropW, cropH, 0, 0, cropW, cropH);
+    };
+  </script>
 </body>
 </html>
