@@ -10,16 +10,28 @@
   <div class="scroll-wrapper">
     <div class="sticky-viewport">
       <div class="stage">
-        <img id="baseBgImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
-        <div class="swim-zone">
-          <div class="tanago-mover">
-            <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
+        <!-- 画面1：トップページ -->
+        <div id="topScreen" class="screen active">
+          <img id="baseBgImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
+
+          <!-- タップ判定を有効化した丸の内側スイムゾーン -->
+          <div id="enterCircleBtn" class="swim-zone" role="button" aria-label="ゲームメニューへ">
+            <div class="tanago-mover">
+              <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
+            </div>
+            <div class="bubble b1"></div>
+            <div class="bubble b2"></div>
           </div>
-          <div class="bubble b1"></div>
-          <div class="bubble b2"></div>
+
+          <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
+          <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗</div>
         </div>
-        <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
-        <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗</div>
+
+        <!-- 画面2：新しい和紙画面（メインメニュー土台） -->
+        <div id="menuScreen" class="screen">
+          <img src="Haikei.jpg" alt="" class="bg-washi-base">
+          <button id="backToTopBtn" class="temp-back-btn">← TOPへ戻る</button>
+        </div>
       </div>
     </div>
   </div>
