@@ -78,28 +78,59 @@
       pointer-events: none;
     }
 
-    /* タナゴ：全画像＆Canvas描画完了（is-ready付与）まで待機 */
+    /* タナゴ：最初は paused で待機し、全画像ロード完了で running に切り替え */
     .tanago-mover {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 55%;
+      width: 72%; /* 余白込み画像に合わせてサイズ最適化 */
       transform: translate(-200%, -55%) scale(0.32);
-      opacity: 0;
-    }
-
-    body.is-ready .tanago-mover {
       animation: tanagoSwimSequence 9.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      animation-play-state: paused;
     }
 
-    .tanago-canvas {
+    .tanago-img {
       width: 100%;
       height: auto;
       display: block;
+      mix-blend-mode: multiply; /* 白背景をGPUで瞬時に透過（Braveブロック完全回避） */
+      animation: tanagoHover 2.2s ease-in-out 9.2s infinite;
+      animation-play-state: paused;
     }
 
-    body.is-ready .tanago-canvas {
-      animation: tanagoHover 2.2s ease-in-out 9.2s infinite;
+    /* 気泡：同じく paused で待機 */
+    .bubble {
+      position: absolute;
+      left: 76.5%;
+      top: 47%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(45, 105, 140, 0.75);
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(160, 215, 245, 0.35));
+      opacity: 0;
+      animation-play-state: paused;
+    }
+
+    .bubble.b1 {
+      width: 5.5%;
+      padding-bottom: 5.5%;
+      animation: bubbleRise 3s ease-out 9.5s infinite;
+      animation-play-state: paused;
+    }
+
+    .bubble.b2 {
+      width: 3.8%;
+      padding-bottom: 3.8%;
+      left: 80%;
+      animation: bubbleRiseSmall 3s ease-out 9.75s infinite;
+      animation-play-state: paused;
+    }
+
+    /* 全画像ロード完了（is-ready付与）で一斉にアニメーション再生開始 */
+    body.is-ready .tanago-mover,
+    body.is-ready .tanago-img,
+    body.is-ready .bubble.b1,
+    body.is-ready .bubble.b2 {
+      animation-play-state: running;
     }
 
     @keyframes tanagoSwimSequence {
@@ -165,36 +196,6 @@
       50% { transform: translateY(-2.5%) rotate(-1.5deg); }
     }
 
-    /* 気泡：is-ready付与後にスケジュール通り開始 */
-    .bubble {
-      position: absolute;
-      left: 76.5%;
-      top: 47%;
-      border-radius: 50%;
-      border: 1.5px solid rgba(45, 105, 140, 0.75);
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(160, 215, 245, 0.35));
-      opacity: 0;
-    }
-
-    .bubble.b1 {
-      width: 5.5%;
-      padding-bottom: 5.5%;
-    }
-
-    body.is-ready .bubble.b1 {
-      animation: bubbleRise 3s ease-out 9.5s infinite;
-    }
-
-    .bubble.b2 {
-      width: 3.8%;
-      padding-bottom: 3.8%;
-      left: 80%;
-    }
-
-    body.is-ready .bubble.b2 {
-      animation: bubbleRiseSmall 3s ease-out 9.75s infinite;
-    }
-
     @keyframes bubbleRise {
       0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
       12% { opacity: 0.95; }
@@ -211,15 +212,18 @@
       100% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
     }
 
-    /* 3層目（最前面）：和紙を透過して筆文字・印・サブタイトルだけを残したマスク層 */
+    /* 3層目（最前面）：コントラスト強調＋乗算合成で和紙を透過し、濃い筆文字と印だけを最前面に重ねる */
     .fg-ink-mask {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
       z-index: 3;
       pointer-events: none;
+      mix-blend-mode: multiply;
+      filter: contrast(1.45) brightness(1.18);
     }
 
     /* Coming soon 点滅表示 */
@@ -256,19 +260,19 @@
     <div class="sticky-viewport">
       <div class="stage">
         <!-- 1層目：和紙ベース -->
-        <img id="bgWashiImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
+        <img id="imgBg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
 
         <!-- 2層目：丸の内側限定スイムゾーン -->
         <div class="swim-zone">
           <div class="tanago-mover">
-            <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
+            <img id="imgFish" src="image_a9c32517-1.jpg" alt="タナゴ" class="tanago-img">
           </div>
           <div class="bubble b1"></div>
           <div class="bubble b2"></div>
         </div>
 
         <!-- 3層目：筆文字・印・サブタイトルの前景マスク -->
-        <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
+        <img id="imgFg" src="image_8a6eff35.jpg" alt="" class="fg-ink-mask">
 
         <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗</div>
       </div>
@@ -276,88 +280,44 @@
   </div>
 
   <script>
-    // 1. 背景＆前景マスクCanvasの生成処理（非同期Promise化）
-    function prepareForegroundMask() {
-      return new Promise((resolve) => {
-        const bgImg = new Image();
-        bgImg.src = 'image_8a6eff35.jpg';
-        bgImg.onload = () => {
-          const canvas = document.getElementById('fgInkCanvas');
-          const w = canvas.width = bgImg.naturalWidth;
-          const h = canvas.height = bgImg.naturalHeight;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(bgImg, 0, 0);
+    (function() {
+      let started = false;
+      function playAll() {
+        if (started) return;
+        started = true;
+        document.body.classList.add('is-ready');
+      }
 
-          const imgData = ctx.getImageData(0, 0, w, h);
-          const data = imgData.data;
+      // 画面内のすべての<img>タグの読み込み完了を確実に監視
+      const images = [
+        document.getElementById('imgBg'),
+        document.getElementById('imgFish'),
+        document.getElementById('imgFg')
+      ];
 
-          for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
+      let loadedCount = 0;
+      const total = images.length;
 
-            const minC = Math.min(r, g, b);
-            const maxC = Math.max(r, g, b);
-            const diff = maxC - minC;
+      function checkDone() {
+        loadedCount++;
+        if (loadedCount >= total) {
+          // ブラウザの初回描画が安定する0.1秒後に再生開始
+          setTimeout(playAll, 100);
+        }
+      }
 
-            if (minC > 175 && diff < 35) {
-              const alpha = Math.max(0, Math.min(255, (205 - minC) * 8.5));
-              data[i + 3] = alpha;
-            }
-          }
-
-          ctx.putImageData(imgData, 0, 0);
-          resolve();
-        };
-        bgImg.onerror = () => resolve(); // エラー時も進行を止めない安全策
+      images.forEach((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          checkDone();
+        } else {
+          img.addEventListener('load', checkDone, { once: true });
+          img.addEventListener('error', checkDone, { once: true });
+        }
       });
-    }
 
-    // 2. タナゴCanvasの透過・オートトリミング処理（非同期Promise化）
-    function prepareTanagoSprite() {
-      return new Promise((resolve) => {
-        const fishImg = new Image();
-        fishImg.src = 'image_a9c32517-1.jpg';
-        fishImg.onload = () => {
-          const tempCanvas = document.createElement('canvas');
-          const w = tempCanvas.width = fishImg.naturalWidth;
-          const h = tempCanvas.height = fishImg.naturalHeight;
-          const tCtx = tempCanvas.getContext('2d');
-          tCtx.drawImage(fishImg, 0, 0);
-
-          const imgData = tCtx.getImageData(0, 0, w, h);
-          const data = imgData.data;
-
-          let top = h, bottom = 0, left = w, right = 0;
-
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              const p = (y * w + x) * 4;
-              const minChannel = Math.min(data[p], data[p + 1], data[p + 2]);
-              if (minChannel > 235) {
-                data[p + 3] = 0;
-              } else if (minChannel > 210) {
-                data[p + 3] = Math.floor(((235 - minChannel) / 25) * 255);
-              }
-
-              if (data[p + 3] > 20) {
-                if (y < top) top = y;
-                if (y > bottom) bottom = y;
-                if (x < left) left = x;
-                if (x > right) right = x;
-              }
-            }
-          }
-          tCtx.putImageData(imgData, 0, 0);
-
-          const cropW = Math.max(1, right - left + 1);
-          const cropH = Math.max(1, bottom - top + 1);
-          const fishCanvas = document.getElementById('tanagoCanvas');
-          fishCanvas.width = cropW;
-          fishCanvas.height = cropH;
-          fishCanvas.getContext('2d').drawImage(tempCanvas, left, top, cropW, cropH, 0, 0, cropW, cropH);
-          resolve();
-        };
-        fishImg.onerror = () => resolve();
-      });
-    }
+      // 通信遅延時の安全保険（最大2秒で強制スタート）
+      setTimeout(playAll, 2000);
+    })();
+  </script>
+</body>
+</html>
