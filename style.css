@@ -188,3 +188,33 @@ body.is-ready .bubble.b2 {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.22; }
 }
+
+/* --- 共通パーツ・メニュー画面用追加スタイル --- */
+.menu-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.back-to-title-btn {
+  position: absolute;
+  top: 3.5%;
+  left: 3%;
+  width: 15%;
+  z-index: 10;
+  display: block;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back-to-title-btn img {
+  width: 100%;
+  height: auto;
+  display: block;
+  mix-blend-mode: multiply;
+}
