@@ -1,0 +1,69 @@
+.carousel-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carousel-ring {
+  position: relative;
+  width: 24%;
+  aspect-ratio: 1 / 1;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.carousel-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.carousel-item img.o-frame {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.carousel-item.is-back {
+  opacity: 0.45;
+  filter: blur(0.4px);
+}
+
+.carousel-item.is-side {
+  opacity: 0.8;
+}
+
+.carousel-item.is-active {
+  opacity: 1;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+}
+
+.active-jagged-mark {
+  position: absolute;
+  top: 76%;
+  left: 50%;
+  width: 11%;
+  height: 2.2%;
+  transform: translateX(-50%);
+  background-color: #111111;
+  clip-path: polygon(
+    0% 100%, 8.3% 0%, 16.6% 100%, 25% 0%, 33.3% 100%, 41.6% 0%,
+    50% 100%, 58.3% 0%, 66.6% 100%, 75% 0%, 83.3% 100%, 91.6% 0%, 100% 100%
+  );
+  pointer-events: none;
+  z-index: 6;
+}
