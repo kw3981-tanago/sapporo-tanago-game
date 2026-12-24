@@ -4,253 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>鱮GO! (tanaGo!) - Japanese Traditional Micro Fishing in Sapporo</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      width: 100%;
-      background-color: #f3efe4;
-      font-family: sans-serif;
-      overscroll-behavior-y: none;
-    }
-
-    .scroll-wrapper {
-      position: relative;
-      width: 100%;
-      height: 220vh;
-      background-color: #f3efe4;
-    }
-
-    .sticky-viewport {
-      position: sticky;
-      top: 0;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #f3efe4;
-    }
-
-    .stage {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: min(100vw, 177.78dvh);
-      height: calc(min(100vw, 177.78dvh) * 0.5625);
-      transform: translate(-50%, -50%);
-      overflow: hidden;
-    }
-
-    @media (orientation: portrait) {
-      .stage {
-        width: min(100dvh, 177.78vw);
-        height: calc(min(100dvh, 177.78vw) * 0.5625);
-        transform: translate(-50%, -50%) rotate(90deg);
-      }
-    }
-
-    /* 1層目（最背面）：元の和紙テクスチャそのまま */
-    .bg-washi-base {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* 2層目（中間）：丸「O」の内側（内径）だけに完全に収めたスイム枠 */
-    .swim-zone {
-      position: absolute;
-      top: 54.5%;
-      left: 72.8%;
-      width: 15.2%;
-      height: 27.0%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      overflow: hidden;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    /* タナゴ：元コードの寸法・アニメーションを完全維持し、初期状態は paused で待機 */
-    .tanago-mover {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 55%;
-      transform: translate(-200%, -55%) scale(0.32);
-      animation: tanagoSwimSequence 9.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
-      animation-play-state: paused;
-    }
-
-    .tanago-canvas {
-      width: 100%;
-      height: auto;
-      display: block;
-      animation: tanagoHover 2.2s ease-in-out 9.2s infinite;
-      animation-play-state: paused;
-    }
-
-    @keyframes tanagoSwimSequence {
-      0% {
-        transform: translate(-200%, -55%) scale(0.32) scaleX(1);
-        opacity: 0;
-      }
-      4% { opacity: 1; }
-      22% {
-        transform: translate(120%, -45%) scale(1.15) scaleX(1);
-        opacity: 1;
-      }
-      24% {
-        transform: translate(150%, -44%) scale(1.2) scaleX(1);
-        opacity: 0;
-      }
-      25% {
-        transform: translate(100%, -55%) scale(0.32) scaleX(-1);
-        opacity: 0;
-      }
-      29% { opacity: 1; }
-      47% {
-        transform: translate(-220%, -45%) scale(1.15) scaleX(-1);
-        opacity: 1;
-      }
-      49% {
-        transform: translate(-250%, -44%) scale(1.2) scaleX(-1);
-        opacity: 0;
-      }
-      50% {
-        transform: translate(-200%, -55%) scale(0.32) scaleX(1);
-        opacity: 0;
-      }
-      54% { opacity: 1; }
-      72% {
-        transform: translate(120%, -45%) scale(1.15) scaleX(1);
-        opacity: 1;
-      }
-      74% {
-        transform: translate(150%, -44%) scale(1.2) scaleX(1);
-        opacity: 0;
-      }
-      75% {
-        transform: translate(-180%, -53%) scale(0.38) scaleX(1);
-        opacity: 0;
-      }
-      79% { opacity: 1; }
-      100% {
-        transform: translate(-50%, -50%) scale(1) scaleX(1);
-        opacity: 1;
-      }
-    }
-
-    @keyframes tanagoHover {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-2.5%) rotate(-1.5deg); }
-    }
-
-    /* 気泡：元コードの配置・アニメーションを完全維持し、初期状態は paused で待機 */
-    .bubble {
-      position: absolute;
-      left: 76.5%;
-      top: 47%;
-      border-radius: 50%;
-      border: 1.5px solid rgba(45, 105, 140, 0.75);
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(160, 215, 245, 0.35));
-      opacity: 0;
-    }
-
-    .bubble.b1 {
-      width: 5.5%;
-      padding-bottom: 5.5%;
-      animation: bubbleRise 3s ease-out 9.5s infinite;
-      animation-play-state: paused;
-    }
-
-    .bubble.b2 {
-      width: 3.8%;
-      padding-bottom: 3.8%;
-      left: 80%;
-      animation: bubbleRiseSmall 3s ease-out 9.75s infinite;
-      animation-play-state: paused;
-    }
-
-    /* 準備完了（is-ready付与）で全アニメーションを一斉スタート */
-    body.is-ready .tanago-mover,
-    body.is-ready .tanago-canvas,
-    body.is-ready .bubble.b1,
-    body.is-ready .bubble.b2 {
-      animation-play-state: running;
-    }
-
-    @keyframes bubbleRise {
-      0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
-      12% { opacity: 0.95; }
-      45% { transform: translate(16%, -220%) scale(1.15); opacity: 0.85; }
-      60% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
-      100% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
-    }
-
-    @keyframes bubbleRiseSmall {
-      0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
-      12% { opacity: 0.85; }
-      42% { transform: translate(-14%, -190%) scale(1.05); opacity: 0.75; }
-      56% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
-      100% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
-    }
-
-    /* 3層目（最前面）：元コードのCanvasマスク層を完全復元 */
-    .fg-ink-mask {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    /* Coming soon 点滅表示 */
-    .coming-soon {
-      position: absolute;
-      top: 63.5%;
-      left: 53.5%;
-      transform: translate(-50%, -50%);
-      color: #0066ff;
-      font-family: "Courier New", Courier, monospace;
-      font-size: min(2.45vw, 4.35dvh);
-      font-weight: bold;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      user-select: none;
-      z-index: 4;
-      animation: blinkText 1.6s ease-in-out infinite;
-    }
-
-    @media (orientation: portrait) {
-      .coming-soon {
-        font-size: min(2.45dvh, 4.35vw);
-      }
-    }
-
-    @keyframes blinkText {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.22; }
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="scroll-wrapper">
     <div class="sticky-viewport">
       <div class="stage">
-        <!-- 1層目：和紙ベース -->
         <img id="baseBgImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
-
-        <!-- 2層目：丸の内側限定スイムゾーン -->
         <div class="swim-zone">
           <div class="tanago-mover">
             <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
@@ -258,113 +18,292 @@
           <div class="bubble b1"></div>
           <div class="bubble b2"></div>
         </div>
-
-        <!-- 3層目：筆文字・印・サブタイトルの前景マスク -->
         <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
-
         <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗</div>
       </div>
     </div>
   </div>
+  <script src="app.js"></script>
+</body>
+</html>
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  <script>
-    // 3つの準備（1層目表示・3層目マスク生成・2層目タナゴ透過生成）がすべて完了したら再生開始
-    let readyTasks = 0;
-    let started = false;
+html, body {
+  width: 100%;
+  background-color: #f3efe4;
+  font-family: sans-serif;
+  overscroll-behavior-y: none;
+}
 
-    function markTaskDone() {
-      readyTasks++;
-      if (readyTasks >= 3 && !started) {
-        started = true;
-        document.body.classList.add('is-ready');
+.scroll-wrapper {
+  position: relative;
+  width: 100%;
+  height: 220vh;
+  background-color: #f3efe4;
+}
+
+.sticky-viewport {
+  position: sticky;
+  top: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #f3efe4;
+}
+
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100vw, 177.78dvh);
+  height: calc(min(100vw, 177.78dvh) * 0.5625);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+
+@media (orientation: portrait) {
+  .stage {
+    width: min(100dvh, 177.78vw);
+    height: calc(min(100dvh, 177.78vw) * 0.5625);
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+.bg-washi-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.swim-zone {
+  position: absolute;
+  top: 54.5%;
+  left: 72.8%;
+  width: 15.2%;
+  height: 27.0%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tanago-mover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 55%;
+  transform: translate(-200%, -55%) scale(0.32);
+  animation: tanagoSwimSequence 9.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  animation-play-state: paused;
+}
+
+.tanago-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: tanagoHover 2.2s ease-in-out 9.2s infinite;
+  animation-play-state: paused;
+}
+
+@keyframes tanagoSwimSequence {
+  0% { transform: translate(-200%, -55%) scale(0.32) scaleX(1); opacity: 0; }
+  4% { opacity: 1; }
+  22% { transform: translate(120%, -45%) scale(1.15) scaleX(1); opacity: 1; }
+  24% { transform: translate(150%, -44%) scale(1.2) scaleX(1); opacity: 0; }
+  25% { transform: translate(100%, -55%) scale(0.32) scaleX(-1); opacity: 0; }
+  29% { opacity: 1; }
+  47% { transform: translate(-220%, -45%) scale(1.15) scaleX(-1); opacity: 1; }
+  49% { transform: translate(-250%, -44%) scale(1.2) scaleX(-1); opacity: 0; }
+  50% { transform: translate(-200%, -55%) scale(0.32) scaleX(1); opacity: 0; }
+  54% { opacity: 1; }
+  72% { transform: translate(120%, -45%) scale(1.15) scaleX(1); opacity: 1; }
+  74% { transform: translate(150%, -44%) scale(1.2) scaleX(1); opacity: 0; }
+  75% { transform: translate(-180%, -53%) scale(0.38) scaleX(1); opacity: 0; }
+  79% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1) scaleX(1); opacity: 1; }
+}
+
+@keyframes tanagoHover {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-2.5%) rotate(-1.5deg); }
+}
+
+.bubble {
+  position: absolute;
+  left: 76.5%;
+  top: 47%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(45, 105, 140, 0.75);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(160, 215, 245, 0.35));
+  opacity: 0;
+}
+
+.bubble.b1 {
+  width: 5.5%;
+  padding-bottom: 5.5%;
+  animation: bubbleRise 3s ease-out 9.5s infinite;
+  animation-play-state: paused;
+}
+
+.bubble.b2 {
+  width: 3.8%;
+  padding-bottom: 3.8%;
+  left: 80%;
+  animation: bubbleRiseSmall 3s ease-out 9.75s infinite;
+  animation-play-state: paused;
+}
+
+body.is-ready .tanago-mover,
+body.is-ready .tanago-canvas,
+body.is-ready .bubble.b1,
+body.is-ready .bubble.b2 {
+  animation-play-state: running;
+}
+
+@keyframes bubbleRise {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  12% { opacity: 0.95; }
+  45% { transform: translate(16%, -220%) scale(1.15); opacity: 0.85; }
+  60% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
+  100% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
+}
+
+@keyframes bubbleRiseSmall {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  12% { opacity: 0.85; }
+  42% { transform: translate(-14%, -190%) scale(1.05); opacity: 0.75; }
+  56% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
+  100% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
+}
+
+.fg-ink-mask {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.coming-soon {
+  position: absolute;
+  top: 63.5%;
+  left: 53.5%;
+  transform: translate(-50%, -50%);
+  color: #0066ff;
+  font-family: "Courier New", Courier, monospace;
+  font-size: min(2.45vw, 4.35dvh);
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  user-select: none;
+  z-index: 4;
+  animation: blinkText 1.6s ease-in-out infinite;
+}
+
+@media (orientation: portrait) {
+  .coming-soon { font-size: min(2.45dvh, 4.35vw); }
+}
+
+@keyframes blinkText {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.22; }
+}
+let readyTasks = 0;
+let started = false;
+
+function markTaskDone() {
+  readyTasks++;
+  if (readyTasks >= 3 && !started) {
+    started = true;
+    document.body.classList.add('is-ready');
+  }
+}
+
+setTimeout(() => {
+  if (!started) {
+    started = true;
+    document.body.classList.add('is-ready');
+  }
+}, 2500);
+
+const baseBgEl = document.getElementById('baseBgImg');
+if (baseBgEl.complete) {
+  markTaskDone();
+} else {
+  baseBgEl.onload = markTaskDone;
+  baseBgEl.onerror = markTaskDone;
+}
+
+const bgImg = new Image();
+bgImg.onload = () => {
+  const canvas = document.getElementById('fgInkCanvas');
+  const w = canvas.width = bgImg.naturalWidth;
+  const h = canvas.height = bgImg.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bgImg, 0, 0);
+
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+
+  for (let i = 0; i < data.length; i += 4) {
+    const minC = Math.min(data[i], data[i + 1], data[i + 2]);
+    const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
+    if (minC > 175 && (maxC - minC) < 35) {
+      data[i + 3] = Math.max(0, Math.min(255, (205 - minC) * 8.5));
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  markTaskDone();
+};
+bgImg.onerror = markTaskDone;
+bgImg.src = 'image_8a6eff35.jpg';
+
+const fishImg = new Image();
+fishImg.onload = () => {
+  const tempCanvas = document.createElement('canvas');
+  const w = tempCanvas.width = fishImg.naturalWidth;
+  const h = tempCanvas.height = fishImg.naturalHeight;
+  const tCtx = tempCanvas.getContext('2d');
+  tCtx.drawImage(fishImg, 0, 0);
+
+  const imgData = tCtx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+  let top = h, bottom = 0, left = w, right = 0;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = (y * w + x) * 4;
+      const minChannel = Math.min(data[p], data[p + 1], data[p + 2]);
+      if (minChannel > 235) {
+        data[p + 3] = 0;
+      } else if (minChannel > 210) {
+        data[p + 3] = Math.floor(((235 - minChannel) / 25) * 255);
+      }
+      if (data[p + 3] > 20) {
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+        if (x < left) left = x;
+        if (x > right) right = x;
       }
     }
+  }
+  tCtx.putImageData(imgData, 0, 0);
 
-    // 万が一の通信遅延でも2.5秒後には強制再生する安全策
-    setTimeout(() => {
-      if (!started) {
-        started = true;
-        document.body.classList.add('is-ready');
-      }
-    }, 2500);
-
-    // タスク1：1層目<img>の読み込み完了監視
-    const baseBgEl = document.getElementById('baseBgImg');
-    if (baseBgEl.complete) {
-      markTaskDone();
-    } else {
-      baseBgEl.onload = markTaskDone;
-      baseBgEl.onerror = markTaskDone;
-    }
-
-    // タスク2：元コードそのままの3層目マスクCanvas処理
-    const bgImg = new Image();
-    bgImg.onload = () => {
-      const canvas = document.getElementById('fgInkCanvas');
-      const w = canvas.width = bgImg.naturalWidth;
-      const h = canvas.height = bgImg.naturalHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(bgImg, 0, 0);
-
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-
-        const minC = Math.min(r, g, b);
-        const maxC = Math.max(r, g, b);
-        const diff = maxC - minC;
-
-        if (minC > 175 && diff < 35) {
-          const alpha = Math.max(0, Math.min(255, (205 - minC) * 8.5));
-          data[i + 3] = alpha;
-        }
-      }
-
-      ctx.putImageData(imgData, 0, 0);
-      markTaskDone();
-    };
-    bgImg.onerror = markTaskDone;
-    bgImg.src = 'image_8a6eff35.jpg';
-
-    // タスク3：元コードそのままのタナゴ白透過＆トリミングCanvas処理
-    const fishImg = new Image();
-    fishImg.onload = () => {
-      const tempCanvas = document.createElement('canvas');
-      const w = tempCanvas.width = fishImg.naturalWidth;
-      const h = tempCanvas.height = fishImg.naturalHeight;
-      const tCtx = tempCanvas.getContext('2d');
-      tCtx.drawImage(fishImg, 0, 0);
-
-      const imgData = tCtx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-
-      let top = h, bottom = 0, left = w, right = 0;
-
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const p = (y * w + x) * 4;
-          const minChannel = Math.min(data[p], data[p + 1], data[p + 2]);
-          if (minChannel > 235) {
-            data[p + 3] = 0;
-          } else if (minChannel > 210) {
-            data[p + 3] = Math.floor(((235 - minChannel) / 25) * 255);
-          }
-
-          if (data[p + 3] > 20) {
-            if (y < top) top = y;
-            if (y > bottom) bottom = y;
-            if (x < left) left = x;
-            if (x > right) right = x;
-          }
-        }
-      }
-      tCtx.putImageData(imgData, 0, 0);
-
-      const cropW = Math.max(1, right - left + 1);
-      const cropH = Math.max(1, bottom - top + 1);
-      const fishCanvas = document.getElementById('tanagoCanvas');
-      fishCanvas.width = cropW;
+  const cropW = Math.max(1, right - left + 1);
+  const cropH = Math.max(1, bottom - top + 1);
+  const fishCanvas = document.getElementById('tanagoCanvas');
+  fishCanvas.width = cropW;
+  fishCanvas.height = cropH;
+  fishCanvas.getContext('2d').drawImage(tempCanvas, left, top, cropW, cropH, 0, 0, cropW, cropH);
+  markTaskDone();
+};
+fishImg.onerror = markTaskDone;
+fishImg.src = 'image_a9c32517-1.jpg';
