@@ -5,33 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>鱮GO! (tanaGo!) - Japanese Traditional Micro Fishing in Sapporo</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* 最前面（z-index: 10）に丸「●」専用の確実なタップリンクを配置 */
+    .circle-link-overlay {
+      position: absolute;
+      top: 54.5%;
+      left: 72.8%;
+      width: 15.2%;
+      height: 27.0%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      z-index: 10;
+      display: block;
+      cursor: pointer;
+      -webkit-tap-highlight-color: rgba(0, 102, 255, 0.15);
+    }
+  </style>
 </head>
 <body>
   <div class="scroll-wrapper">
     <div class="sticky-viewport">
       <div class="stage">
-        <!-- 画面1：トップページ -->
-        <div id="topScreen" class="screen active">
-          <img id="baseBgImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
+        <img id="baseBgImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
 
-          <!-- タップ判定を有効化した丸の内側スイムゾーン -->
-          <div id="enterCircleBtn" class="swim-zone" role="button" aria-label="ゲームメニューへ">
-            <div class="tanago-mover">
-              <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
-            </div>
-            <div class="bubble b1"></div>
-            <div class="bubble b2"></div>
+        <div class="swim-zone">
+          <div class="tanago-mover">
+            <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
           </div>
-
-          <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
-          <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗</div>
+          <div class="bubble b1"></div>
+          <div class="bubble b2"></div>
         </div>
 
-        <!-- 画面2：新しい和紙画面（メインメニュー土台） -->
-        <div id="menuScreen" class="screen">
-          <img src="Haikei.jpg" alt="" class="bg-washi-base">
-          <button id="backToTopBtn" class="temp-back-btn">← TOPへ戻る</button>
-        </div>
+        <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
+        <div class="coming-soon">𝙲𝚘𝚖𝚒𝚗𝚐 𝚜𝚘𝚘𝚗</div>
+
+        <!-- 最前面タップリンク（丸「●」を押すと menu.html へ移動） -->
+        <a href="menu.html" class="circle-link-overlay" aria-label="メインメニューへ"></a>
       </div>
     </div>
   </div>
