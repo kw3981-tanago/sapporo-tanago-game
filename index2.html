@@ -1,6 +1,35 @@
 <h3>menu.html</h3>
 <textarea readonly>
-（ここに menu.html のコードをそのまま貼り付け）
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>メインメニュー - 鱮GO! (tanaGo!)</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+  <div class="scroll-wrapper">
+    <div class="sticky-viewport">
+      <div class="stage">
+        <img src="washi.jpg" alt="背景和紙" class="menu-bg">
+
+        <a href="index.html" class="back-to-title-btn" aria-label="Back to Title">
+          <img src="btn_back_title.jpg" alt="Back to Title">
+        </a>
+
+        <div class="carousel-viewport" id="carouselViewport">
+          <div class="carousel-ring" id="carouselRing"></div>
+          <!-- 選択中アイテムのタイトルテキスト表示エリア -->
+          <div class="active-item-label" id="activeItemLabel">ITEM 1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="menu.js"></script>
+</body>
+</html>
 </textarea>
 
 <h3>menu.css</h3>
