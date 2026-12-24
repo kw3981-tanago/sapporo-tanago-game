@@ -1,0 +1,190 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  background-color: #f3efe4;
+  font-family: sans-serif;
+  overscroll-behavior-y: none;
+}
+
+.scroll-wrapper {
+  position: relative;
+  width: 100%;
+  height: 220vh;
+  background-color: #f3efe4;
+}
+
+.sticky-viewport {
+  position: sticky;
+  top: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #f3efe4;
+}
+
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100vw, 177.78dvh);
+  height: calc(min(100vw, 177.78dvh) * 0.5625);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+
+@media (orientation: portrait) {
+  .stage {
+    width: min(100dvh, 177.78vw);
+    height: calc(min(100dvh, 177.78vw) * 0.5625);
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+.bg-washi-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.swim-zone {
+  position: absolute;
+  top: 54.5%;
+  left: 72.8%;
+  width: 15.2%;
+  height: 27.0%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tanago-mover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 55%;
+  transform: translate(-200%, -55%) scale(0.32);
+  animation: tanagoSwimSequence 9.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  animation-play-state: paused;
+}
+
+.tanago-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: tanagoHover 2.2s ease-in-out 9.2s infinite;
+  animation-play-state: paused;
+}
+
+@keyframes tanagoSwimSequence {
+  0% { transform: translate(-200%, -55%) scale(0.32) scaleX(1); opacity: 0; }
+  4% { opacity: 1; }
+  22% { transform: translate(120%, -45%) scale(1.15) scaleX(1); opacity: 1; }
+  24% { transform: translate(150%, -44%) scale(1.2) scaleX(1); opacity: 0; }
+  25% { transform: translate(100%, -55%) scale(0.32) scaleX(-1); opacity: 0; }
+  29% { opacity: 1; }
+  47% { transform: translate(-220%, -45%) scale(1.15) scaleX(-1); opacity: 1; }
+  49% { transform: translate(-250%, -44%) scale(1.2) scaleX(-1); opacity: 0; }
+  50% { transform: translate(-200%, -55%) scale(0.32) scaleX(1); opacity: 0; }
+  54% { opacity: 1; }
+  72% { transform: translate(120%, -45%) scale(1.15) scaleX(1); opacity: 1; }
+  74% { transform: translate(150%, -44%) scale(1.2) scaleX(1); opacity: 0; }
+  75% { transform: translate(-180%, -53%) scale(0.38) scaleX(1); opacity: 0; }
+  79% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1) scaleX(1); opacity: 1; }
+}
+
+@keyframes tanagoHover {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-2.5%) rotate(-1.5deg); }
+}
+
+.bubble {
+  position: absolute;
+  left: 76.5%;
+  top: 47%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(45, 105, 140, 0.75);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(160, 215, 245, 0.35));
+  opacity: 0;
+}
+
+.bubble.b1 {
+  width: 5.5%;
+  padding-bottom: 5.5%;
+  animation: bubbleRise 3s ease-out 9.5s infinite;
+  animation-play-state: paused;
+}
+
+.bubble.b2 {
+  width: 3.8%;
+  padding-bottom: 3.8%;
+  left: 80%;
+  animation: bubbleRiseSmall 3s ease-out 9.75s infinite;
+  animation-play-state: paused;
+}
+
+body.is-ready .tanago-mover,
+body.is-ready .tanago-canvas,
+body.is-ready .bubble.b1,
+body.is-ready .bubble.b2 {
+  animation-play-state: running;
+}
+
+@keyframes bubbleRise {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  12% { opacity: 0.95; }
+  45% { transform: translate(16%, -220%) scale(1.15); opacity: 0.85; }
+  60% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
+  100% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
+}
+
+@keyframes bubbleRiseSmall {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  12% { opacity: 0.85; }
+  42% { transform: translate(-14%, -190%) scale(1.05); opacity: 0.75; }
+  56% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
+  100% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
+}
+
+.fg-ink-mask {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.coming-soon {
+  position: absolute;
+  top: 63.5%;
+  left: 53.5%;
+  transform: translate(-50%, -50%);
+  color: #0066ff;
+  font-family: "Courier New", Courier, monospace;
+  font-size: min(2.45vw, 4.35dvh);
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  user-select: none;
+  z-index: 4;
+  animation: blinkText 1.6s ease-in-out infinite;
+}
+
+@media (orientation: portrait) {
+  .coming-soon { font-size: min(2.45dvh, 4.35vw); }
+}
+
+@keyframes blinkText {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.22; }
+}
