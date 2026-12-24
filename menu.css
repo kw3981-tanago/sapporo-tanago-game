@@ -39,12 +39,12 @@
 }
 
 .carousel-item.is-back {
-  opacity: 0.45;
+  opacity: 0.35;
   filter: blur(0.4px);
 }
 
 .carousel-item.is-side {
-  opacity: 0.8;
+  opacity: 0.78;
 }
 
 .carousel-item.is-active {
@@ -52,18 +52,23 @@
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
 }
 
-.active-jagged-mark {
+/* 選択中アイテムの下に表示されるタイトルテキスト */
+.active-item-label {
   position: absolute;
-  top: 76%;
+  top: 75%;
   left: 50%;
-  width: 11%;
-  height: 2.2%;
   transform: translateX(-50%);
-  background-color: #111111;
-  clip-path: polygon(
-    0% 100%, 8.3% 0%, 16.6% 100%, 25% 0%, 33.3% 100%, 41.6% 0%,
-    50% 100%, 58.3% 0%, 66.6% 100%, 75% 0%, 83.3% 100%, 91.6% 0%, 100% 100%
-  );
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: min(3.2vw, 5.68dvh);
+  letter-spacing: 0.04em;
+  color: #000000;
+  white-space: nowrap;
   pointer-events: none;
   z-index: 6;
+}
+
+@media (orientation: portrait) {
+  .active-item-label {
+    font-size: min(3.2dvh, 5.68vw);
+  }
 }
