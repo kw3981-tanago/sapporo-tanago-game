@@ -100,8 +100,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateLayout() {
       const stageWidth = stageEl ? stageEl.clientWidth : window.innerWidth;
-      const radius = stageWidth * 0.43;
-      const perspective = radius * 2.0;
+      const radius = stageWidth * 0.56;
+      const perspective = radius * 1.9;
 
       viewport.style.perspective = `${perspective}px`;
       ring.style.transform = `translateZ(${-radius}px) rotateY(${currentAngle}deg)`;
