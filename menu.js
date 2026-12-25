@@ -1,8 +1,20 @@
 document.addEventListener("DOMContentLoaded", () => {
   const viewport = document.getElementById("carouselViewport");
   const ring = document.getElementById("carouselRing");
+  const stageEl = document.querySelector(".stage");
   const itemCount = 8;
   const stepAngle = 360 / itemCount;
+
+  const menuLabels = [
+    "コスチューム",
+    "コスチューム",
+    "コスチューム",
+    "コスチューム",
+    "コスチューム",
+    "コスチューム",
+    "コスチューム",
+    "コスチューム"
+  ];
 
   let currentAngle = 0;
   let targetAngle = 0;
@@ -10,6 +22,21 @@ document.addEventListener("DOMContentLoaded", () => {
   let startCoord = 0;
   let startAngle = 0;
   let movedDistance = 0;
+
+  function lockViewportPosition() {
+    if (window.scrollY !== 0) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(lockViewportPosition, 50);
+  });
+  window.addEventListener("resize", lockViewportPosition);
+  window.addEventListener("orientationchange", () => {
+    setTimeout(lockViewportPosition, 120);
+  });
+  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
   function createTransparentFrame(src, callback) {
     const img = new Image();
@@ -49,9 +76,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const img = document.createElement("img");
       img.src = frameDataUrl;
-      img.alt = "";
+      img.alt = menuLabels[i];
       img.className = "o-frame";
       item.appendChild(img);
+
+      const label = document.createElement("div");
+      label.className = "item-label";
+      label.textContent = menuLabels[i];
+      item.appendChild(label);
 
       item.addEventListener("click", () => {
         if (movedDistance > 8) return;
@@ -67,10 +99,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function updateLayout() {
-      const stageEl = document.querySelector(".stage");
       const stageWidth = stageEl ? stageEl.clientWidth : window.innerWidth;
-      const radius = stageWidth * 0.34;
+      const radius = stageWidth * 0.43;
+      const perspective = radius * 2.0;
 
+      viewport.style.perspective = `${perspective}px`;
       ring.style.transform = `translateZ(${-radius}px) rotateY(${currentAngle}deg)`;
 
       items.forEach((item, idx) => {
@@ -84,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
         item.classList.remove("is-active", "is-side", "is-back");
         if (absAngle < 22.5) {
           item.classList.add("is-active");
-        } else if (absAngle < 110) {
+        } else if (absAngle < 105) {
           item.classList.add("is-side");
         } else {
           item.classList.add("is-back");
@@ -116,6 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const onMove = (e) => {
       if (!isDragging) return;
+      if (e.cancelable) e.preventDefault();
       const currentCoord = getPointerAxis(e);
       const delta = currentCoord - startCoord;
       movedDistance = Math.abs(delta);
@@ -127,6 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!isDragging) return;
       isDragging = false;
       targetAngle = Math.round(currentAngle / stepAngle) * stepAngle;
+      lockViewportPosition();
     };
 
     viewport.addEventListener("mousedown", onStart);
@@ -134,7 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("mouseup", onEnd);
 
     viewport.addEventListener("touchstart", onStart, { passive: true });
-    window.addEventListener("touchmove", onMove, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: false });
     window.addEventListener("touchend", onEnd);
 
     animate();
