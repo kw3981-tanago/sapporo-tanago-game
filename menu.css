@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: 1100px;
+  overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -13,8 +13,9 @@
 
 .carousel-ring {
   position: relative;
-  width: 24%;
+  width: 41%;
   aspect-ratio: 1 / 1;
+  margin-top: -5.5%;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -23,10 +24,12 @@
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  transform-style: preserve-3d;
+  transition: opacity 0.22s ease, filter 0.22s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -38,37 +41,38 @@
   pointer-events: none;
 }
 
-.carousel-item.is-back {
-  opacity: 0.35;
-  filter: blur(0.4px);
-}
-
-.carousel-item.is-side {
-  opacity: 0.78;
-}
-
-.carousel-item.is-active {
-  opacity: 1;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
-}
-
-/* 選択中アイテムの下に表示されるタイトルテキスト */
-.active-item-label {
+.carousel-item .item-label {
   position: absolute;
-  top: 75%;
+  top: 100%;
   left: 50%;
   transform: translateX(-50%);
-  font-family: Impact, "Arial Black", sans-serif;
-  font-size: min(3.2vw, 5.68dvh);
+  margin-top: 1.5%;
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 500;
+  font-size: min(2.8vw, 4.98dvh);
+  line-height: 1.2;
   letter-spacing: 0.04em;
   color: #000000;
   white-space: nowrap;
   pointer-events: none;
-  z-index: 6;
+}
+
+.carousel-item.is-back {
+  opacity: 0.14;
+  filter: blur(0.6px);
+}
+
+.carousel-item.is-side {
+  opacity: 0.65;
+}
+
+.carousel-item.is-active {
+  opacity: 1;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16));
 }
 
 @media (orientation: portrait) {
-  .active-item-label {
-    font-size: min(3.2dvh, 5.68vw);
+  .carousel-item .item-label {
+    font-size: min(2.8dvh, 4.98vw);
   }
 }
