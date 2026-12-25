@@ -17,25 +17,17 @@
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.08));
 }
 
-.back-to-title-btn {
-  z-index: 20;
-}
-
-.main-menu-title {
+.back-to-title-hotspot {
   position: absolute;
-  top: 3.5%;
-  right: 3%;
-  width: 21%;
-  z-index: 15;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.main-menu-title img {
-  width: 100%;
-  height: auto;
+  top: 2%;
+  left: 2%;
+  width: 24%;
+  height: 15%;
+  z-index: 25;
   display: block;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .carousel-viewport {
