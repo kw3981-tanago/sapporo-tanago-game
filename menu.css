@@ -12,13 +12,31 @@
   top: 0;
   height: auto;
   opacity: 0.78;
-  will-change: transform;
+  will-change: transform, filter;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.08));
 }
 
 .back-to-title-btn {
   z-index: 20;
+}
+
+.main-menu-title {
+  position: absolute;
+  top: -1.8%;
+  right: 3%;
+  width: 19.5%;
+  z-index: 15;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.main-menu-title img {
+  width: 100%;
+  height: auto;
+  display: block;
+  mix-blend-mode: multiply;
 }
 
 .carousel-viewport {
