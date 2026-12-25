@@ -13,9 +13,9 @@
 
 .carousel-ring {
   position: relative;
-  width: 41%;
+  width: 39%;
   aspect-ratio: 1 / 1;
-  margin-top: -5.5%;
+  margin-top: -4%;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -43,14 +43,13 @@
 
 .carousel-item .item-label {
   position: absolute;
-  top: 100%;
+  top: 93%;
   left: 50%;
   transform: translateX(-50%);
-  margin-top: 1.5%;
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 500;
   font-size: min(2.8vw, 4.98dvh);
-  line-height: 1.2;
+  line-height: 1.1;
   letter-spacing: 0.04em;
   color: #000000;
   white-space: nowrap;
