@@ -1,3 +1,26 @@
+.bg-fish-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-tanago {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: auto;
+  opacity: 0.78;
+  will-change: transform;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.08));
+}
+
+.back-to-title-btn {
+  z-index: 20;
+}
+
 .carousel-viewport {
   position: absolute;
   inset: 0;
@@ -13,9 +36,9 @@
 
 .carousel-ring {
   position: relative;
-  width: 45%;
+  width: 43%;
   aspect-ratio: 1 / 1;
-  margin-top: -5%;
+  margin-top: 2.5%;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -48,7 +71,7 @@
   transform: translateX(-50%);
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
-  font-size: min(3.1vw, 5.5dvh);
+  font-size: min(3vw, 5.3dvh);
   line-height: 1.15;
   letter-spacing: 0.05em;
   color: #000000;
@@ -72,6 +95,6 @@
 
 @media (orientation: portrait) {
   .carousel-item .item-label {
-    font-size: min(3.1dvh, 5.5vw);
+    font-size: min(3dvh, 5.3vw);
   }
 }
