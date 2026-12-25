@@ -23,9 +23,9 @@
 
 .main-menu-title {
   position: absolute;
-  top: -1.8%;
+  top: 3.5%;
   right: 3%;
-  width: 19.5%;
+  width: 21%;
   z-index: 15;
   pointer-events: none;
   user-select: none;
@@ -36,7 +36,6 @@
   width: 100%;
   height: auto;
   display: block;
-  mix-blend-mode: multiply;
 }
 
 .carousel-viewport {
