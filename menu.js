@@ -1,3 +1,16 @@
+(function loadNotoSansJP() {
+  const fontUrl =
+    "https://" +
+    "https://googleapis.com" +
+    "?family=Noto+Sans+JP:wght@500;700&display=swap";
+  if (!document.querySelector('link[href*="Noto+Sans+JP"]')) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = fontUrl;
+    document.head.appendChild(link);
+  }
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
   const viewport = document.getElementById("carouselViewport");
   const ring = document.getElementById("carouselRing");
@@ -100,8 +113,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateLayout() {
       const stageWidth = stageEl ? stageEl.clientWidth : window.innerWidth;
-      const radius = stageWidth * 0.44;
-      const perspective = stageWidth * 1.45;
+      const radius = stageWidth * 0.56;
+      const perspective = stageWidth * 1.38;
 
       viewport.style.perspective = `${perspective}px`;
       ring.style.transform = `translateZ(${-radius}px) rotateY(${currentAngle}deg)`;
