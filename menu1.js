@@ -41,6 +41,72 @@ window.TanaGoMenuUtils = {
     };
     img.onerror = () => callback(src);
     img.src = src;
+  },
+
+  createCroppedTransparentTitle(src, threshold, callback) {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = () => {
+      const w = img.width;
+      const h = img.height;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const falloff = 255 / Math.max(1, 255 - threshold);
+
+      let minX = w;
+      let minY = h;
+      let maxX = 0;
+      let maxY = 0;
+      let hasPixel = false;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+
+          if (r > threshold && g > threshold && b > threshold) {
+            const brightness = (r + g + b) / 3;
+            const alpha = Math.max(0, 255 - (brightness - threshold) * falloff);
+            data[idx + 3] = alpha;
+          }
+
+          if (data[idx + 3] > 20) {
+            hasPixel = true;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+
+      if (!hasPixel || maxX <= minX || maxY <= minY) {
+        callback(canvas.toDataURL("image/png"));
+        return;
+      }
+
+      const cropW = maxX - minX + 1;
+      const cropH = maxY - minY + 1;
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = cropW;
+      outCanvas.height = cropH;
+      const outCtx = outCanvas.getContext("2d");
+      outCtx.drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+      callback(outCanvas.toDataURL("image/png"));
+    };
+    img.onerror = () => callback(src);
+    img.src = src;
   }
 };
 
@@ -49,8 +115,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const ring = document.getElementById("carouselRing");
   const stageEl = document.querySelector(".stage");
   const backBtn = document.querySelector(".back-to-title-btn");
+  const titleImg = document.getElementById("mainMenuTitleImg");
   const itemCount = 8;
   const stepAngle = 360 / itemCount;
+
+  if (titleImg) {
+    window.TanaGoMenuUtils.createCroppedTransparentTitle("title_main_menu.jpg", 195, (url) => {
+      titleImg.src = url;
+    });
+  }
 
   const menuLabels = [
     "コスチューム",
