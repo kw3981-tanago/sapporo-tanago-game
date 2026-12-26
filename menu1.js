@@ -49,8 +49,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const ring = document.getElementById("carouselRing");
   const stageEl = document.querySelector(".stage");
   const backBtn = document.querySelector(".back-to-title-btn");
+  const tsunukeroImg = document.getElementById("tsunukeroImg");
   const itemCount = 8;
   const stepAngle = 360 / itemCount;
+
+  if (tsunukeroImg) {
+    window.TanaGoMenuUtils.createTransparentImage("tsunukero.jpg", 225, (url) => {
+      tsunukeroImg.src = url;
+      tsunukeroImg.classList.add("is-ready");
+    });
+  }
 
   const menuLabels = [
     "コスチューム",
