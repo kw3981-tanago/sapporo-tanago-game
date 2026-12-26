@@ -11,20 +11,28 @@
   <div class="scroll-wrapper">
     <div class="sticky-viewport">
       <div class="stage">
+        <!-- 1層目：和紙背景 -->
         <img src="washi.jpg" alt="メインメニュー和紙背景" class="menu-bg">
 
-        <div class="bg-fish-layer" id="bgFishLayer" aria-hidden="true"></div>
+        <!-- 2層目：和紙上の印刷・版面レイヤー -->
+        <div class="paper-print-layer" aria-hidden="true">
+          <span class="back-to-title-visual" id="backTitleVisual">◀Back to Title</span>
 
-        <a href="index.html" class="back-to-title-btn" aria-label="Back to Title">◀Back to Title</a>
-
-        <div class="menu-header-badge" aria-label="つ抜けろ!! Hit 10 Go!!">
-          <img src="tsunukero.jpg" alt="つ抜けろ!!" id="tsunukeroImg" class="tsunukero-brush">
-          <span class="hit-ten-sub">Hit 10 Go!!</span>
+          <div class="menu-header-badge">
+            <img src="tsunukero.jpg" alt="" id="tsunukeroImg" class="tsunukero-brush">
+            <span class="hit-ten-sub">Hit 10 Go!!</span>
+          </div>
         </div>
 
+        <!-- 3層目：タナゴ遊泳レイヤー -->
+        <div class="bg-fish-layer" id="bgFishLayer" aria-hidden="true"></div>
+
+        <!-- 4層目：カルーセルUI＆最前面タップ領域 -->
         <div class="carousel-viewport" id="carouselViewport">
           <div class="carousel-ring" id="carouselRing"></div>
         </div>
+
+        <a href="index.html" class="back-to-title-hit" id="backTitleHit" aria-label="Back to Title"></a>
       </div>
     </div>
   </div>
