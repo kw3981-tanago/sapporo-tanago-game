@@ -32,6 +32,7 @@
   line-height: 1.1;
   color: #161412;
   text-decoration: none;
+  white-space: nowrap;
   background: transparent;
   border: 2px solid #161412;
   border-radius: 3px;
