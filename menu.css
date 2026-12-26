@@ -1,7 +1,93 @@
-.bg-fish-layer {
+/* 2層目：和紙に刷り込まれたグラフィック層 */
+.paper-print-layer {
   position: absolute;
   inset: 0;
   z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes backBtnPulse {
+  0%, 100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.24;
+  }
+}
+
+.back-to-title-visual {
+  position: absolute;
+  top: 2.6%;
+  left: 2.6%;
+  display: inline-block;
+  padding: 0.4% 0.8%;
+  font-family: Impact, "Arial Narrow", "Noto Sans JP", sans-serif;
+  font-size: min(2.4vw, 4.3dvh);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  color: #161412;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  transform: rotate(0deg);
+  animation: backBtnPulse 2.4s ease-in-out infinite;
+  transition: transform 0.1s ease;
+}
+
+.back-to-title-visual.is-pressed {
+  animation: none;
+  opacity: 0.5;
+  transform: rotate(0deg) scale(0.93);
+}
+
+/* 画面上端からはみ出すダイナミック配置 */
+.menu-header-badge {
+  position: absolute;
+  top: -8.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68%;
+  pointer-events: none;
+}
+
+.tsunukero-brush {
+  width: 100%;
+  height: auto;
+  display: block;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  filter: contrast(1.06);
+  transition: opacity 0.18s ease;
+}
+
+.tsunukero-brush.is-ready {
+  opacity: 0.88;
+}
+
+.hit-ten-sub {
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  font-size: min(3.8vw, 6.8dvh);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: #111111;
+  white-space: nowrap;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+}
+
+/* 3層目：タナゴ遊泳層 */
+.bg-fish-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
   overflow: hidden;
   pointer-events: none;
 }
@@ -16,90 +102,11 @@
   pointer-events: none;
 }
 
-@keyframes backBtnPulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.28;
-  }
-}
-
-.back-to-title-btn {
-  position: absolute;
-  top: 2.6%;
-  left: 2.6%;
-  z-index: 25;
-  display: inline-block;
-  padding: 0.4% 0.8%;
-  font-family: Impact, "Arial Narrow", "Noto Sans JP", sans-serif;
-  font-size: min(2.4vw, 4.3dvh);
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  line-height: 1.05;
-  color: #161412;
-  text-decoration: none;
-  white-space: nowrap;
-  background: transparent;
-  border: none;
-  mix-blend-mode: multiply;
-  transform: rotate(0deg);
-  cursor: pointer;
-  animation: backBtnPulse 2.4s ease-in-out infinite;
-  transition: transform 0.1s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.back-to-title-btn:active {
-  animation: none;
-  opacity: 0.55;
-  transform: rotate(0deg) scale(0.93);
-}
-
-.menu-header-badge {
-  position: absolute;
-  top: -4.2%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 55.2%;
-  z-index: 15;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.tsunukero-brush {
-  width: 100%;
-  height: auto;
-  display: block;
-  opacity: 0;
-  mix-blend-mode: multiply;
-  transition: opacity 0.18s ease;
-}
-
-.tsunukero-brush.is-ready {
-  opacity: 1;
-}
-
-.hit-ten-sub {
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 500;
-  font-size: min(3.4vw, 6.0dvh);
-  letter-spacing: 0.05em;
-  line-height: 1;
-  color: #111111;
-  white-space: nowrap;
-  mix-blend-mode: multiply;
-}
-
+/* 4層目：最前面UI・カルーセル層 */
 .carousel-viewport {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -146,9 +153,9 @@
   transform: translateX(-50%);
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
-  font-size: min(3vw, 5.3dvh);
+  font-size: min(2.6vw, 4.6dvh);
   line-height: 1.15;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: #000000;
   white-space: nowrap;
   pointer-events: none;
@@ -166,15 +173,28 @@
   opacity: 1;
 }
 
+/* 最前面の透明タップ判定（見た目と完全一致する位置・サイズ） */
+.back-to-title-hit {
+  position: absolute;
+  top: 2.0%;
+  left: 2.0%;
+  width: 19%;
+  height: 7.5%;
+  z-index: 25;
+  display: block;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 @media (orientation: portrait) {
-  .back-to-title-btn {
+  .back-to-title-visual {
     font-size: min(2.4dvh, 4.3vw);
   }
   .hit-ten-sub {
-    font-size: min(3.4dvh, 6.0vw);
+    font-size: min(3.8dvh, 6.8vw);
   }
   .carousel-item .item-label {
-    font-size: min(3dvh, 5.3vw);
+    font-size: min(2.6dvh, 4.6vw);
   }
 }
-
