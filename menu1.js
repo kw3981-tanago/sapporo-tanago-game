@@ -2,7 +2,7 @@
   const fontUrl =
     "https://" +
     "https://googleapis.com" +
-    "/css2?family=Noto+Sans+JP:wght@500;700&display=swap";
+    "/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap";
   if (!document.querySelector('link[href*="Noto+Sans+JP"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const viewport = document.getElementById("carouselViewport");
   const ring = document.getElementById("carouselRing");
   const stageEl = document.querySelector(".stage");
-  const backHotspot = document.querySelector(".back-to-title-hotspot");
+  const backBtn = document.querySelector(".back-to-title-btn");
   const itemCount = 8;
   const stepAngle = 360 / itemCount;
 
@@ -85,8 +85,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
-  function isBackHotspotTarget(e) {
-    return backHotspot && (e.target === backHotspot || backHotspot.contains(e.target));
+  function isBackBtnTarget(e) {
+    return backBtn && (e.target === backBtn || backBtn.contains(e.target));
   }
 
   function initCarousel(frameDataUrl) {
@@ -163,7 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const onStart = (e) => {
-      if (isBackHotspotTarget(e)) return;
+      if (isBackBtnTarget(e)) return;
       isDragging = true;
       movedDistance = 0;
       startCoord = getPointerAxis(e);
