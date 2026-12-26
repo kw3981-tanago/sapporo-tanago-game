@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const stepAngle = 360 / itemCount;
 
   if (tsunukeroImg) {
-    window.TanaGoMenuUtils.createTransparentImage("tsunukero.jpg", 225, (url) => {
+    window.TanaGoMenuUtils.createTransparentImage("tsunukero2.jpg", 225, (url) => {
       tsunukeroImg.src = url;
       tsunukeroImg.classList.add("is-ready");
     });
