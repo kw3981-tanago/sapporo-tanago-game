@@ -43,13 +43,13 @@
   transform: rotate(0deg) scale(0.93);
 }
 
-/* 画面上端からはみ出すダイナミック配置（ラフスケッチ準拠） */
+/* 画角上辺にピタ付け配置 */
 .menu-header-badge {
   position: absolute;
-  top: -19.5%;
-  left: 51%;
+  top: 0;
+  left: 52%;
   transform: translateX(-50%);
-  width: 60%;
+  width: 56%;
   pointer-events: none;
 }
 
@@ -69,12 +69,12 @@
 
 .hit-ten-sub {
   position: absolute;
-  top: 43%;
+  top: 38%;
   left: 50%;
   transform: translate(-50%, -50%);
   font-family: "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
   font-weight: 500;
-  font-size: min(3.4vw, 6.0dvh);
+  font-size: min(3.3vw, 5.8dvh);
   letter-spacing: 0.05em;
   line-height: 1;
   color: #111111;
@@ -192,7 +192,7 @@
     font-size: min(2.4dvh, 4.3vw);
   }
   .hit-ten-sub {
-    font-size: min(3.4dvh, 6.0vw);
+    font-size: min(3.3dvh, 5.8vw);
   }
   .carousel-item .item-label {
     font-size: min(2.6dvh, 4.6vw);
