@@ -48,7 +48,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const viewport = document.getElementById("carouselViewport");
   const ring = document.getElementById("carouselRing");
   const stageEl = document.querySelector(".stage");
-  const backBtn = document.querySelector(".back-to-title-btn");
+  const backHit = document.getElementById("backTitleHit");
+  const backVisual = document.getElementById("backTitleVisual");
   const tsunukeroImg = document.getElementById("tsunukeroImg");
   const itemCount = 8;
   const stepAngle = 360 / itemCount;
@@ -60,15 +61,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (backHit && backVisual) {
+    const setPressed = (pressed) => {
+      backVisual.classList.toggle("is-pressed", pressed);
+    };
+    backHit.addEventListener("touchstart", () => setPressed(true), { passive: true });
+    backHit.addEventListener("touchend", () => setPressed(false));
+    backHit.addEventListener("touchcancel", () => setPressed(false));
+    backHit.addEventListener("mousedown", () => setPressed(true));
+    window.addEventListener("mouseup", () => setPressed(false));
+  }
+
   const menuLabels = [
-    "コスチューム",
-    "コスチューム",
-    "コスチューム",
-    "コスチューム",
-    "コスチューム",
-    "コスチューム",
-    "コスチューム",
-    "コスチューム"
+    "Rules【ゲームルール】",
+    "About Tanago【タナゴ釣りとは】",
+    "Gender【性別】",
+    "Costume【風貌】",
+    "Rod【竿】",
+    "Rig Style【仕掛け】",
+    "Hook【釣針】",
+    "Ranking"
   ];
 
   let currentAngle = 0;
@@ -93,8 +105,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
-  function isBackBtnTarget(e) {
-    return backBtn && (e.target === backBtn || backBtn.contains(e.target));
+  function isBackHitTarget(e) {
+    return backHit && (e.target === backHit || backHit.contains(e.target));
   }
 
   function initCarousel(frameDataUrl) {
@@ -171,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const onStart = (e) => {
-      if (isBackBtnTarget(e)) return;
+      if (isBackHitTarget(e)) return;
       isDragging = true;
       movedDistance = 0;
       startCoord = getPointerAxis(e);
