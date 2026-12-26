@@ -9,10 +9,23 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const activeFishes = [];
+  let stageW = stageEl.clientWidth || 1280;
+  let stageH = stageEl.clientHeight || 720;
+
   let lastTime = performance.now();
-  let singleSpawnTimer = 1200;
-  let schoolSpawnTimer = 8500;
-  let chaseSpawnTimer = 11000;
+  let singleSpawnTimer = 1400;
+  let schoolSpawnTimer = 6500;
+  let chaseSpawnTimer = 8500;
+
+  function updateStageSize() {
+    stageW = stageEl.clientWidth || 1280;
+    stageH = stageEl.clientHeight || 720;
+  }
+
+  window.addEventListener("resize", updateStageSize);
+  window.addEventListener("orientationchange", () => {
+    setTimeout(updateStageSize, 150);
+  });
 
   function loadFishAssets(onReady) {
     let loaded = 0;
@@ -34,13 +47,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function pickSwimYRatio() {
     const zoneRoll = Math.random();
-    if (zoneRoll < 0.24) {
-      return 0.025 + Math.random() * 0.075;
+    if (zoneRoll < 0.25) {
+      return 0.03 + Math.random() * 0.075;
     }
-    if (zoneRoll < 0.48) {
-      return 0.89 + Math.random() * 0.065;
+    if (zoneRoll < 0.50) {
+      return 0.88 + Math.random() * 0.065;
     }
-    return 0.14 + Math.random() * 0.71;
+    return 0.14 + Math.random() * 0.70;
   }
 
   function spawnFish(options) {
@@ -79,20 +92,21 @@ document.addEventListener("DOMContentLoaded", () => {
       wobbleAmp,
       wobbleFreq,
       phase: phaseOffset || Math.random() * Math.PI * 2,
-      hirauchiTimer: 2.0 + Math.random() * 4.5,
+      hirauchiTimer: 1.5 + Math.random() * 3.5,
       hirauchiProgress: 0,
       isHirauchi: false,
+      hasFilter: false,
       isChase: Boolean(isChase),
       chaseBurstX: chaseBurstX || 45,
       hasBursted: false
     });
   }
 
-  function spawnSingleFish() {
+  function spawnSingleFish(initialX = null) {
     const dir = Math.random() < 0.5 ? 1 : -1;
     const sex = Math.random() < 0.48 ? "male" : "female";
-    const sizePercent = 4.1 + Math.random() * 1.4;
-    const startX = dir === 1 ? -10 : 110;
+    const sizePercent = 4.0 + Math.random() * 1.4;
+    const startX = initialX !== null ? initialX : (dir === 1 ? -10 : 110);
     const yRatio = pickSwimYRatio();
     const speedRatio = 4.6 + Math.random() * 2.4;
 
@@ -142,10 +156,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function spawnSchool() {
+  function spawnSchool(initialBaseX = null) {
     const dir = Math.random() < 0.5 ? 1 : -1;
     const baseY = 0.2 + Math.random() * 0.58;
-    const baseSpeed = 5.2 + Math.random() * 1.4;
+    const baseSpeed = 5.1 + Math.random() * 1.4;
+    const originX = initialBaseX !== null ? initialBaseX : (dir === 1 ? -10 : 110);
 
     const members = [
       { sex: "female", dx: 0, dy: 0, size: 4.2 },
@@ -156,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
 
     members.forEach((m, idx) => {
-      const startX = dir === 1 ? -10 + m.dx : 110 - m.dx;
+      const startX = dir === 1 ? originX + m.dx : originX - m.dx;
       const yRatio = Math.min(0.94, Math.max(0.03, baseY + m.dy));
 
       spawnFish({
@@ -179,28 +194,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     singleSpawnTimer -= dt * 1000;
     if (singleSpawnTimer <= 0) {
-      if (activeFishes.length < 10) {
+      if (activeFishes.length < 13) {
         spawnSingleFish();
       }
-      singleSpawnTimer = 4200 + Math.random() * 3600;
+      singleSpawnTimer = 3200 + Math.random() * 2800;
     }
 
     chaseSpawnTimer -= dt * 1000;
     if (chaseSpawnTimer <= 0) {
-      if (activeFishes.length < 11) {
+      if (activeFishes.length < 14) {
         spawnMaleChase();
       }
-      chaseSpawnTimer = 13000 + Math.random() * 7000;
+      chaseSpawnTimer = 11500 + Math.random() * 6000;
     }
 
     schoolSpawnTimer -= dt * 1000;
     if (schoolSpawnTimer <= 0) {
-      spawnSchool();
-      schoolSpawnTimer = 17000 + Math.random() * 7000;
+      if (activeFishes.length < 12) {
+        spawnSchool();
+      }
+      schoolSpawnTimer = 14000 + Math.random() * 6000;
     }
-
-    const stageW = stageEl.clientWidth || 1280;
-    const stageH = stageEl.clientHeight || 720;
 
     for (let i = activeFishes.length - 1; i >= 0; i--) {
       const f = activeFishes[i];
@@ -217,10 +231,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!f.isHirauchi) {
         f.hirauchiTimer -= dt;
-        if (f.hirauchiTimer <= 0 && f.x > 12 && f.x < 88) {
+        if (f.hirauchiTimer <= 0 && f.x > 10 && f.x < 90) {
           f.isHirauchi = true;
           f.hirauchiProgress = 0;
-          f.hirauchiTimer = 3.5 + Math.random() * 5.0;
+          f.hirauchiTimer = 2.6 + Math.random() * 4.0;
         }
       }
 
@@ -235,9 +249,9 @@ document.addEventListener("DOMContentLoaded", () => {
           f.hirauchiProgress = 0;
         } else {
           const pulse = Math.sin(f.hirauchiProgress * Math.PI);
-          flashScaleY = 1 - pulse * 0.48;
-          flashTilt = pulse * 24 * f.dir;
-          flashBrightness = 1 + pulse * 0.65;
+          flashScaleY = 1 - pulse * 0.54;
+          flashTilt = pulse * 26 * f.dir;
+          flashBrightness = 1 + pulse * 1.35;
         }
       }
 
@@ -249,11 +263,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const tiltDeg = Math.cos(f.phase) * 3.5 * f.dir + flashTilt;
       const scaleX = f.dir === 1 ? 1 : -1;
 
-      f.el.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${scaleX}, ${flashScaleY}) rotate(${tiltDeg}deg)`;
-      f.el.style.filter =
-        flashBrightness > 1.02
-          ? `brightness(${flashBrightness.toFixed(2)}) drop-shadow(0 0 4px rgba(255, 255, 255, 0.85))`
-          : "drop-shadow(0 2px 3px rgba(0, 0, 0, 0.08))";
+      f.el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${scaleX}, ${flashScaleY.toFixed(2)}) rotate(${tiltDeg.toFixed(1)}deg)`;
+
+      if (flashBrightness > 1.03) {
+        f.el.style.filter = `brightness(${flashBrightness.toFixed(2)}) contrast(1.25)`;
+        f.hasFilter = true;
+      } else if (f.hasFilter) {
+        f.el.style.filter = "none";
+        f.hasFilter = false;
+      }
 
       if ((f.dir === 1 && f.x > 118) || (f.dir === -1 && f.x < -18)) {
         f.el.remove();
@@ -265,7 +283,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   loadFishAssets(() => {
-    spawnSingleFish();
+    updateStageSize();
+    spawnSchool(38);
+    spawnSingleFish(22);
+    spawnSingleFish(64);
+    spawnSingleFish(80);
     lastTime = performance.now();
     requestAnimationFrame(tick);
   });
