@@ -10,16 +10,23 @@
 })();
 
 window.TanaGoMenuUtils = {
-  createTransparentImage(src, threshold, callback) {
+  createTransparentImage(src, threshold, callback, maxDim) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
     img.onload = () => {
+      const limit = maxDim || 480;
+      const maxSide = Math.max(img.width, img.height);
+      const scale = maxSide > limit ? limit / maxSide : 1;
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+
       const canvas = document.createElement("canvas");
-      canvas.width = img.width;
-      canvas.height = img.height;
+      canvas.width = w;
+      canvas.height = h;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0);
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const falloff = 255 / Math.max(1, 255 - threshold);
       for (let i = 0; i < data.length; i += 4) {
@@ -42,7 +49,7 @@ window.TanaGoMenuUtils = {
     const img = new Image();
     img.crossOrigin = "Anonymous";
     img.onload = () => {
-      // 軽量化のため幅440px（約半分サイズ）へ自動縮小して処理
+      // 軽量化のため幅440pxへ自動縮小して処理
       const maxDim = 440;
       const scale = img.width > maxDim ? maxDim / img.width : 1;
       const w = Math.max(1, Math.round(img.width * scale));
@@ -113,7 +120,6 @@ window.TanaGoMenuUtils = {
       const bodyUrl = canvas.toDataURL("image/png");
 
       // 3. 魚内部の白抜き文字だけを抽出し、外側ガード付きで2px膨張マスク生成
-      // 頭部（目玉・口・鰓曲線：左端から24%未満）は除外
       const headCutX = Math.floor(w * 0.24);
       const textCore = new Uint8Array(total);
       for (let y = 0; y < h; y++) {
@@ -211,7 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.TanaGoMenuUtils.createTransparentImage("tsunukero2.jpg", 225, (url) => {
       tsunukeroImg.src = url;
       tsunukeroImg.classList.add("is-ready");
-    });
+    }, 640);
   }
 
   if (goFishingImg && goFishingVisual) {
@@ -406,12 +412,12 @@ document.addEventListener("DOMContentLoaded", () => {
   window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
     frameUrl = url;
     checkAllLoaded();
-  });
+  }, 640);
 
   menuItemsData.forEach((item, idx) => {
     window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
       iconUrls[idx] = url;
       checkAllLoaded();
-    });
+    }, 440);
   });
 });
