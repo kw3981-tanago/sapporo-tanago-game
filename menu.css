@@ -18,6 +18,15 @@
   }
 }
 
+@keyframes fishTextBlink {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
 .back-to-title-visual {
   position: absolute;
   top: 2.6%;
@@ -43,23 +52,41 @@
   transform: rotate(0deg) scale(0.93);
 }
 
-/* 右上「Go Fishing」ボタン（和紙乗算・点滅） */
-.go-fishing-visual {
+/* 右上「Go Fishing」ボタン（115%拡大・右丸枠右ツラ揃え・文字のみ点滅） */
+.go-fishing-wrap {
   position: absolute;
-  top: 1.0%;
-  right: 2.2%;
-  width: 15.5%;
-  height: auto;
-  display: block;
+  top: -1.2%;
+  right: 6.2%;
+  width: 17.8%;
+  opacity: 0;
   mix-blend-mode: multiply;
-  animation: backBtnPulse 2.4s ease-in-out infinite;
-  transition: transform 0.1s ease;
+  transition: opacity 0.18s ease, transform 0.1s ease;
 }
 
-.go-fishing-visual.is-pressed {
-  animation: none;
-  opacity: 0.5;
+.go-fishing-wrap.is-ready {
+  opacity: 1;
+}
+
+.go-fishing-wrap.is-pressed {
   transform: scale(0.93);
+}
+
+.go-fishing-text-pulse {
+  position: absolute;
+  left: 19%;
+  top: 40%;
+  width: 63%;
+  height: 22%;
+  background-color: #161412;
+  border-radius: 3px;
+  animation: fishTextBlink 2.4s ease-in-out infinite;
+}
+
+.go-fishing-img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 /* 画角上辺にピタ付け配置 */
@@ -220,10 +247,10 @@
 
 .go-fishing-hit {
   position: absolute;
-  top: 1.0%;
-  right: 2.0%;
-  width: 16.5%;
-  height: 17.5%;
+  top: 1.5%;
+  right: 6.5%;
+  width: 17.2%;
+  height: 18.5%;
   z-index: 25;
   display: block;
   padding: 0;
