@@ -1,10 +1,10 @@
 (function loadNotoSansJP() {
-  const p = "https://" + "https://googleapis.com";
-  const q = "/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap";
+  const host = "https://googleapis.com";
+  const path = "/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap";
   if (!document.querySelector('link[href*="Noto+Sans+JP"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = p + q;
+    link.href = "https://" + host + path;
     document.head.appendChild(link);
   }
 })();
