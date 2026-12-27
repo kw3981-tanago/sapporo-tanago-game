@@ -51,7 +51,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const backHit = document.getElementById("backTitleHit");
   const backVisual = document.getElementById("backTitleVisual");
   const tsunukeroImg = document.getElementById("tsunukeroImg");
-  const itemCount = 8;
+
+  const menuItemsData = [
+    { label: "Rules【ゲームルール】", icon: "okite.jpg" },
+    { label: "About Tanago【タナゴ釣りとは】", icon: "tanago01.jpg" },
+    { label: "Gender【性別】", icon: "human.jpg" },
+    { label: "Costume【風貌】", icon: "koromo.jpg" },
+    { label: "Rod【竿】", icon: "sao.jpg" },
+    { label: "Rig Style【仕掛け】", icon: "shikake.jpg" },
+    { label: "Hook【釣針】", icon: "hari.jpg" },
+    { label: "Ranking", icon: "jun.jpg" }
+  ];
+
+  const itemCount = menuItemsData.length;
   const stepAngle = 360 / itemCount;
 
   if (tsunukeroImg) {
@@ -71,17 +83,6 @@ document.addEventListener("DOMContentLoaded", () => {
     backHit.addEventListener("mousedown", () => setPressed(true));
     window.addEventListener("mouseup", () => setPressed(false));
   }
-
-  const menuLabels = [
-    "Rules【ゲームルール】",
-    "About Tanago【タナゴ釣りとは】",
-    "Gender【性別】",
-    "Costume【風貌】",
-    "Rod【竿】",
-    "Rig Style【仕掛け】",
-    "Hook【釣針】",
-    "Ranking"
-  ];
 
   let currentAngle = 0;
   let targetAngle = 0;
@@ -109,22 +110,28 @@ document.addEventListener("DOMContentLoaded", () => {
     return backHit && (e.target === backHit || backHit.contains(e.target));
   }
 
-  function initCarousel(frameDataUrl) {
+  function initCarousel(frameDataUrl, iconDataUrls) {
     const items = [];
     for (let i = 0; i < itemCount; i++) {
       const item = document.createElement("div");
       item.className = "carousel-item";
       item.dataset.index = i;
 
-      const img = document.createElement("img");
-      img.src = frameDataUrl;
-      img.alt = menuLabels[i];
-      img.className = "o-frame";
-      item.appendChild(img);
+      const frameImg = document.createElement("img");
+      frameImg.src = frameDataUrl;
+      frameImg.alt = "";
+      frameImg.className = "o-frame";
+      item.appendChild(frameImg);
+
+      const iconImg = document.createElement("img");
+      iconImg.src = iconDataUrls[i];
+      iconImg.alt = menuItemsData[i].label;
+      iconImg.className = "menu-icon";
+      item.appendChild(iconImg);
 
       const label = document.createElement("div");
       label.className = "item-label";
-      label.textContent = menuLabels[i];
+      label.textContent = menuItemsData[i].label;
       item.appendChild(label);
 
       item.addEventListener("click", () => {
@@ -218,5 +225,27 @@ document.addEventListener("DOMContentLoaded", () => {
     animate();
   }
 
-  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, initCarousel);
+  let loadedCount = 0;
+  const totalToLoad = itemCount + 1;
+  let frameUrl = "image_f20a7730.jpg";
+  const iconUrls = new Array(itemCount);
+
+  function checkAllLoaded() {
+    loadedCount += 1;
+    if (loadedCount >= totalToLoad) {
+      initCarousel(frameUrl, iconUrls);
+    }
+  }
+
+  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
+    frameUrl = url;
+    checkAllLoaded();
+  });
+
+  menuItemsData.forEach((item, idx) => {
+    window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
+      iconUrls[idx] = url;
+      checkAllLoaded();
+    });
+  });
 });
