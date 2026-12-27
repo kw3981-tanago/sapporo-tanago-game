@@ -42,23 +42,26 @@ window.TanaGoMenuUtils = {
     const img = new Image();
     img.crossOrigin = "Anonymous";
     img.onload = () => {
-      const w = img.width;
-      const h = img.height;
+      // 軽量化のため幅440px（約半分サイズ）へ自動縮小して処理
+      const maxDim = 440;
+      const scale = img.width > maxDim ? maxDim / img.width : 1;
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
       const total = w * h;
 
-      const srcCanvas = document.createElement("canvas");
-      srcCanvas.width = w;
-      srcCanvas.height = h;
-      const srcCtx = srcCanvas.getContext("2d");
-      srcCtx.drawImage(img, 0, 0);
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
 
-      const srcImgData = srcCtx.getImageData(0, 0, w, h);
-      const sData = srcImgData.data;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
 
       const isBright = new Uint8Array(total);
       for (let idx = 0; idx < total; idx++) {
         const p = idx * 4;
-        if (sData[p] > threshold && sData[p + 1] > threshold && sData[p + 2] > threshold) {
+        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
           isBright[idx] = 1;
         }
       }
@@ -69,7 +72,7 @@ window.TanaGoMenuUtils = {
       let head = 0;
       let tail = 0;
 
-      const enqueueOuter = (x, y) => {
+      const pushIfOuter = (x, y) => {
         if (x < 0 || x >= w || y < 0 || y >= h) return;
         const idx = y * w + x;
         if (isBright[idx] && !outerBg[idx]) {
@@ -79,152 +82,64 @@ window.TanaGoMenuUtils = {
       };
 
       for (let x = 0; x < w; x++) {
-        enqueueOuter(x, 0);
-        enqueueOuter(x, h - 1);
+        pushIfOuter(x, 0);
+        pushIfOuter(x, h - 1);
       }
       for (let y = 0; y < h; y++) {
-        enqueueOuter(0, y);
-        enqueueOuter(w - 1, y);
+        pushIfOuter(0, y);
+        pushIfOuter(w - 1, y);
       }
 
       while (head < tail) {
         const curr = queue[head++];
         const cx = curr % w;
         const cy = (curr - cx) / w;
-        if (cx > 0) enqueueOuter(cx - 1, cy);
-        if (cx + 1 < w) enqueueOuter(cx + 1, cy);
-        if (cy > 0) enqueueOuter(cx, cy - 1);
-        if (cy + 1 < h) enqueueOuter(cx, cy + 1);
+        if (cx > 0) pushIfOuter(cx - 1, cy);
+        if (cx + 1 < w) pushIfOuter(cx + 1, cy);
+        if (cy > 0) pushIfOuter(cx, cy - 1);
+        if (cy + 1 < h) pushIfOuter(cx, cy + 1);
       }
 
-      // 2. 魚内部の白領域から「目・口・鰓（エラ）」を除外し「文字パーツ」のみ抽出
-      const visited = new Uint8Array(total);
-      const isTextPixel = new Uint8Array(total);
-      let minX = w, maxX = 0, minY = h, maxY = 0;
-      let hasText = false;
-      const headLimitX = w * 0.245;
-
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const startIdx = y * w + x;
-          if (!isBright[startIdx] || outerBg[startIdx] || visited[startIdx]) continue;
-
-          const comp = [];
-          let cHead = 0;
-          let sumX = 0;
-          let cMinX = w;
-          visited[startIdx] = 1;
-          comp.push(startIdx);
-
-          while (cHead < comp.length) {
-            const cIdx = comp[cHead++];
-            const px = cIdx % w;
-            const py = (cIdx - px) / w;
-            sumX += px;
-            if (px < cMinX) cMinX = px;
-
-            const neighbors = [
-              px > 0 ? cIdx - 1 : -1,
-              px + 1 < w ? cIdx + 1 : -1,
-              py > 0 ? cIdx - w : -1,
-              py + 1 < h ? cIdx + w : -1
-            ];
-            for (let k = 0; k < 4; k++) {
-              const nIdx = neighbors[k];
-              if (nIdx >= 0 && isBright[nIdx] && !outerBg[nIdx] && !visited[nIdx]) {
-                visited[nIdx] = 1;
-                comp.push(nIdx);
-              }
-            }
-          }
-
-          const avgX = sumX / comp.length;
-          // 頭部側（目・口・鰓曲線）は除外し、文字パーツのみ採用
-          if (avgX >= headLimitX && cMinX >= w * 0.205) {
-            for (let k = 0; k < comp.length; k++) {
-              const pIdx = comp[k];
-              isTextPixel[pIdx] = 1;
-              const px = pIdx % w;
-              const py = (pIdx - px) / w;
-              if (px < minX) minX = px;
-              if (px > maxX) maxX = px;
-              if (py < minY) minY = py;
-              if (py > maxY) maxY = py;
-              hasText = true;
-            }
-          }
-        }
-      }
-
-      // 3. 元画像から旧文字を黒埋めし、抽出した文字を90%縮小して再合成
-      const rawTextCanvas = document.createElement("canvas");
-      rawTextCanvas.width = w;
-      rawTextCanvas.height = h;
-      const rawTextCtx = rawTextCanvas.getContext("2d");
-      const rawTextData = rawTextCtx.createImageData(w, h);
-
-      for (let idx = 0; idx < total; idx++) {
-        const p = idx * 4;
-        if (isTextPixel[idx]) {
-          rawTextData.data[p] = 255;
-          rawTextData.data[p + 1] = 255;
-          rawTextData.data[p + 2] = 255;
-          rawTextData.data[p + 3] = 255;
-          // 元画像上の旧文字を魚ボディの黒で塗りつぶす
-          sData[p] = 12;
-          sData[p + 1] = 12;
-          sData[p + 2] = 12;
-        }
-      }
-      rawTextCtx.putImageData(rawTextData, 0, 0);
-      srcCtx.putImageData(srcImgData, 0, 0);
-
-      if (hasText) {
-        const centerX = (minX + maxX) * 0.5;
-        const centerY = (minY + maxY) * 0.5;
-        srcCtx.save();
-        srcCtx.translate(centerX, centerY);
-        srcCtx.scale(0.9, 0.9);
-        srcCtx.translate(-centerX, -centerY);
-        srcCtx.drawImage(rawTextCanvas, 0, 0);
-        srcCtx.restore();
-      }
-
-      // 4. 90%縮小文字を合成した画像を白透過し、縮小後の文字から2px膨張マスク生成
-      const finalData = srcCtx.getImageData(0, 0, w, h);
-      const fData = finalData.data;
+      // 2. 本体画像の白透過処理
       const falloff = 255 / Math.max(1, 255 - threshold);
-      const scaledTextCore = new Uint8Array(total);
-
       for (let idx = 0; idx < total; idx++) {
         const p = idx * 4;
-        const r = fData[p];
-        const g = fData[p + 1];
-        const b = fData[p + 2];
-        if (r > threshold && g > threshold && b > threshold) {
-          const brightness = (r + g + b) / 3;
-          fData[p + 3] = Math.max(0, 255 - (brightness - threshold) * falloff);
-          if (!outerBg[idx] && (idx % w) >= w * 0.21) {
-            scaledTextCore[idx] = 1;
+        if (isBright[idx]) {
+          const brightness = (data[p] + data[p + 1] + data[p + 2]) / 3;
+          data[p + 3] = Math.max(0, 255 - (brightness - threshold) * falloff);
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      const bodyUrl = canvas.toDataURL("image/png");
+
+      // 3. 魚内部の白抜き文字だけを抽出し、外側ガード付きで2px膨張マスク生成
+      // 頭部（目玉・口・鰓曲線：左端から24%未満）は除外
+      const headCutX = Math.floor(w * 0.24);
+      const textCore = new Uint8Array(total);
+      for (let y = 0; y < h; y++) {
+        for (let x = headCutX; x < w; x++) {
+          const idx = y * w + x;
+          if (isBright[idx] && !outerBg[idx]) {
+            textCore[idx] = 1;
           }
         }
       }
-      srcCtx.putImageData(finalData, 0, 0);
-      const bodyUrl = srcCanvas.toDataURL("image/png");
 
       const dilateRadius = 2;
       const dilatedMask = new Uint8Array(total);
       for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          if (!scaledTextCore[y * w + x]) continue;
+        for (let x = headCutX; x < w; x++) {
+          if (!textCore[y * w + x]) continue;
           const yMin = Math.max(0, y - dilateRadius);
           const yMax = Math.min(h - 1, y + dilateRadius);
-          const xMin = Math.max(0, x - dilateRadius);
+          const xMin = Math.max(headCutX, x - dilateRadius);
           const xMax = Math.min(w - 1, x + dilateRadius);
           for (let ny = yMin; ny <= yMax; ny++) {
             for (let nx = xMin; nx <= xMax; nx++) {
               const nIdx = ny * w + nx;
-              if (!outerBg[nIdx]) dilatedMask[nIdx] = 1;
+              if (!outerBg[nIdx]) {
+                dilatedMask[nIdx] = 1;
+              }
             }
           }
         }
@@ -235,13 +150,15 @@ window.TanaGoMenuUtils = {
       maskCanvas.height = h;
       const maskCtx = maskCanvas.getContext("2d");
       const maskData = maskCtx.createImageData(w, h);
+      const mOut = maskData.data;
+
       for (let idx = 0; idx < total; idx++) {
         if (dilatedMask[idx]) {
           const p = idx * 4;
-          maskData.data[p] = 17;
-          maskData.data[p + 1] = 17;
-          maskData.data[p + 2] = 17;
-          maskData.data[p + 3] = 255;
+          mOut[p] = 17;
+          mOut[p + 1] = 17;
+          mOut[p + 2] = 17;
+          mOut[p + 3] = 255;
         }
       }
       maskCtx.putImageData(maskData, 0, 0);
@@ -298,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (goFishingImg && goFishingVisual) {
-    window.TanaGoMenuUtils.createGoFishingAssets("gofishing.jpg", 220, (bodyUrl, maskUrl) => {
+    window.TanaGoMenuUtils.createGoFishingAssets("gofishing02.jpg", 220, (bodyUrl, maskUrl) => {
       goFishingImg.src = bodyUrl;
       if (goFishingMaskImg && maskUrl) goFishingMaskImg.src = maskUrl;
       goFishingVisual.classList.add("is-ready");
