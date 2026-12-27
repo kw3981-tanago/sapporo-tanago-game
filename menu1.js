@@ -41,6 +41,17 @@ window.TanaGoMenuUtils = {
     };
     img.onerror = () => callback(src);
     img.src = src;
+  },
+
+  isAllRequiredSettingsComplete() {
+    try {
+      const raw = localStorage.getItem("tanago_settings");
+      if (!raw) return false;
+      const s = JSON.parse(raw);
+      return Boolean(s && s.gender && s.costume && s.rod && s.rig && s.hook);
+    } catch (e) {
+      return false;
+    }
   }
 };
 
@@ -50,13 +61,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const stageEl = document.querySelector(".stage");
   const backHit = document.getElementById("backTitleHit");
   const backVisual = document.getElementById("backTitleVisual");
+  const goFishingHit = document.getElementById("goFishingHit");
+  const goFishingVisual = document.getElementById("goFishingVisual");
+  const settingAlertOverlay = document.getElementById("settingAlertOverlay");
+  const settingAlertClose = document.getElementById("settingAlertClose");
   const tsunukeroImg = document.getElementById("tsunukeroImg");
 
   const menuItemsData = [
     { label: "Rules【ゲームルール】", icon: "okite.jpg" },
     { label: "About Tanago【タナゴ釣りとは】", icon: "tanago01.jpg" },
     { label: "Gender【性別】", icon: "human.jpg" },
-    { label: "Costume【風貌】", icon: "koromo.jpg" },
+    { label: "Costume【風貌】", icon: "koromo01.jpg" },
     { label: "Rod【竿】", icon: "sao.jpg" },
     { label: "Rig Style【仕掛け】", icon: "shikake.jpg" },
     { label: "Hook【釣針】", icon: "hari.jpg" },
@@ -73,15 +88,53 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  if (backHit && backVisual) {
+  function bindPressEffect(hitEl, visualEl) {
+    if (!hitEl || !visualEl) return;
     const setPressed = (pressed) => {
-      backVisual.classList.toggle("is-pressed", pressed);
+      visualEl.classList.toggle("is-pressed", pressed);
     };
-    backHit.addEventListener("touchstart", () => setPressed(true), { passive: true });
-    backHit.addEventListener("touchend", () => setPressed(false));
-    backHit.addEventListener("touchcancel", () => setPressed(false));
-    backHit.addEventListener("mousedown", () => setPressed(true));
+    hitEl.addEventListener("touchstart", () => setPressed(true), { passive: true });
+    hitEl.addEventListener("touchend", () => setPressed(false));
+    hitEl.addEventListener("touchcancel", () => setPressed(false));
+    hitEl.addEventListener("mousedown", () => setPressed(true));
     window.addEventListener("mouseup", () => setPressed(false));
+  }
+
+  bindPressEffect(backHit, backVisual);
+  bindPressEffect(goFishingHit, goFishingVisual);
+
+  function openSettingAlert() {
+    if (!settingAlertOverlay) return;
+    settingAlertOverlay.classList.add("is-open");
+    settingAlertOverlay.setAttribute("aria-hidden", "false");
+  }
+
+  function closeSettingAlert() {
+    if (!settingAlertOverlay) return;
+    settingAlertOverlay.classList.remove("is-open");
+    settingAlertOverlay.setAttribute("aria-hidden", "true");
+  }
+
+  if (goFishingHit) {
+    goFishingHit.addEventListener("click", () => {
+      if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) {
+        openSettingAlert();
+        return;
+      }
+      window.dispatchEvent(new CustomEvent("tanago:openSpotSelect"));
+    });
+  }
+
+  if (settingAlertClose) {
+    settingAlertClose.addEventListener("click", closeSettingAlert);
+  }
+
+  if (settingAlertOverlay) {
+    settingAlertOverlay.addEventListener("click", (e) => {
+      if (e.target === settingAlertOverlay) {
+        closeSettingAlert();
+      }
+    });
   }
 
   let currentAngle = 0;
@@ -106,8 +159,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
-  function isBackHitTarget(e) {
-    return backHit && (e.target === backHit || backHit.contains(e.target));
+  function isUiHitTarget(e) {
+    const inBack = backHit && (e.target === backHit || backHit.contains(e.target));
+    const inGo = goFishingHit && (e.target === goFishingHit || goFishingHit.contains(e.target));
+    const inAlert = settingAlertOverlay && settingAlertOverlay.classList.contains("is-open");
+    return inBack || inGo || inAlert;
   }
 
   function initCarousel(frameDataUrl, iconDataUrls) {
@@ -190,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const onStart = (e) => {
-      if (isBackHitTarget(e)) return;
+      if (isUiHitTarget(e)) return;
       isDragging = true;
       movedDistance = 0;
       startCoord = getPointerAxis(e);
@@ -244,8 +300,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   menuItemsData.forEach((item, idx) => {
     window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
-      iconUrls[idx] = url;
-      checkAllLoaded();
-    });
-  });
+iconUrls[idx] = url;
+checkAllLoaded();
+});
+});
 });
