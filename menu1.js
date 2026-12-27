@@ -38,6 +38,126 @@ window.TanaGoMenuUtils = {
     img.src = src;
   },
 
+  createGoFishingAssets(src, threshold, callback) {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = () => {
+      const w = img.width;
+      const h = img.height;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const total = w * h;
+
+      const isBright = new Uint8Array(total);
+      for (let idx = 0; idx < total; idx++) {
+        const p = idx * 4;
+        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
+          isBright[idx] = 1;
+        }
+      }
+
+      const outerBg = new Uint8Array(total);
+      const stack = new Int32Array(total);
+      let top = 0;
+
+      const pushIfOuter = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const idx = y * w + x;
+        if (isBright[idx] && !outerBg[idx]) {
+          outerBg[idx] = 1;
+          stack[top++] = idx;
+        }
+      };
+
+      for (let x = 0; x < w; x++) {
+        pushIfOuter(x, 0);
+        pushIfOuter(x, h - 1);
+      }
+      for (let y = 0; y < h; y++) {
+        pushIfOuter(0, y);
+        pushIfOuter(w - 1, y);
+      }
+
+      while (top > 0) {
+        const curr = stack[--top];
+        const cx = curr % w;
+        const cy = (curr - cx) / w;
+        if (cx > 0) pushIfOuter(cx - 1, cy);
+        if (cx + 1 < w) pushIfOuter(cx + 1, cy);
+        if (cy > 0) pushIfOuter(cx, cy - 1);
+        if (cy + 1 < h) pushIfOuter(cx, cy + 1);
+      }
+
+      const falloff = 255 / Math.max(1, 255 - threshold);
+      for (let idx = 0; idx < total; idx++) {
+        const p = idx * 4;
+        if (isBright[idx]) {
+          const brightness = (data[p] + data[p + 1] + data[p + 2]) / 3;
+          data[p + 3] = Math.max(0, 255 - (brightness - threshold) * falloff);
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      const bodyUrl = canvas.toDataURL("image/png");
+
+      const headCutX = Math.floor(w * 0.23);
+      const textCore = new Uint8Array(total);
+      for (let y = 0; y < h; y++) {
+        for (let x = headCutX; x < w; x++) {
+          const idx = y * w + x;
+          if (isBright[idx] && !outerBg[idx]) {
+            textCore[idx] = 1;
+          }
+        }
+      }
+
+      const dilateRadius = Math.max(2, Math.round(w / 180));
+      const dilatedMask = new Uint8Array(total);
+      for (let y = 0; y < h; y++) {
+        for (let x = headCutX; x < w; x++) {
+          if (!textCore[y * w + x]) continue;
+          const yMin = Math.max(0, y - dilateRadius);
+          const yMax = Math.min(h - 1, y + dilateRadius);
+          const xMin = Math.max(headCutX, x - dilateRadius);
+          const xMax = Math.min(w - 1, x + dilateRadius);
+          for (let ny = yMin; ny <= yMax; ny++) {
+            for (let nx = xMin; nx <= xMax; nx++) {
+              const nIdx = ny * w + nx;
+              if (!outerBg[nIdx]) {
+                dilatedMask[nIdx] = 1;
+              }
+            }
+          }
+        }
+      }
+
+      const maskCanvas = document.createElement("canvas");
+      maskCanvas.width = w;
+      maskCanvas.height = h;
+      const maskCtx = maskCanvas.getContext("2d");
+      const maskData = maskCtx.createImageData(w, h);
+      const mOut = maskData.data;
+
+      for (let idx = 0; idx < total; idx++) {
+        if (dilatedMask[idx]) {
+          const p = idx * 4;
+          mOut[p] = 17;
+          mOut[p + 1] = 17;
+          mOut[p + 2] = 17;
+          mOut[p + 3] = 255;
+        }
+      }
+      maskCtx.putImageData(maskData, 0, 0);
+      callback(bodyUrl, maskCanvas.toDataURL("image/png"));
+    };
+    img.onerror = () => callback(src, "");
+    img.src = src;
+  },
   isAllRequiredSettingsComplete() {
     try {
       const raw = localStorage.getItem("tanago_settings");
@@ -59,6 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const goFishingHit = document.getElementById("goFishingHit");
   const goFishingVisual = document.getElementById("goFishingVisual");
   const goFishingImg = document.getElementById("goFishingImg");
+  const goFishingMaskImg = document.getElementById("goFishingMaskImg");
   const settingAlertOverlay = document.getElementById("settingAlertOverlay");
   const settingAlertClose = document.getElementById("settingAlertClose");
   const tsunukeroImg = document.getElementById("tsunukeroImg");
@@ -85,8 +206,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (goFishingImg && goFishingVisual) {
-    window.TanaGoMenuUtils.createTransparentImage("gofishing.jpg", 220, (url) => {
-      goFishingImg.src = url;
+    window.TanaGoMenuUtils.createGoFishingAssets("gofishing.jpg", 220, (bodyUrl, maskUrl) => {
+      goFishingImg.src = bodyUrl;
+      if (goFishingMaskImg && maskUrl) goFishingMaskImg.src = maskUrl;
       goFishingVisual.classList.add("is-ready");
     });
   }
