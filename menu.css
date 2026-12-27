@@ -259,7 +259,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* セッティング未完了アラートモーダル（黒60%乗算枠＋完全白抜き文字） */
+/* セッティング未完了アラートモーダル（黒60%乗算枠＋完全白抜き文字・2行固定） */
 .setting-alert-overlay {
   position: absolute;
   inset: 0;
@@ -306,10 +306,11 @@
   margin: 0 0 4.5% 0;
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
-  font-size: min(2.6vw, 4.6dvh);
-  line-height: 1.55;
+  font-size: min(2.35vw, 4.2dvh);
+  line-height: 1.65;
   letter-spacing: 0.04em;
   color: #ffffff;
+  white-space: nowrap;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
@@ -343,7 +344,7 @@
     font-size: min(2.6dvh, 4.6vw);
   }
   .setting-alert-text {
-    font-size: min(2.6dvh, 4.6vw);
+    font-size: min(2.35dvh, 4.2vw);
   }
   .setting-alert-close {
     font-size: min(2.1dvh, 3.8vw);
