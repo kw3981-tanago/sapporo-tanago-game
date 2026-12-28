@@ -46,7 +46,21 @@ html, body {
 }
 
 .bg-washi-base { object-fit: cover; z-index: 1; }
-.fg-ink-mask { z-index: 3; }
+.fg-ink-mask { z-index: 4; }
+
+/* 丸O中心・影響範囲75%の純粋ピクセル屈折Canvas（白モヤ・着色ゼロ） */
+.water-refract-canvas {
+  position: absolute;
+  top: 54.5%;
+  left: 72.8%;
+  width: 42.19%;
+  height: 75.0%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
 
 .swim-zone {
   position: absolute;
@@ -57,7 +71,7 @@ html, body {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   overflow: hidden;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -116,7 +130,7 @@ html, body {
 .bubble.b1 { width: 5.5%; padding-bottom: 5.5%; animation: bubbleRise 3s ease-out 9.5s infinite; animation-play-state: paused; }
 .bubble.b2 { width: 3.8%; padding-bottom: 3.8%; left: 80%; animation: bubbleRiseSmall 3s ease-out 9.75s infinite; animation-play-state: paused; }
 
-body.is-ready .tanago-mover, body.is-ready .tanago-canvas, body.is-ready .bubble.b1, body.is-ready .bubble.b2, body.is-ready .refract-ring { animation-play-state: running; }
+body.is-ready .tanago-mover, body.is-ready .tanago-canvas, body.is-ready .bubble.b1, body.is-ready .bubble.b2 { animation-play-state: running; }
 
 @keyframes bubbleRise {
   0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
@@ -132,50 +146,6 @@ body.is-ready .tanago-mover, body.is-ready .tanago-canvas, body.is-ready .bubble
   56%, 100% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
 }
 
-/* 丸O周辺（高さ58%上限）の軽量局所SVG屈折波紋 */
-.refract-zone {
-  position: absolute;
-  top: 54.5%;
-  left: 72.8%;
-  width: 32.6%;
-  height: 58.0%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  overflow: hidden;
-  z-index: 4;
-  pointer-events: none;
-}
-
-.refract-base-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: url(#localWaterRefract);
-  -webkit-mask-image: radial-gradient(circle, transparent 34%, #000 50%, #000 82%, transparent 98%);
-  mask-image: radial-gradient(circle, transparent 34%, #000 50%, #000 82%, transparent 98%);
-}
-
-.refract-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(243, 239, 228, 0.92) 32%, transparent 43%, transparent 51%, rgba(243, 239, 228, 0.92) 62%);
-  opacity: 0;
-  animation: rippleMaskSpread 4.2s cubic-bezier(0.16, 0.65, 0.3, 1) infinite;
-  animation-play-state: paused;
-}
-
-.refract-ring.r2 { animation-delay: 2.1s; }
-
-@keyframes rippleMaskSpread {
-  0% { transform: scale(0.85); opacity: 0; }
-  15% { opacity: 1; }
-  70% { opacity: 0.9; }
-  100% { transform: scale(1.85); opacity: 0; }
-}
-
 .start-label {
   position: absolute;
   top: 63.8%;
@@ -188,7 +158,7 @@ body.is-ready .tanago-mover, body.is-ready .tanago-canvas, body.is-ready .bubble
   letter-spacing: 0.06em;
   white-space: nowrap;
   user-select: none;
-  z-index: 5;
+  z-index: 6;
   pointer-events: none;
   animation: blinkText 1.6s ease-in-out infinite;
 }
