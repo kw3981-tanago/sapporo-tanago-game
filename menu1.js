@@ -10,23 +10,16 @@
 })();
 
 window.TanaGoMenuUtils = {
-  createTransparentImage(src, threshold, callback, maxDim) {
+  createTransparentImage(src, threshold, callback) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
     img.onload = () => {
-      const limit = maxDim || 480;
-      const maxSide = Math.max(img.width, img.height);
-      const scale = maxSide > limit ? limit / maxSide : 1;
-      const w = Math.max(1, Math.round(img.width * scale));
-      const h = Math.max(1, Math.round(img.height * scale));
-
       const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
+      canvas.width = img.width;
+      canvas.height = img.height;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, w, h);
-
-      const imgData = ctx.getImageData(0, 0, w, h);
+      ctx.drawImage(img, 0, 0);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const data = imgData.data;
       const falloff = 255 / Math.max(1, 255 - threshold);
       for (let i = 0; i < data.length; i += 4) {
@@ -45,134 +38,6 @@ window.TanaGoMenuUtils = {
     img.src = src;
   },
 
-  createGoFishingAssets(src, threshold, callback) {
-    const img = new Image();
-    img.crossOrigin = "Anonymous";
-    img.onload = () => {
-      // 軽量化のため幅440pxへ自動縮小して処理
-      const maxDim = 440;
-      const scale = img.width > maxDim ? maxDim / img.width : 1;
-      const w = Math.max(1, Math.round(img.width * scale));
-      const h = Math.max(1, Math.round(img.height * scale));
-      const total = w * h;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, w, h);
-
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-
-      const isBright = new Uint8Array(total);
-      for (let idx = 0; idx < total; idx++) {
-        const p = idx * 4;
-        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
-          isBright[idx] = 1;
-        }
-      }
-
-      // 1. 外側の白背景をフラッドフィルで特定
-      const outerBg = new Uint8Array(total);
-      const queue = new Int32Array(total);
-      let head = 0;
-      let tail = 0;
-
-      const pushIfOuter = (x, y) => {
-        if (x < 0 || x >= w || y < 0 || y >= h) return;
-        const idx = y * w + x;
-        if (isBright[idx] && !outerBg[idx]) {
-          outerBg[idx] = 1;
-          queue[tail++] = idx;
-        }
-      };
-
-      for (let x = 0; x < w; x++) {
-        pushIfOuter(x, 0);
-        pushIfOuter(x, h - 1);
-      }
-      for (let y = 0; y < h; y++) {
-        pushIfOuter(0, y);
-        pushIfOuter(w - 1, y);
-      }
-
-      while (head < tail) {
-        const curr = queue[head++];
-        const cx = curr % w;
-        const cy = (curr - cx) / w;
-        if (cx > 0) pushIfOuter(cx - 1, cy);
-        if (cx + 1 < w) pushIfOuter(cx + 1, cy);
-        if (cy > 0) pushIfOuter(cx, cy - 1);
-        if (cy + 1 < h) pushIfOuter(cx, cy + 1);
-      }
-
-      // 2. 本体画像の白透過処理
-      const falloff = 255 / Math.max(1, 255 - threshold);
-      for (let idx = 0; idx < total; idx++) {
-        const p = idx * 4;
-        if (isBright[idx]) {
-          const brightness = (data[p] + data[p + 1] + data[p + 2]) / 3;
-          data[p + 3] = Math.max(0, 255 - (brightness - threshold) * falloff);
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
-      const bodyUrl = canvas.toDataURL("image/png");
-
-      // 3. 魚内部の白抜き文字だけを抽出し、外側ガード付きで2px膨張マスク生成
-      const headCutX = Math.floor(w * 0.24);
-      const textCore = new Uint8Array(total);
-      for (let y = 0; y < h; y++) {
-        for (let x = headCutX; x < w; x++) {
-          const idx = y * w + x;
-          if (isBright[idx] && !outerBg[idx]) {
-            textCore[idx] = 1;
-          }
-        }
-      }
-
-      const dilateRadius = 2;
-      const dilatedMask = new Uint8Array(total);
-      for (let y = 0; y < h; y++) {
-        for (let x = headCutX; x < w; x++) {
-          if (!textCore[y * w + x]) continue;
-          const yMin = Math.max(0, y - dilateRadius);
-          const yMax = Math.min(h - 1, y + dilateRadius);
-          const xMin = Math.max(headCutX, x - dilateRadius);
-          const xMax = Math.min(w - 1, x + dilateRadius);
-          for (let ny = yMin; ny <= yMax; ny++) {
-            for (let nx = xMin; nx <= xMax; nx++) {
-              const nIdx = ny * w + nx;
-              if (!outerBg[nIdx]) {
-                dilatedMask[nIdx] = 1;
-              }
-            }
-          }
-        }
-      }
-
-      const maskCanvas = document.createElement("canvas");
-      maskCanvas.width = w;
-      maskCanvas.height = h;
-      const maskCtx = maskCanvas.getContext("2d");
-      const maskData = maskCtx.createImageData(w, h);
-      const mOut = maskData.data;
-
-      for (let idx = 0; idx < total; idx++) {
-        if (dilatedMask[idx]) {
-          const p = idx * 4;
-          mOut[p] = 17;
-          mOut[p + 1] = 17;
-          mOut[p + 2] = 17;
-          mOut[p + 3] = 255;
-        }
-      }
-      maskCtx.putImageData(maskData, 0, 0);
-      callback(bodyUrl, maskCanvas.toDataURL("image/png"));
-    };
-    img.onerror = () => callback(src, "");
-    img.src = src;
-  },
   isAllRequiredSettingsComplete() {
     try {
       const raw = localStorage.getItem("tanago_settings");
@@ -194,20 +59,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const goFishingHit = document.getElementById("goFishingHit");
   const goFishingVisual = document.getElementById("goFishingVisual");
   const goFishingImg = document.getElementById("goFishingImg");
-  const goFishingMaskImg = document.getElementById("goFishingMaskImg");
+  const menuDetailOverlay = document.getElementById("menuDetailOverlay");
+  const menuDetailTitle = document.getElementById("menuDetailTitle");
+  const menuDetailBody = document.getElementById("menuDetailBody");
+  const menuDetailX = document.getElementById("menuDetailX");
+  const menuDetailClose = document.getElementById("menuDetailClose");
   const settingAlertOverlay = document.getElementById("settingAlertOverlay");
   const settingAlertClose = document.getElementById("settingAlertClose");
   const tsunukeroImg = document.getElementById("tsunukeroImg");
 
   const menuItemsData = [
-    { label: "Rules【ゲームルール】", icon: "okite.jpg" },
-    { label: "About Tanago【タナゴ釣りとは】", icon: "tanago01.jpg" },
-    { label: "Gender【性別】", icon: "human.jpg" },
-    { label: "Costume【風貌】", icon: "koromo01.jpg" },
-    { label: "Rod【竿】", icon: "sao.jpg" },
-    { label: "Rig Style【仕掛け】", icon: "shikake.jpg" },
-    { label: "Hook【釣針】", icon: "hari.jpg" },
-    { label: "Ranking", icon: "jun.jpg" }
+    { key: "rules", label: "Rules【ゲームルール】", icon: "okite.jpg" },
+    { key: "about", label: "About Tanago【タナゴ釣りとは】", icon: "tanago01.jpg" },
+    { key: "gender", label: "Gender【性別】", icon: "human.jpg" },
+    { key: "costume", label: "Costume【風貌】", icon: "koromo01.jpg" },
+    { key: "rod", label: "Rod【竿】", icon: "sao.jpg" },
+    { key: "rig", label: "Rig Style【仕掛け】", icon: "shikake.jpg" },
+    { key: "hook", label: "Hook【釣針】", icon: "hari.jpg" },
+    { key: "ranking", label: "Ranking", icon: "jun.jpg" }
   ];
 
   const itemCount = menuItemsData.length;
@@ -217,13 +86,12 @@ document.addEventListener("DOMContentLoaded", () => {
     window.TanaGoMenuUtils.createTransparentImage("tsunukero2.jpg", 225, (url) => {
       tsunukeroImg.src = url;
       tsunukeroImg.classList.add("is-ready");
-    }, 640);
+    });
   }
 
   if (goFishingImg && goFishingVisual) {
-    window.TanaGoMenuUtils.createGoFishingAssets("gofishing02.jpg", 220, (bodyUrl, maskUrl) => {
-      goFishingImg.src = bodyUrl;
-      if (goFishingMaskImg && maskUrl) goFishingMaskImg.src = maskUrl;
+    window.TanaGoMenuUtils.createTransparentImage("gofishing.jpg", 220, (url) => {
+      goFishingImg.src = url;
       goFishingVisual.classList.add("is-ready");
     });
   }
@@ -240,6 +108,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
   bindPressEffect(backHit, backVisual);
   bindPressEffect(goFishingHit, goFishingVisual);
+
+  const openDetailModal = (itemData) => {
+    if (!menuDetailOverlay || !menuDetailTitle || !menuDetailBody) return;
+    if (itemData.key !== "rules") return;
+
+    menuDetailTitle.textContent = itemData.label;
+    menuDetailBody.innerHTML = `
+      <div class="rule-block">
+        <p class="rule-heading">・ランキングモード</p>
+        <p class="rule-text">各釣場で「つ抜け(10匹釣り)」をどれだけ早く釣れるかを競う、時間との勝負！ゲーム内の時間進行は10倍速だからタイムアップにならないように気をつけよう！【最長3時間(リアル時間にして18分)】</p>
+      </div>
+      <div class="rule-block">
+        <p class="rule-heading">・無限釣りモード</p>
+        <p class="rule-text">お好みの釣場で徹底的に釣果を上げよう！<br>こちらは通常の時間の流れだからのんびり楽しもう！</p>
+      </div>
+    `;
+    menuDetailBody.scrollTop = 0;
+    menuDetailOverlay.classList.add("is-open");
+    menuDetailOverlay.setAttribute("aria-hidden", "false");
+  };
+
+  const closeDetailModal = () => {
+    if (!menuDetailOverlay) return;
+    menuDetailOverlay.classList.remove("is-open");
+    menuDetailOverlay.setAttribute("aria-hidden", "true");
+  };
+  if (menuDetailX) menuDetailX.addEventListener("click", closeDetailModal);
+  if (menuDetailClose) menuDetailClose.addEventListener("click", closeDetailModal);
+  if (menuDetailOverlay) {
+    menuDetailOverlay.addEventListener("click", (e) => {
+      if (e.target === menuDetailOverlay) closeDetailModal();
+    });
+  }
 
   const openAlert = () => {
     if (!settingAlertOverlay) return;
@@ -289,8 +190,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function isUiHitTarget(e) {
     const inBack = backHit && (e.target === backHit || backHit.contains(e.target));
     const inGo = goFishingHit && (e.target === goFishingHit || goFishingHit.contains(e.target));
+    const inDetail = menuDetailOverlay && menuDetailOverlay.classList.contains("is-open");
     const inAlert = settingAlertOverlay && settingAlertOverlay.classList.contains("is-open");
-    return inBack || inGo || inAlert;
+    return inBack || inGo || inDetail || inAlert;
   }
 
   function initCarousel(frameDataUrl, iconDataUrls) {
@@ -323,6 +225,11 @@ document.addEventListener("DOMContentLoaded", () => {
         let diff = i - (((currentIndex % itemCount) + itemCount) % itemCount);
         if (diff > itemCount / 2) diff -= itemCount;
         if (diff < -itemCount / 2) diff += itemCount;
+
+        if (diff === 0) {
+          openDetailModal(menuItemsData[i]);
+          return;
+        }
         targetAngle -= diff * stepAngle;
       });
 
@@ -412,12 +319,12 @@ document.addEventListener("DOMContentLoaded", () => {
   window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
     frameUrl = url;
     checkAllLoaded();
-  }, 640);
+  });
 
   menuItemsData.forEach((item, idx) => {
     window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
       iconUrls[idx] = url;
       checkAllLoaded();
-    }, 440);
+    });
   });
 });
