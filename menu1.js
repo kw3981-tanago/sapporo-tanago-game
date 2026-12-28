@@ -38,6 +38,109 @@ window.TanaGoMenuUtils = {
     img.src = src;
   },
 
+  createButtonWithHoleMask(src, threshold, callback) {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = () => {
+      const w = img.width;
+      const h = img.height;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const isWhite = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) {
+        const p = i * 4;
+        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
+          isWhite[i] = 1;
+        }
+      }
+
+      // 外周からつながる白背景をフラッドフィルで除外し、内側の白抜き文字穴だけ特定
+      const isExterior = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0;
+      let tail = 0;
+      const pushIfWhite = (idx) => {
+        if (isWhite[idx] && !isExterior[idx]) {
+          isExterior[idx] = 1;
+          queue[tail++] = idx;
+        }
+      };
+      for (let x = 0; x < w; x++) {
+        pushIfWhite(x);
+        pushIfWhite((h - 1) * w + x);
+      }
+      for (let y = 0; y < h; y++) {
+        pushIfWhite(y * w);
+        pushIfWhite(y * w + (w - 1));
+      }
+      while (head < tail) {
+        const cur = queue[head++];
+        const cx = cur % w;
+        const cy = (cur / w) | 0;
+        if (cx > 0) pushIfWhite(cur - 1);
+        if (cx + 1 < w) pushIfWhite(cur + 1);
+        if (cy > 0) pushIfWhite(cur - w);
+        if (cy + 1 < h) pushIfWhite(cur + w);
+      }
+
+      // 文字穴を2px膨張させた黒マスク生成（版ズレゼロ）
+      const maskCanvas = document.createElement("canvas");
+      maskCanvas.width = w;
+      maskCanvas.height = h;
+      const mCtx = maskCanvas.getContext("2d");
+      const mImgData = mCtx.createImageData(w, h);
+      const mData = mImgData.data;
+      const rPx = 2;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = y * w + x;
+          let hitHole = false;
+          for (let dy = -rPx; dy <= rPx && !hitHole; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= h) continue;
+            for (let dx = -rPx; dx <= rPx; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= w) continue;
+              const nIdx = ny * w + nx;
+              if (isWhite[nIdx] && !isExterior[nIdx]) {
+                hitHole = true;
+                break;
+              }
+            }
+          }
+          if (hitHole) {
+            const p = idx * 4;
+            mData[p] = 18;
+            mData[p + 1] = 16;
+            mData[p + 2] = 14;
+            mData[p + 3] = 245;
+          }
+        }
+      }
+      mCtx.putImageData(mImgData, 0, 0);
+
+      // 本体画像の白ピクセル透過
+      const falloff = 255 / Math.max(1, 255 - threshold);
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > threshold && data[i + 1] > threshold && data[i + 2] > threshold) {
+          const br = (data[i] + data[i + 1] + data[i + 2]) / 3;
+          data[i + 3] = Math.max(0, 255 - (br - threshold) * falloff);
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      callback(canvas.toDataURL("image/png"), maskCanvas.toDataURL("image/png"));
+    };
+    img.onerror = () => callback(src, "");
+    img.src = src;
+  },
+
   isAllRequiredSettingsComplete() {
     try {
       const raw = localStorage.getItem("tanago_settings");
@@ -59,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const goFishingHit = document.getElementById("goFishingHit");
   const goFishingVisual = document.getElementById("goFishingVisual");
   const goFishingImg = document.getElementById("goFishingImg");
+  const goFishingMask = document.getElementById("goFishingMask");
   const menuDetailOverlay = document.getElementById("menuDetailOverlay");
   const menuDetailTitle = document.getElementById("menuDetailTitle");
   const menuDetailBody = document.getElementById("menuDetailBody");
@@ -90,8 +194,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (goFishingImg && goFishingVisual) {
-    window.TanaGoMenuUtils.createTransparentImage("gofishing.jpg", 220, (url) => {
-      goFishingImg.src = url;
+    window.TanaGoMenuUtils.createButtonWithHoleMask("gofishing02.jpg", 220, (btnUrl, maskUrl) => {
+      goFishingImg.src = btnUrl;
+      if (goFishingMask && maskUrl) goFishingMask.src = maskUrl;
       goFishingVisual.classList.add("is-ready");
     });
   }
@@ -134,6 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
     menuDetailOverlay.classList.remove("is-open");
     menuDetailOverlay.setAttribute("aria-hidden", "true");
   };
+
   if (menuDetailX) menuDetailX.addEventListener("click", closeDetailModal);
   if (menuDetailClose) menuDetailClose.addEventListener("click", closeDetailModal);
   if (menuDetailOverlay) {
@@ -328,3 +434,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
