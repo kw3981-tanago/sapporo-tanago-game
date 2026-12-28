@@ -6,7 +6,6 @@
   <title>鱮GO! (tanaGo!) - Japanese Traditional Micro Fishing in Sapporo</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    /* 最前面（z-index: 10）に丸「●」専用の確実なタップリンクを配置 */
     .circle-link-overlay {
       position: absolute;
       top: 54.5%;
@@ -18,30 +17,44 @@
       z-index: 10;
       display: block;
       cursor: pointer;
-      -webkit-tap-highlight-color: rgba(0, 102, 255, 0.15);
+      -webkit-tap-highlight-color: rgba(0, 102, 255, 0.12);
     }
   </style>
 </head>
 <body>
-  <div class="scroll-wrapper">
-    <div class="sticky-viewport">
-      <div class="stage">
-        <img id="baseBgImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="localWaterRefract" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022 0.032" numOctaves="1" seed="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
 
-        <div class="swim-zone">
-          <div class="tanago-mover">
-            <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
-          </div>
-          <div class="bubble b1"></div>
-          <div class="bubble b2"></div>
+  <div class="sticky-viewport">
+    <div class="stage">
+      <img id="baseBgImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
+
+      <div class="swim-zone">
+        <div class="tanago-mover">
+          <canvas id="tanagoCanvas" class="tanago-canvas"></canvas>
         </div>
-
-        <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
-        <div class="start-label">START</div>
-
-        <!-- 最前面タップリンク（丸「●」を押すと menu.html へ移動） -->
-        <a href="menu.html" class="circle-link-overlay" aria-label="メインメニューへ"></a>
+        <div class="bubble b1"></div>
+        <div class="bubble b2"></div>
       </div>
+
+      <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
+
+      <!-- 縮小切り出し済みの極小Canvas1枚のみで丸O周辺の筆文字・和紙を波打たせる -->
+      <div class="refract-zone" aria-hidden="true">
+        <canvas id="rippleSrcCanvas" class="refract-base-canvas"></canvas>
+        <div class="refract-ring r1"></div>
+        <div class="refract-ring r2"></div>
+      </div>
+
+      <div class="start-label">START</div>
+
+      <a href="menu.html" class="circle-link-overlay" aria-label="メインメニューへ"></a>
     </div>
   </div>
   <script src="app.js"></script>
