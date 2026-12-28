@@ -216,19 +216,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const openDetailModal = (itemData) => {
     if (!menuDetailOverlay || !menuDetailTitle || !menuDetailBody) return;
-    if (itemData.key !== "rules") return;
 
     menuDetailTitle.textContent = itemData.label;
-    menuDetailBody.innerHTML = `
-      <div class="rule-block">
-        <p class="rule-heading">・ランキングモード</p>
-        <p class="rule-text">各釣場で「つ抜け(10匹釣り)」をどれだけ早く釣れるかを競う、時間との勝負！ゲーム内の時間進行は10倍速だからタイムアップにならないように気をつけよう！【最長3時間(リアル時間にして18分)】</p>
-      </div>
-      <div class="rule-block">
-        <p class="rule-heading">・無限釣りモード</p>
-        <p class="rule-text">お好みの釣場で徹底的に釣果を上げよう！<br>こちらは通常の時間の流れだからのんびり楽しもう！</p>
-      </div>
-    `;
+
+    if (itemData.key === "rules") {
+      menuDetailBody.innerHTML = `
+        <div class="rule-block">
+          <p class="rule-heading">・ランキングモード</p>
+          <p class="rule-text">各釣場で「つ抜け(10匹釣り)」をどれだけ早く釣れるかを競う、時間との勝負！ゲーム内の時間進行は10倍速だからタイムアップにならないように気をつけよう！【最長3時間(リアル時間にして18分)】</p>
+        </div>
+        <div class="rule-block">
+          <p class="rule-heading">・無限釣りモード</p>
+          <p class="rule-text">お好みの釣場で徹底的に釣果を上げよう！<br>こちらは通常の時間の流れだからのんびり楽しもう！</p>
+        </div>
+      `;
+    } else if (itemData.key === "about") {
+      /* EN予定文:
+         During the Edo period, feudal lords and samurai practiced traditional Japanese micro-fishing (tanago-tsuri) as a form of mental discipline. Using delicate bamboo rods and tiny floats to catch miniature freshwater fish, this quiet pastime is often called "waterside Zen." Around Sapporo today, anglers enjoy fishing for the introduced rosy bitterling (Tairiku-baratanago). Focusing on subtle bites while admiring the jewel-like breeding colors of the males—alongside respect for local etiquette and ecosystems—offers visitors a deep glimpse into Japanese aesthetics.
+      */
+      menuDetailBody.innerHTML = `
+        <div class="rule-block">
+          <p class="rule-text" style="padding-left:0;">江戸時代、大名や侍が精神を研ぎ澄ます修養として親しんだ日本古来のタナゴ釣り。極小の淡水魚を繊細な和竿とウキで狙う、静寂の「水辺の禅」ともいえる伝統文化です。</p>
+        </div>
+        <div class="rule-block">
+          <p class="rule-text" style="padding-left:0;">現在、札幌周辺では移入種のタイリクバラタナゴが釣りの対象として親しまれています。繁殖期のオスがまとう宝石のような婚姻色と、微かなアタリに集中するひとときは、マナーや生態への配慮とともに、現代の訪日客にも深い日本の美意識を伝えてくれます。</p>
+        </div>
+      `;
+    } else {
+      menuDetailBody.innerHTML = `
+        <div class="rule-block" style="text-align:center; padding:6% 0;">
+          <p class="rule-heading" style="margin:0;">Coming soon...</p>
+        </div>
+      `;
+    }
+
     menuDetailBody.scrollTop = 0;
     menuDetailOverlay.classList.add("is-open");
     menuDetailOverlay.setAttribute("aria-hidden", "false");
