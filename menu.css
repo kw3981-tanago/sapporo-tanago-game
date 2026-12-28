@@ -10,21 +10,13 @@
 }
 
 @keyframes backBtnPulse {
-  0%, 100% {
-    opacity: 0.92;
-  }
-  50% {
-    opacity: 0.24;
-  }
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 0.24; }
 }
 
 @keyframes fishTextBlink {
-  0%, 100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.96;
-  }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 
 .back-to-title-visual {
@@ -52,7 +44,7 @@
   transform: rotate(0deg) scale(0.93);
 }
 
-/* 右上「Go Fishing」ボタン */
+/* 右上「Go Fishing」ボタン（115%拡大・ピクセル完全一致マスク点滅） */
 .go-fishing-wrap {
   position: absolute;
   top: -1.2%;
@@ -63,27 +55,16 @@
   transition: opacity 0.18s ease, transform 0.1s ease;
 }
 
-.go-fishing-wrap.is-ready {
-  opacity: 1;
-}
+.go-fishing-wrap.is-ready { opacity: 1; }
+.go-fishing-wrap.is-pressed { transform: scale(0.93); }
 
-.go-fishing-wrap.is-pressed {
-  transform: scale(0.93);
-}
-
-.go-fishing-text-mask {
+.go-fishing-mask {
   position: absolute;
-  top: 50.5%;
-  left: 49.5%;
-  transform: translate(-50%, -50%) scaleX(0.94);
-  font-family: Impact, "Arial Narrow", sans-serif;
-  font-weight: 900;
-  font-size: min(2.55vw, 4.55dvh);
-  letter-spacing: 0.015em;
-  line-height: 1;
-  color: #111111;
-  -webkit-text-stroke: 1.6px #111111;
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
   pointer-events: none;
   animation: fishTextBlink 2.4s ease-in-out infinite;
 }
@@ -115,9 +96,7 @@
   transition: opacity 0.18s ease;
 }
 
-.tsunukero-brush.is-ready {
-  opacity: 0.88;
-}
+.tsunukero-brush.is-ready { opacity: 0.88; }
 
 .hit-ten-sub {
   position: absolute;
@@ -176,6 +155,7 @@
   transform-style: preserve-3d;
   will-change: transform;
 }
+
 .carousel-item {
   position: absolute;
   inset: 0;
@@ -257,7 +237,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* メニュー項目詳細オーバーレイウィンドウ（黒60%乗算枠＋完全白抜き文字） */
+/* メニュー項目詳細オーバーレイウィンドウ */
 .menu-detail-overlay {
   position: absolute;
   inset: 0;
@@ -381,11 +361,7 @@
   color: #ffffff;
 }
 
-.menu-detail-footer {
-  margin-top: 2.4%;
-  text-align: center;
-  flex-shrink: 0;
-}
+.menu-detail-footer { margin-top: 2.4%; text-align: center; flex-shrink: 0; }
 
 .menu-detail-close,
 .setting-alert-close {
@@ -459,7 +435,6 @@
 
 @media (orientation: portrait) {
   .back-to-title-visual { font-size: min(2.4dvh, 4.3vw); }
-  .go-fishing-text-mask { font-size: min(2.55dvh, 4.55vw); }
   .hit-ten-sub { font-size: min(3.3dvh, 5.8vw); }
   .carousel-item .item-label { font-size: min(2.6dvh, 4.6vw); }
   .menu-detail-title { font-size: min(2.7dvh, 4.8vw); }
@@ -473,3 +448,4 @@
   .menu-detail-close, .setting-alert-close { font-size: min(2.1dvh, 3.8vw); }
   .setting-alert-text { font-size: min(2.6dvh, 4.6vw); }
 }
+
