@@ -164,24 +164,25 @@ body.is-ready .bubble.b2 {
   pointer-events: none;
 }
 
-.coming-soon {
+.start-label {
   position: absolute;
-  top: 63.5%;
-  left: 53.5%;
+  top: 60.5%;
+  left: 72.8%;
   transform: translate(-50%, -50%);
   color: #0066ff;
-  font-family: "Courier New", Courier, monospace;
-  font-size: min(2.45vw, 4.35dvh);
-  font-weight: bold;
-  letter-spacing: 0.04em;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: min(2.3vw, 4.1dvh);
+  font-weight: 800;
+  letter-spacing: 0.05em;
   white-space: nowrap;
   user-select: none;
+  pointer-events: none;
   z-index: 4;
   animation: blinkText 1.6s ease-in-out infinite;
 }
 
 @media (orientation: portrait) {
-  .coming-soon { font-size: min(2.45dvh, 4.35vw); }
+  .start-label { font-size: min(2.3dvh, 4.1vw); }
 }
 
 @keyframes blinkText {
