@@ -24,25 +24,95 @@ if (baseBgEl.complete) {
   baseBgEl.onerror = markTaskDone;
 }
 
-// 前景マスク画像を1280x720上限へ自動リサイズ＆丸O周辺のみ極小Canvasへ切り出し
+// 事前計算LUT方式による極小Canvas(260x260)純粋ピクセル屈折水紋（影響範囲75%・白モヤゼロ）
+function initWaterRipple(img) {
+  const ripCanvas = document.getElementById('rippleCanvas');
+  if (!ripCanvas) return;
+  const S = 260;
+  const half = S * 0.5;
+  ripCanvas.width = S;
+  ripCanvas.height = S;
+  const rCtx = ripCanvas.getContext('2d', { willReadFrequently: true });
+
+  const sx = Math.max(0, Math.round(img.naturalWidth * (0.728 - 0.21095)));
+  const sy = Math.max(0, Math.round(img.naturalHeight * (0.545 - 0.375)));
+  const sw = Math.max(1, Math.round(img.naturalWidth * 0.4219));
+  const sh = Math.max(1, Math.round(img.naturalHeight * 0.750));
+  rCtx.drawImage(img, sx, sy, sw, sh, 0, 0, S, S);
+
+  const srcData = rCtx.getImageData(0, 0, S, S).data;
+  const outImg = rCtx.createImageData(S, S);
+  const outData = outImg.data;
+  outData.set(srcData);
+
+  const total = S * S;
+  const distLut = new Float32Array(total);
+  const uxLut = new Float32Array(total);
+  const uyLut = new Float32Array(total);
+  const envLut = new Float32Array(total);
+
+  for (let y = 0; y < S; y++) {
+    const dy = y - half;
+    for (let x = 0; x < S; x++) {
+      const dx = x - half;
+      const idx = y * S + x;
+      const r = Math.hypot(dx, dy);
+      const nr = r / half;
+      if (nr > 0.14 && nr < 0.99) {
+        distLut[idx] = nr;
+        uxLut[idx] = dx / r;
+        uyLut[idx] = dy / r;
+        const fadeIn = Math.min(1, (nr - 0.14) / 0.18);
+        const fadeOut = Math.pow(1 - (nr - 0.14) / 0.85, 1.35);
+        envLut[idx] = fadeIn * fadeOut * 4.6;
+      }
+    }
+  }
+
+  let lastTime = 0;
+  function renderRipple(now) {
+    if (now - lastTime >= 33) {
+      lastTime = now;
+      const phase = ((now * 0.001) % 4.0) / 4.0;
+      const waveCenter1 = 0.14 + phase * 0.86;
+      const waveCenter2 = 0.14 + ((phase + 0.5) % 1.0) * 0.86;
+
+      for (let i = 0; i < total; i++) {
+        const amp = envLut[i];
+        if (amp === 0) continue;
+        const nr = distLut[i];
+        const d1 = (nr - waveCenter1) * 14.0;
+        const d2 = (nr - waveCenter2) * 14.0;
+        const w1 = Math.abs(d1) < 3.1416 ? Math.sin(d1) * Math.exp(-d1 * d1 * 0.35) : 0;
+        const w2 = Math.abs(d2) < 3.1416 ? Math.sin(d2) * Math.exp(-d2 * d2 * 0.35) : 0;
+        const shift = (w1 + w2) * amp;
+
+        const x = i % S;
+        const y = (i - x) / S;
+        const srcX = Math.max(0, Math.min(S - 1, (x - uxLut[i] * shift + 0.5) | 0));
+        const srcY = Math.max(0, Math.min(S - 1, (y - uyLut[i] * shift + 0.5) | 0));
+        const sp = (srcY * S + srcX) << 2;
+        const dp = i << 2;
+        outData[dp] = srcData[sp];
+        outData[dp + 1] = srcData[sp + 1];
+        outData[dp + 2] = srcData[sp + 2];
+      }
+      rCtx.putImageData(outImg, 0, 0);
+    }
+    requestAnimationFrame(renderRipple);
+  }
+  requestAnimationFrame(renderRipple);
+}
+
+// 前景マスク画像を1280x720上限へ自動リサイズして透過処理（軽量化）
 const bgImg = new Image();
 bgImg.onload = () => {
+  initWaterRipple(bgImg);
+
   const maxW = 1280;
   const scale = Math.min(1, maxW / bgImg.naturalWidth);
   const w = Math.max(1, Math.round(bgImg.naturalWidth * scale));
   const h = Math.max(1, Math.round(bgImg.naturalHeight * scale));
-
-  // 丸O周辺（center: 72.8%, 54.5% / size: 32.6%, 58.0%）を極小Canvasへ1回だけ描画
-  const ripCanvas = document.getElementById('rippleSrcCanvas');
-  if (ripCanvas) {
-    const sx = Math.max(0, Math.round(bgImg.naturalWidth * (0.728 - 0.163)));
-    const sy = Math.max(0, Math.round(bgImg.naturalHeight * (0.545 - 0.290)));
-    const sw = Math.max(1, Math.round(bgImg.naturalWidth * 0.326));
-    const sh = Math.max(1, Math.round(bgImg.naturalHeight * 0.580));
-    ripCanvas.width = Math.max(1, Math.round(w * 0.326));
-    ripCanvas.height = Math.max(1, Math.round(h * 0.580));
-    ripCanvas.getContext('2d').drawImage(bgImg, sx, sy, sw, sh, 0, 0, ripCanvas.width, ripCanvas.height);
-  }
 
   const canvas = document.getElementById('fgInkCanvas');
   canvas.width = w;
