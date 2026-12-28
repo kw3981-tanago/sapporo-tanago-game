@@ -22,18 +22,12 @@
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="localWaterRefract" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.022 0.032" numOctaves="1" seed="3" result="noise" />
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-  </svg>
-
   <div class="sticky-viewport">
     <div class="stage">
       <img id="baseBgImg" src="image_8a6eff35.jpg" alt="" class="bg-washi-base">
+
+      <!-- 影響範囲75%・白モヤなし・和紙と筆文字Oそのものが波打つ極小ピクセル屈折Canvas -->
+      <canvas id="rippleCanvas" class="water-refract-canvas" aria-hidden="true"></canvas>
 
       <div class="swim-zone">
         <div class="tanago-mover">
@@ -44,13 +38,6 @@
       </div>
 
       <canvas id="fgInkCanvas" class="fg-ink-mask"></canvas>
-
-      <!-- 縮小切り出し済みの極小Canvas1枚のみで丸O周辺の筆文字・和紙を波打たせる -->
-      <div class="refract-zone" aria-hidden="true">
-        <canvas id="rippleSrcCanvas" class="refract-base-canvas"></canvas>
-        <div class="refract-ring r1"></div>
-        <div class="refract-ring r2"></div>
-      </div>
 
       <div class="start-label">START</div>
 
