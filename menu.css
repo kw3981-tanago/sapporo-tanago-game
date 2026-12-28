@@ -23,7 +23,7 @@
     opacity: 0;
   }
   50% {
-    opacity: 1;
+    opacity: 0.96;
   }
 }
 
@@ -52,7 +52,7 @@
   transform: rotate(0deg) scale(0.93);
 }
 
-/* 右上「Go Fishing」ボタン（115%拡大・右丸枠右ツラ揃え・2px膨張ピクセルマスク点滅） */
+/* 右上「Go Fishing」ボタン */
 .go-fishing-wrap {
   position: absolute;
   top: -1.2%;
@@ -73,10 +73,17 @@
 
 .go-fishing-text-mask {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+  top: 50.5%;
+  left: 49.5%;
+  transform: translate(-50%, -50%) scaleX(0.94);
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-weight: 900;
+  font-size: min(2.55vw, 4.55dvh);
+  letter-spacing: 0.015em;
+  line-height: 1;
+  color: #111111;
+  -webkit-text-stroke: 1.6px #111111;
+  white-space: nowrap;
   pointer-events: none;
   animation: fishTextBlink 2.4s ease-in-out infinite;
 }
@@ -169,7 +176,6 @@
   transform-style: preserve-3d;
   will-change: transform;
 }
-
 .carousel-item {
   position: absolute;
   inset: 0;
@@ -218,19 +224,11 @@
   pointer-events: none;
 }
 
-.carousel-item.is-back {
-  opacity: 0.14;
-}
+.carousel-item.is-back { opacity: 0.14; }
+.carousel-item.is-side { opacity: 0.72; }
+.carousel-item.is-active { opacity: 1; }
 
-.carousel-item.is-side {
-  opacity: 0.72;
-}
-
-.carousel-item.is-active {
-  opacity: 1;
-}
-
-/* 最前面の透明タップ判定（見た目と完全一致する位置・サイズ） */
+/* 最前面の透明タップ判定 */
 .back-to-title-hit {
   position: absolute;
   top: 2.0%;
@@ -259,7 +257,156 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* セッティング未完了アラートモーダル（黒60%乗算枠＋完全白抜き文字・2行固定） */
+/* メニュー項目詳細オーバーレイウィンドウ（黒60%乗算枠＋完全白抜き文字） */
+.menu-detail-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.menu-detail-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.menu-detail-box {
+  position: relative;
+  width: 80%;
+  max-height: 82%;
+  display: flex;
+  flex-direction: column;
+  padding: 3.2% 4.2% 3.5%;
+}
+
+.menu-detail-multiply-bg {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  border: 3px solid rgba(0, 0, 0, 0.85);
+  border-radius: 12px;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.menu-detail-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.menu-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2%;
+  padding-bottom: 1.8%;
+  margin-bottom: 2.2%;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.menu-detail-title {
+  margin: 0;
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 700;
+  font-size: min(2.7vw, 4.8dvh);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.menu-detail-x {
+  width: min(3.8vw, 6.8dvh);
+  height: min(3.8vw, 6.8dvh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  font-weight: 700;
+  font-size: min(2.5vw, 4.5dvh);
+  line-height: 1;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-detail-x:active { transform: scale(0.92); }
+
+.menu-detail-body {
+  overflow-y: auto;
+  padding-right: 1%;
+  text-align: left;
+  color: #ffffff;
+  font-family: "Noto Sans JP", sans-serif;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  -webkit-overflow-scrolling: touch;
+}
+
+.rule-block { margin-bottom: 2.6%; }
+.rule-block:last-child { margin-bottom: 0.5%; }
+
+.rule-heading {
+  margin: 0 0 0.7% 0;
+  font-weight: 700;
+  font-size: min(2.35vw, 4.2dvh);
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+}
+
+.rule-text {
+  margin: 0;
+  padding-left: 1.1em;
+  font-weight: 400;
+  font-size: min(2.05vw, 3.65dvh);
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.menu-detail-footer {
+  margin-top: 2.4%;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.menu-detail-close,
+.setting-alert-close {
+  display: inline-block;
+  padding: 1.2% 6.5%;
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 700;
+  font-size: min(2.1vw, 3.8dvh);
+  line-height: 1.2;
+  color: #161412;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-detail-close:active,
+.setting-alert-close:active { transform: scale(0.95); }
+
+/* セッティング未完了アラートモーダル */
 .setting-alert-overlay {
   position: absolute;
   inset: 0;
@@ -297,56 +444,32 @@
   pointer-events: none;
 }
 
-.setting-alert-content {
-  position: relative;
-  z-index: 1;
-}
+.setting-alert-content { position: relative; z-index: 1; }
 
 .setting-alert-text {
   margin: 0 0 4.5% 0;
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
-  font-size: min(2.35vw, 4.2dvh);
-  line-height: 1.65;
+  font-size: min(2.6vw, 4.6dvh);
+  line-height: 1.55;
   letter-spacing: 0.04em;
   color: #ffffff;
-  white-space: nowrap;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
-.setting-alert-close {
-  display: inline-block;
-  padding: 1.4% 6.5%;
-  font-family: "Noto Sans JP", sans-serif;
-  font-weight: 700;
-  font-size: min(2.1vw, 3.8dvh);
-  line-height: 1.2;
-  color: #161412;
-  background-color: #ffffff;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.setting-alert-close:active {
-  transform: scale(0.95);
-}
-
 @media (orientation: portrait) {
-  .back-to-title-visual {
-    font-size: min(2.4dvh, 4.3vw);
+  .back-to-title-visual { font-size: min(2.4dvh, 4.3vw); }
+  .go-fishing-text-mask { font-size: min(2.55dvh, 4.55vw); }
+  .hit-ten-sub { font-size: min(3.3dvh, 5.8vw); }
+  .carousel-item .item-label { font-size: min(2.6dvh, 4.6vw); }
+  .menu-detail-title { font-size: min(2.7dvh, 4.8vw); }
+  .menu-detail-x {
+    width: min(3.8dvh, 6.8vw);
+    height: min(3.8dvh, 6.8vw);
+    font-size: min(2.5dvh, 4.5vw);
   }
-  .hit-ten-sub {
-    font-size: min(3.3dvh, 5.8vw);
-  }
-  .carousel-item .item-label {
-    font-size: min(2.6dvh, 4.6vw);
-  }
-  .setting-alert-text {
-    font-size: min(2.35dvh, 4.2vw);
-  }
-  .setting-alert-close {
-    font-size: min(2.1dvh, 3.8vw);
-  }
+  .rule-heading { font-size: min(2.35dvh, 4.2vw); }
+  .rule-text { font-size: min(2.05dvh, 3.65vw); }
+  .menu-detail-close, .setting-alert-close { font-size: min(2.1dvh, 3.8vw); }
+  .setting-alert-text { font-size: min(2.6dvh, 4.6vw); }
 }
