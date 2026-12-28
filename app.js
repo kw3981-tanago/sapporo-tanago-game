@@ -24,100 +24,95 @@ if (baseBgEl.complete) {
   baseBgEl.onerror = markTaskDone;
 }
 
-// 事前計算LUT方式による極小Canvas(260x260)純粋ピクセル屈折水紋（影響範囲75%・白モヤゼロ）
-function initWaterRipple(img) {
-  const ripCanvas = document.getElementById('rippleCanvas');
-  if (!ripCanvas) return;
-  const S = 260;
-  const half = S * 0.5;
-  ripCanvas.width = S;
-  ripCanvas.height = S;
-  const rCtx = ripCanvas.getContext('2d', { willReadFrequently: true });
+// 第3層：透過済み墨版1枚に丸O中心・直径92%(Japanese手前)の水紋屈折を直接適用
+function startInkPlateRipple(canvas, ctx, srcData, w, h) {
+  const cx = w * 0.728;
+  const cy = h * 0.545;
+  const maxR = h * 0.46; // 直径92%（Japanese直下〜G・！まで到達）
+  const minR = h * 0.085;
 
-  const sx = Math.max(0, Math.round(img.naturalWidth * (0.728 - 0.21095)));
-  const sy = Math.max(0, Math.round(img.naturalHeight * (0.545 - 0.375)));
-  const sw = Math.max(1, Math.round(img.naturalWidth * 0.4219));
-  const sh = Math.max(1, Math.round(img.naturalHeight * 0.750));
-  rCtx.drawImage(img, sx, sy, sw, sh, 0, 0, S, S);
+  const boxX0 = Math.max(0, Math.floor(cx - maxR));
+  const boxY0 = Math.max(0, Math.floor(cy - maxR));
+  const boxX1 = Math.min(w - 1, Math.ceil(cx + maxR));
+  const boxY1 = Math.min(h - 1, Math.ceil(cy + maxR));
+  const bw = boxX1 - boxX0 + 1;
+  const bh = boxY1 - boxY0 + 1;
 
-  const srcData = rCtx.getImageData(0, 0, S, S).data;
-  const outImg = rCtx.createImageData(S, S);
-  const outData = outImg.data;
-  outData.set(srcData);
+  const activeIdx = [];
+  const activeNr = [];
+  const activeUx = [];
+  const activeUy = [];
+  const activeAmp = [];
 
-  const total = S * S;
-  const distLut = new Float32Array(total);
-  const uxLut = new Float32Array(total);
-  const uyLut = new Float32Array(total);
-  const envLut = new Float32Array(total);
-
-  for (let y = 0; y < S; y++) {
-    const dy = y - half;
-    for (let x = 0; x < S; x++) {
-      const dx = x - half;
-      const idx = y * S + x;
+  for (let y = boxY0; y <= boxY1; y++) {
+    const dy = y - cy;
+    for (let x = boxX0; x <= boxX1; x++) {
+      const dx = x - cx;
       const r = Math.hypot(dx, dy);
-      const nr = r / half;
-      if (nr > 0.14 && nr < 0.99) {
-        distLut[idx] = nr;
-        uxLut[idx] = dx / r;
-        uyLut[idx] = dy / r;
-        const fadeIn = Math.min(1, (nr - 0.14) / 0.18);
-        const fadeOut = Math.pow(1 - (nr - 0.14) / 0.85, 1.35);
-        envLut[idx] = fadeIn * fadeOut * 4.6;
+      if (r > minR && r < maxR) {
+        const nr = (r - minR) / (maxR - minR);
+        const fadeIn = Math.min(1, nr / 0.12);
+        const fadeOut = Math.pow(1 - nr, 0.65);
+        activeIdx.push(y * w + x);
+        activeNr.push(nr);
+        activeUx.push(dx / r);
+        activeUy.push(dy / r);
+        activeAmp.push(fadeIn * fadeOut * (w * 0.0085));
       }
     }
   }
 
+  const outImg = ctx.createImageData(w, h);
+  const outData = outImg.data;
+  outData.set(srcData);
+  const count = activeIdx.length;
   let lastTime = 0;
-  function renderRipple(now) {
+
+  function tick(now) {
     if (now - lastTime >= 33) {
       lastTime = now;
-      const phase = ((now * 0.001) % 4.0) / 4.0;
-      const waveCenter1 = 0.14 + phase * 0.86;
-      const waveCenter2 = 0.14 + ((phase + 0.5) % 1.0) * 0.86;
+      const p1 = ((now * 0.001) % 4.0) / 4.0;
+      const p2 = (p1 + 0.5) % 1.0;
 
-      for (let i = 0; i < total; i++) {
-        const amp = envLut[i];
-        if (amp === 0) continue;
-        const nr = distLut[i];
-        const d1 = (nr - waveCenter1) * 14.0;
-        const d2 = (nr - waveCenter2) * 14.0;
-        const w1 = Math.abs(d1) < 3.1416 ? Math.sin(d1) * Math.exp(-d1 * d1 * 0.35) : 0;
-        const w2 = Math.abs(d2) < 3.1416 ? Math.sin(d2) * Math.exp(-d2 * d2 * 0.35) : 0;
-        const shift = (w1 + w2) * amp;
+      for (let k = 0; k < count; k++) {
+        const nr = activeNr[k];
+        const d1 = (nr - p1) * 15.0;
+        const d2 = (nr - p2) * 15.0;
+        const w1 = Math.abs(d1) < 3.1416 ? Math.sin(d1) * Math.exp(-d1 * d1 * 0.32) : 0;
+        const w2 = Math.abs(d2) < 3.1416 ? Math.sin(d2) * Math.exp(-d2 * d2 * 0.32) : 0;
+        const shift = (w1 + w2) * activeAmp[k];
 
-        const x = i % S;
-        const y = (i - x) / S;
-        const srcX = Math.max(0, Math.min(S - 1, (x - uxLut[i] * shift + 0.5) | 0));
-        const srcY = Math.max(0, Math.min(S - 1, (y - uyLut[i] * shift + 0.5) | 0));
-        const sp = (srcY * S + srcX) << 2;
-        const dp = i << 2;
+        const idx = activeIdx[k];
+        const x = idx % w;
+        const y = (idx - x) / w;
+        const sx = Math.max(0, Math.min(w - 1, (x - activeUx[k] * shift + 0.5) | 0));
+        const sy = Math.max(0, Math.min(h - 1, (y - activeUy[k] * shift + 0.5) | 0));
+        const sp = (sy * w + sx) << 2;
+        const dp = idx << 2;
         outData[dp] = srcData[sp];
         outData[dp + 1] = srcData[sp + 1];
         outData[dp + 2] = srcData[sp + 2];
+        outData[dp + 3] = srcData[sp + 3];
       }
-      rCtx.putImageData(outImg, 0, 0);
+      ctx.putImageData(outImg, boxX0, boxY0, boxX0, boxY0, bw, bh);
     }
-    requestAnimationFrame(renderRipple);
+    requestAnimationFrame(tick);
   }
-  requestAnimationFrame(renderRipple);
+  requestAnimationFrame(tick);
 }
 
-// 前景マスク画像を1280x720上限へ自動リサイズして透過処理（軽量化）
+// 墨版画像（1280x720上限へ自動リサイズ＋和紙透過）
 const bgImg = new Image();
 bgImg.onload = () => {
-  initWaterRipple(bgImg);
-
   const maxW = 1280;
   const scale = Math.min(1, maxW / bgImg.naturalWidth);
   const w = Math.max(1, Math.round(bgImg.naturalWidth * scale));
   const h = Math.max(1, Math.round(bgImg.naturalHeight * scale));
 
-  const canvas = document.getElementById('fgInkCanvas');
+  const canvas = document.getElementById('inkRippleCanvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(bgImg, 0, 0, w, h);
 
   const imgData = ctx.getImageData(0, 0, w, h);
@@ -131,6 +126,7 @@ bgImg.onload = () => {
     }
   }
   ctx.putImageData(imgData, 0, 0);
+  startInkPlateRipple(canvas, ctx, new Uint8ClampedArray(data), w, h);
   markTaskDone();
 };
 bgImg.onerror = markTaskDone;
@@ -184,3 +180,4 @@ fishImg.onload = () => {
 };
 fishImg.onerror = markTaskDone;
 fishImg.src = 'image_a9c32517-1.jpg';
+
