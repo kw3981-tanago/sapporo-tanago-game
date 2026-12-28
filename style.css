@@ -2,21 +2,16 @@
 
 html, body {
   width: 100%;
+  height: 100%;
+  overflow: hidden;
   background-color: #f3efe4;
   font-family: sans-serif;
-  overscroll-behavior-y: none;
-}
-
-.scroll-wrapper {
-  position: relative;
-  width: 100%;
-  height: 220vh;
-  background-color: #f3efe4;
+  overscroll-behavior: none;
 }
 
 .sticky-viewport {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: 0;
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
@@ -41,16 +36,17 @@ html, body {
   }
 }
 
-.bg-washi-base {
+.bg-washi-base, .fg-ink-mask {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   display: block;
-  z-index: 1;
   pointer-events: none;
 }
+
+.bg-washi-base { object-fit: cover; z-index: 1; }
+.fg-ink-mask { z-index: 3; }
 
 .swim-zone {
   position: absolute;
@@ -70,6 +66,7 @@ html, body {
   top: 50%;
   left: 50%;
   width: 55%;
+  opacity: 0;
   transform: translate(-200%, -55%) scale(0.32);
   animation: tanagoSwimSequence 9.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
   animation-play-state: paused;
@@ -116,106 +113,90 @@ html, body {
   opacity: 0;
 }
 
-.bubble.b1 {
-  width: 5.5%;
-  padding-bottom: 5.5%;
-  animation: bubbleRise 3s ease-out 9.5s infinite;
-  animation-play-state: paused;
-}
+.bubble.b1 { width: 5.5%; padding-bottom: 5.5%; animation: bubbleRise 3s ease-out 9.5s infinite; animation-play-state: paused; }
+.bubble.b2 { width: 3.8%; padding-bottom: 3.8%; left: 80%; animation: bubbleRiseSmall 3s ease-out 9.75s infinite; animation-play-state: paused; }
 
-.bubble.b2 {
-  width: 3.8%;
-  padding-bottom: 3.8%;
-  left: 80%;
-  animation: bubbleRiseSmall 3s ease-out 9.75s infinite;
-  animation-play-state: paused;
-}
-
-body.is-ready .tanago-mover,
-body.is-ready .tanago-canvas,
-body.is-ready .bubble.b1,
-body.is-ready .bubble.b2 {
-  animation-play-state: running;
-}
+body.is-ready .tanago-mover, body.is-ready .tanago-canvas, body.is-ready .bubble.b1, body.is-ready .bubble.b2, body.is-ready .refract-ring { animation-play-state: running; }
 
 @keyframes bubbleRise {
   0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
   12% { opacity: 0.95; }
   45% { transform: translate(16%, -220%) scale(1.15); opacity: 0.85; }
-  60% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
-  100% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
+  60%, 100% { transform: translate(8%, -310%) scale(1.25); opacity: 0; }
 }
 
 @keyframes bubbleRiseSmall {
   0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
   12% { opacity: 0.85; }
   42% { transform: translate(-14%, -190%) scale(1.05); opacity: 0.75; }
-  56% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
-  100% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
+  56%, 100% { transform: translate(-6%, -270%) scale(1.1); opacity: 0; }
 }
 
-.fg-ink-mask {
+/* 丸O周辺（高さ58%上限）の軽量局所SVG屈折波紋 */
+.refract-zone {
+  position: absolute;
+  top: 54.5%;
+  left: 72.8%;
+  width: 32.6%;
+  height: 58.0%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.refract-base-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  z-index: 3;
-  pointer-events: none;
+  filter: url(#localWaterRefract);
+  -webkit-mask-image: radial-gradient(circle, transparent 34%, #000 50%, #000 82%, transparent 98%);
+  mask-image: radial-gradient(circle, transparent 34%, #000 50%, #000 82%, transparent 98%);
+}
+
+.refract-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 239, 228, 0.92) 32%, transparent 43%, transparent 51%, rgba(243, 239, 228, 0.92) 62%);
+  opacity: 0;
+  animation: rippleMaskSpread 4.2s cubic-bezier(0.16, 0.65, 0.3, 1) infinite;
+  animation-play-state: paused;
+}
+
+.refract-ring.r2 { animation-delay: 2.1s; }
+
+@keyframes rippleMaskSpread {
+  0% { transform: scale(0.85); opacity: 0; }
+  15% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { transform: scale(1.85); opacity: 0; }
 }
 
 .start-label {
   position: absolute;
-  top: 60.5%;
+  top: 63.8%;
   left: 72.8%;
   transform: translate(-50%, -50%);
   color: #0066ff;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: min(2.3vw, 4.1dvh);
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-family: "Courier New", Courier, monospace;
+  font-size: min(2.15vw, 3.8dvh);
+  font-weight: bold;
+  letter-spacing: 0.06em;
   white-space: nowrap;
   user-select: none;
+  z-index: 5;
   pointer-events: none;
-  z-index: 4;
   animation: blinkText 1.6s ease-in-out infinite;
 }
 
-@media (orientation: portrait) {
-  .start-label { font-size: min(2.3dvh, 4.1vw); }
-}
-
-@keyframes blinkText {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.22; }
-}
+@media (orientation: portrait) { .start-label { font-size: min(2.15dvh, 3.8vw); } }
+@keyframes blinkText { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
 
 /* --- 共通パーツ・メニュー画面用追加スタイル --- */
-.menu-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.back-to-title-btn {
-  position: absolute;
-  top: 3.5%;
-  left: 3%;
-  width: 15%;
-  z-index: 10;
-  display: block;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.back-to-title-btn img {
-  width: 100%;
-  height: auto;
-  display: block;
-  mix-blend-mode: multiply;
-}
+.menu-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 1; pointer-events: none; }
+.back-to-title-btn { position: absolute; top: 3.5%; left: 3%; width: 15%; z-index: 10; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.back-to-title-btn img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; }
