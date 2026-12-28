@@ -36,7 +36,7 @@ html, body {
   }
 }
 
-.bg-washi-base, .fg-ink-mask {
+.bg-washi-base, .ink-plate-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -46,21 +46,7 @@ html, body {
 }
 
 .bg-washi-base { object-fit: cover; z-index: 1; }
-.fg-ink-mask { z-index: 4; }
-
-/* 丸O中心・影響範囲75%の純粋ピクセル屈折Canvas（白モヤ・着色ゼロ） */
-.water-refract-canvas {
-  position: absolute;
-  top: 54.5%;
-  left: 72.8%;
-  width: 42.19%;
-  height: 75.0%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  display: block;
-  z-index: 2;
-  pointer-events: none;
-}
+.ink-plate-canvas { z-index: 3; }
 
 .swim-zone {
   position: absolute;
@@ -71,7 +57,7 @@ html, body {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   overflow: hidden;
-  z-index: 3;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -148,25 +134,26 @@ body.is-ready .tanago-mover, body.is-ready .tanago-canvas, body.is-ready .bubble
 
 .start-label {
   position: absolute;
-  top: 63.8%;
+  top: 60.2%;
   left: 72.8%;
   transform: translate(-50%, -50%);
   color: #0066ff;
   font-family: "Courier New", Courier, monospace;
-  font-size: min(2.15vw, 3.8dvh);
+  font-size: min(1.85vw, 3.3dvh);
   font-weight: bold;
   letter-spacing: 0.06em;
   white-space: nowrap;
   user-select: none;
-  z-index: 6;
+  z-index: 4;
   pointer-events: none;
   animation: blinkText 1.6s ease-in-out infinite;
 }
 
-@media (orientation: portrait) { .start-label { font-size: min(2.15dvh, 3.8vw); } }
+@media (orientation: portrait) { .start-label { font-size: min(1.85dvh, 3.3vw); } }
 @keyframes blinkText { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
 
 /* --- 共通パーツ・メニュー画面用追加スタイル --- */
 .menu-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 1; pointer-events: none; }
 .back-to-title-btn { position: absolute; top: 3.5%; left: 3%; width: 15%; z-index: 10; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .back-to-title-btn img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; }
+
