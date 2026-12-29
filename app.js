@@ -94,7 +94,7 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
         outData[dp + 2] = srcData[sp + 2];
         outData[dp + 3] = srcData[sp + 3];
       }
-      ctx.putImageData(outImg, boxX0, boxY0, boxX0, boxY0, bw, bh);
+      ctx.putImageData(outImg, 0, 0, boxX0, boxY0, bw, bh);
     }
     requestAnimationFrame(tick);
   }
