@@ -24,7 +24,7 @@
 <body>
   <div class="sticky-viewport">
     <div class="stage">
-      <!-- 第1層：純粋な和紙ベース（静止ロゴ重複を排除） -->
+      <!-- 第1層：純粋な和紙ベース -->
       <img id="baseBgImg" src="washi.jpg" alt="" class="bg-washi-base">
 
       <!-- 第2層：水面・遊泳（タナゴ＋気泡） -->
@@ -42,6 +42,14 @@
       <!-- 第4層：UI・ガイド（START文字＋最前面タップ領域） -->
       <div class="start-label">START</div>
       <a href="menu.html" class="circle-link-overlay" aria-label="メインメニューへ"></a>
+
+      <!-- 共通ローディングオーバーレイ（完了後フェードアウト） -->
+      <div id="loadingOverlay" class="loader-overlay" aria-live="polite">
+        <div id="loadingText" class="loader-text">LOADING... 0%</div>
+        <div class="loader-frame">
+          <div id="loadingBar" class="loader-bar-fill"></div>
+        </div>
+      </div>
     </div>
   </div>
   <script src="app.js"></script>
