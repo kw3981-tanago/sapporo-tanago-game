@@ -44,7 +44,7 @@
   transform: rotate(0deg) scale(0.93);
 }
 
-/* 右上「Go Fishing」ボタン（115%拡大・ピクセル完全一致マスク点滅） */
+/* 右上「Go Fishing」ボタン（ピクセル完全一致マスク点滅） */
 .go-fishing-wrap {
   position: absolute;
   top: -1.2%;
@@ -92,27 +92,26 @@
   display: block;
   opacity: 0;
   mix-blend-mode: multiply;
-  filter: contrast(1.06);
   transition: opacity 0.18s ease;
 }
 
 .tsunukero-brush.is-ready { opacity: 0.88; }
 
-.hit-ten-sub {
+.land-ten-sub {
   position: absolute;
   top: 38%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-family: "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 500;
-  font-size: min(3.3vw, 5.8dvh);
-  letter-spacing: 0.05em;
-  line-height: 1;
-  color: #111111;
-  white-space: nowrap;
-  opacity: 0.92;
+  width: 70%;
+  height: auto;
+  display: block;
+  opacity: 0;
   mix-blend-mode: multiply;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
 }
+
+.land-ten-sub.is-ready { opacity: 0.6; }
 
 /* 3層目：タナゴ遊泳層 */
 .bg-fish-layer {
@@ -146,7 +145,6 @@
   user-select: none;
   -webkit-user-select: none;
 }
-
 .carousel-ring {
   position: relative;
   width: 43%;
@@ -435,7 +433,6 @@
 
 @media (orientation: portrait) {
   .back-to-title-visual { font-size: min(2.4dvh, 4.3vw); }
-  .hit-ten-sub { font-size: min(3.3dvh, 5.8vw); }
   .carousel-item .item-label { font-size: min(2.6dvh, 4.6vw); }
   .menu-detail-title { font-size: min(2.7dvh, 4.8vw); }
   .menu-detail-x {
@@ -448,4 +445,3 @@
   .menu-detail-close, .setting-alert-close { font-size: min(2.1dvh, 3.8vw); }
   .setting-alert-text { font-size: min(2.6dvh, 4.6vw); }
 }
-
