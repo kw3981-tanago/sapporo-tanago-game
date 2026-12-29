@@ -24,7 +24,7 @@ if (baseBgEl.complete) {
   baseBgEl.onerror = markTaskDone;
 }
 
-// 第3層：透過済み墨版1枚に丸O中心・直径92%の水紋屈折を適用
+// 第3層：極小ウキの微細水紋（振幅50%・素早い波動・減衰停止→2秒休止サイクル）
 function startInkPlateRipple(canvas, ctx, srcData, w, h) {
   const cx = w * 0.728;
   const cy = h * 0.545;
@@ -51,13 +51,13 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
       const r = Math.hypot(dx, dy);
       if (r > minR && r < maxR) {
         const nr = (r - minR) / (maxR - minR);
-        const fadeIn = Math.min(1, nr / 0.10);
-        const fadeOut = Math.pow(1 - nr, 0.55);
+        const fadeIn = Math.min(1, nr / 0.08);
+        const fadeOut = Math.pow(1 - nr, 1.15);
         activeIdx.push(y * w + x);
         activeNr.push(nr);
         activeUx.push(dx / r);
         activeUy.push(dy / r);
-        activeAmp.push(fadeIn * fadeOut * (w * 0.015));
+        activeAmp.push(fadeIn * fadeOut * (w * 0.0075));
       }
     }
   }
@@ -67,34 +67,48 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
   outData.set(srcData);
   const count = activeIdx.length;
   let lastTime = 0;
+  let isResting = false;
+  const waveDur = 2.2;
+  const restDur = 2.0;
+  const totalDur = waveDur + restDur;
 
   function tick(now) {
     if (now - lastTime >= 33) {
       lastTime = now;
-      const p1 = ((now * 0.001) % 3.2) / 3.2;
-      const p2 = (p1 + 0.5) % 1.0;
+      const cycleSec = (now * 0.001) % totalDur;
 
-      for (let k = 0; k < count; k++) {
-        const nr = activeNr[k];
-        const d1 = (nr - p1) * 14.0;
-        const d2 = (nr - p2) * 14.0;
-        const w1 = Math.abs(d1) < 3.1416 ? Math.sin(d1) * Math.exp(-d1 * d1 * 0.28) : 0;
-        const w2 = Math.abs(d2) < 3.1416 ? Math.sin(d2) * Math.exp(-d2 * d2 * 0.28) : 0;
-        const shift = (w1 + w2) * activeAmp[k];
+      if (cycleSec >= waveDur) {
+        if (!isResting) {
+          isResting = true;
+          outData.set(srcData);
+          ctx.putImageData(outImg, 0, 0, boxX0, boxY0, bw, bh);
+        }
+      } else {
+        isResting = false;
+        const p = cycleSec / waveDur;
+        const timeDecay = Math.pow(1 - p, 0.75);
+        const front = p * 1.18;
 
-        const idx = activeIdx[k];
-        const x = idx % w;
-        const y = (idx - x) / w;
-        const sx = Math.max(0, Math.min(w - 1, (x - activeUx[k] * shift + 0.5) | 0));
-        const sy = Math.max(0, Math.min(h - 1, (y - activeUy[k] * shift + 0.5) | 0));
-        const sp = (sy * w + sx) << 2;
-        const dp = idx << 2;
-        outData[dp] = srcData[sp];
-        outData[dp + 1] = srcData[sp + 1];
-        outData[dp + 2] = srcData[sp + 2];
-        outData[dp + 3] = srcData[sp + 3];
+        for (let k = 0; k < count; k++) {
+          const nr = activeNr[k];
+          const d = (nr - front) * 34.0;
+          const wave = (d > -10.0 && d < 2.8) ? Math.sin(d) * Math.exp(-d * d * 0.045) : 0;
+          const shift = wave * activeAmp[k] * timeDecay;
+
+          const idx = activeIdx[k];
+          const x = idx % w;
+          const y = (idx - x) / w;
+          const sx = Math.max(0, Math.min(w - 1, (x - activeUx[k] * shift + 0.5) | 0));
+          const sy = Math.max(0, Math.min(h - 1, (y - activeUy[k] * shift + 0.5) | 0));
+          const sp = (sy * w + sx) << 2;
+          const dp = idx << 2;
+          outData[dp] = srcData[sp];
+          outData[dp + 1] = srcData[sp + 1];
+          outData[dp + 2] = srcData[sp + 2];
+          outData[dp + 3] = srcData[sp + 3];
+        }
+        ctx.putImageData(outImg, 0, 0, boxX0, boxY0, bw, bh);
       }
-      ctx.putImageData(outImg, 0, 0, boxX0, boxY0, bw, bh);
     }
     requestAnimationFrame(tick);
   }
