@@ -24,11 +24,11 @@ if (baseBgEl.complete) {
   baseBgEl.onerror = markTaskDone;
 }
 
-// 第3層：透過済み墨版1枚に丸O中心・直径92%(Japanese手前)の水紋屈折を直接適用
+// 第3層：透過済み墨版1枚に丸O中心・直径92%の水紋屈折を適用
 function startInkPlateRipple(canvas, ctx, srcData, w, h) {
   const cx = w * 0.728;
   const cy = h * 0.545;
-  const maxR = h * 0.46; // 直径92%（Japanese直下〜G・！まで到達）
+  const maxR = h * 0.46;
   const minR = h * 0.085;
 
   const boxX0 = Math.max(0, Math.floor(cx - maxR));
@@ -51,13 +51,13 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
       const r = Math.hypot(dx, dy);
       if (r > minR && r < maxR) {
         const nr = (r - minR) / (maxR - minR);
-        const fadeIn = Math.min(1, nr / 0.12);
-        const fadeOut = Math.pow(1 - nr, 0.65);
+        const fadeIn = Math.min(1, nr / 0.10);
+        const fadeOut = Math.pow(1 - nr, 0.55);
         activeIdx.push(y * w + x);
         activeNr.push(nr);
         activeUx.push(dx / r);
         activeUy.push(dy / r);
-        activeAmp.push(fadeIn * fadeOut * (w * 0.0085));
+        activeAmp.push(fadeIn * fadeOut * (w * 0.015));
       }
     }
   }
@@ -71,15 +71,15 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
   function tick(now) {
     if (now - lastTime >= 33) {
       lastTime = now;
-      const p1 = ((now * 0.001) % 4.0) / 4.0;
+      const p1 = ((now * 0.001) % 3.2) / 3.2;
       const p2 = (p1 + 0.5) % 1.0;
 
       for (let k = 0; k < count; k++) {
         const nr = activeNr[k];
-        const d1 = (nr - p1) * 15.0;
-        const d2 = (nr - p2) * 15.0;
-        const w1 = Math.abs(d1) < 3.1416 ? Math.sin(d1) * Math.exp(-d1 * d1 * 0.32) : 0;
-        const w2 = Math.abs(d2) < 3.1416 ? Math.sin(d2) * Math.exp(-d2 * d2 * 0.32) : 0;
+        const d1 = (nr - p1) * 14.0;
+        const d2 = (nr - p2) * 14.0;
+        const w1 = Math.abs(d1) < 3.1416 ? Math.sin(d1) * Math.exp(-d1 * d1 * 0.28) : 0;
+        const w2 = Math.abs(d2) < 3.1416 ? Math.sin(d2) * Math.exp(-d2 * d2 * 0.28) : 0;
         const shift = (w1 + w2) * activeAmp[k];
 
         const idx = activeIdx[k];
@@ -101,7 +101,7 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
   requestAnimationFrame(tick);
 }
 
-// 墨版画像（1280x720上限へ自動リサイズ＋和紙透過）
+// 墨版画像（1280x720上限リサイズ＋和紙透過＋右端切れ端カット）
 const bgImg = new Image();
 bgImg.onload = () => {
   const maxW = 1280;
@@ -117,12 +117,20 @@ bgImg.onload = () => {
 
   const imgData = ctx.getImageData(0, 0, w, h);
   const data = imgData.data;
+  const cutX = Math.floor(w * 0.96);
 
-  for (let i = 0; i < data.length; i += 4) {
-    const minC = Math.min(data[i], data[i + 1], data[i + 2]);
-    const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
-    if (minC > 175 && (maxC - minC) < 35) {
-      data[i + 3] = Math.max(0, Math.min(255, (205 - minC) * 8.5));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) << 2;
+      if (x >= cutX) {
+        data[i + 3] = 0;
+        continue;
+      }
+      const minC = Math.min(data[i], data[i + 1], data[i + 2]);
+      const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
+      if (minC > 175 && (maxC - minC) < 35) {
+        data[i + 3] = Math.max(0, Math.min(255, (205 - minC) * 8.5));
+      }
     }
   }
   ctx.putImageData(imgData, 0, 0);
@@ -132,7 +140,7 @@ bgImg.onload = () => {
 bgImg.onerror = markTaskDone;
 bgImg.src = 'image_8a6eff35.jpg';
 
-// タナゴ画像を長辺280px上限へ自動リサイズして透過＆余白クロップ（軽量化）
+// タナゴ画像（長辺280px上限リサイズ＋透過＆余白クロップ）
 const fishImg = new Image();
 fishImg.onload = () => {
   const maxEdge = 280;
@@ -180,4 +188,3 @@ fishImg.onload = () => {
 };
 fishImg.onerror = markTaskDone;
 fishImg.src = 'image_a9c32517-1.jpg';
-
