@@ -10,16 +10,28 @@
 })();
 
 window.TanaGoMenuUtils = {
-  createTransparentImage(src, threshold, callback) {
+  getResizedSize(origW, origH, maxDim) {
+    if (!maxDim || Math.max(origW, origH) <= maxDim) {
+      return { w: origW, h: origH };
+    }
+    const scale = maxDim / Math.max(origW, origH);
+    return {
+      w: Math.max(1, Math.round(origW * scale)),
+      h: Math.max(1, Math.round(origH * scale))
+    };
+  },
+
+  createTransparentImage(src, threshold, callback, maxDim = 420) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
     img.onload = () => {
+      const { w, h } = this.getResizedSize(img.width, img.height, maxDim);
       const canvas = document.createElement("canvas");
-      canvas.width = img.width;
-      canvas.height = img.height;
+      canvas.width = w;
+      canvas.height = h;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0);
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const falloff = 255 / Math.max(1, 255 - threshold);
       for (let i = 0; i < data.length; i += 4) {
@@ -38,17 +50,16 @@ window.TanaGoMenuUtils = {
     img.src = src;
   },
 
-  createButtonWithHoleMask(src, threshold, callback) {
+  createButtonWithHoleMask(src, threshold, callback, maxDim = 260) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
     img.onload = () => {
-      const w = img.width;
-      const h = img.height;
+      const { w, h } = this.getResizedSize(img.width, img.height, maxDim);
       const canvas = document.createElement("canvas");
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0);
+      ctx.drawImage(img, 0, 0, w, h);
 
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
@@ -60,7 +71,6 @@ window.TanaGoMenuUtils = {
         }
       }
 
-      // 外周からつながる白背景をフラッドフィルで除外し、内側の白抜き文字穴だけ特定
       const isExterior = new Uint8Array(w * h);
       const queue = new Int32Array(w * h);
       let head = 0;
@@ -88,8 +98,6 @@ window.TanaGoMenuUtils = {
         if (cy > 0) pushIfWhite(cur - w);
         if (cy + 1 < h) pushIfWhite(cur + w);
       }
-
-      // 文字穴を2px膨張させた黒マスク生成（版ズレゼロ）
       const maskCanvas = document.createElement("canvas");
       maskCanvas.width = w;
       maskCanvas.height = h;
@@ -126,7 +134,6 @@ window.TanaGoMenuUtils = {
       }
       mCtx.putImageData(mImgData, 0, 0);
 
-      // 本体画像の白ピクセル透過
       const falloff = 255 / Math.max(1, 255 - threshold);
       for (let i = 0; i < data.length; i += 4) {
         if (data[i] > threshold && data[i + 1] > threshold && data[i + 2] > threshold) {
@@ -171,6 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const settingAlertOverlay = document.getElementById("settingAlertOverlay");
   const settingAlertClose = document.getElementById("settingAlertClose");
   const tsunukeroImg = document.getElementById("tsunukeroImg");
+  const land10Img = document.getElementById("land10Img");
 
   const menuItemsData = [
     { key: "rules", label: "Rules【ゲームルール】", icon: "okite.jpg" },
@@ -185,12 +193,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const itemCount = menuItemsData.length;
   const stepAngle = 360 / itemCount;
-
   if (tsunukeroImg) {
     window.TanaGoMenuUtils.createTransparentImage("tsunukero2.jpg", 225, (url) => {
       tsunukeroImg.src = url;
       tsunukeroImg.classList.add("is-ready");
-    });
+    }, 520);
+  }
+
+  if (land10Img) {
+    window.TanaGoMenuUtils.createTransparentImage("land10q.jpg", 220, (url) => {
+      land10Img.src = url;
+      land10Img.classList.add("is-ready");
+    }, 380);
   }
 
   if (goFishingImg && goFishingVisual) {
@@ -198,7 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
       goFishingImg.src = btnUrl;
       if (goFishingMask && maskUrl) goFishingMask.src = maskUrl;
       goFishingVisual.classList.add("is-ready");
-    });
+    }, 260);
   }
 
   function bindPressEffect(hitEl, visualEl) {
@@ -216,7 +230,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const openDetailModal = (itemData) => {
     if (!menuDetailOverlay || !menuDetailTitle || !menuDetailBody) return;
-
     menuDetailTitle.textContent = itemData.label;
 
     if (itemData.key === "rules") {
@@ -231,9 +244,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       `;
     } else if (itemData.key === "about") {
-      /* EN予定文:
-         During the Edo period, feudal lords and samurai practiced traditional Japanese micro-fishing (tanago-tsuri) as a form of mental discipline. Using delicate bamboo rods and tiny floats to catch miniature freshwater fish, this quiet pastime is often called "waterside Zen." Around Sapporo today, anglers enjoy fishing for the introduced rosy bitterling (Tairiku-baratanago). Focusing on subtle bites while admiring the jewel-like breeding colors of the males—alongside respect for local etiquette and ecosystems—offers visitors a deep glimpse into Japanese aesthetics.
-      */
       menuDetailBody.innerHTML = `
         <div class="rule-block">
           <p class="rule-text" style="padding-left:0;">江戸時代、大名や侍が精神を研ぎ澄ます修養として親しんだ日本古来のタナゴ釣り。極小の淡水魚を繊細な和竿とウキで狙う、静寂の「水辺の禅」ともいえる伝統文化です。</p>
@@ -280,7 +290,6 @@ document.addEventListener("DOMContentLoaded", () => {
     settingAlertOverlay.classList.remove("is-open");
     settingAlertOverlay.setAttribute("aria-hidden", "true");
   };
-
   if (goFishingHit) {
     goFishingHit.addEventListener("click", () => {
       if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) {
@@ -446,13 +455,12 @@ document.addEventListener("DOMContentLoaded", () => {
   window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
     frameUrl = url;
     checkAllLoaded();
-  });
+  }, 420);
 
   menuItemsData.forEach((item, idx) => {
     window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
       iconUrls[idx] = url;
       checkAllLoaded();
-    });
+    }, 240);
   });
 });
-
