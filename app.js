@@ -1,20 +1,55 @@
+const TOTAL_TASKS = 3;
 let readyTasks = 0;
 let started = false;
+let displayPct = 0;
 
-function markTaskDone() {
-  readyTasks++;
-  if (readyTasks >= 3 && !started) {
-    started = true;
-    document.body.classList.add('is-ready');
+const loaderOverlay = document.getElementById('loadingOverlay');
+const loaderText = document.getElementById('loadingText');
+const loaderBar = document.getElementById('loadingBar');
+
+function updateLoaderView(pct) {
+  const rounded = Math.min(100, Math.max(0, Math.round(pct)));
+  if (loaderText) loaderText.textContent = 'LOADING... ' + rounded + '%';
+  if (loaderBar) loaderBar.style.transform = 'scaleX(' + (rounded / 100) + ')';
+}
+
+function finishLoading() {
+  if (started) return;
+  started = true;
+  displayPct = 100;
+  updateLoaderView(100);
+  document.body.classList.add('is-ready');
+  if (loaderOverlay) {
+    setTimeout(() => {
+      loaderOverlay.classList.add('is-hidden');
+      setTimeout(() => { loaderOverlay.style.display = 'none'; }, 300);
+    }, 100);
   }
 }
 
-setTimeout(() => {
-  if (!started) {
-    started = true;
-    document.body.classList.add('is-ready');
+function animateLoader() {
+  if (started) return;
+  const targetPct = (readyTasks / TOTAL_TASKS) * 100;
+  if (readyTasks >= TOTAL_TASKS) {
+    displayPct += (100 - displayPct) * 0.42;
+    if (displayPct >= 99.2) {
+      finishLoading();
+      return;
+    }
+  } else {
+    const cap = Math.min(92, targetPct + 18);
+    displayPct += (cap - displayPct) * 0.14;
   }
-}, 2500);
+  updateLoaderView(displayPct);
+  requestAnimationFrame(animateLoader);
+}
+requestAnimationFrame(animateLoader);
+
+function markTaskDone() {
+  readyTasks++;
+}
+
+setTimeout(finishLoading, 3000);
 
 const baseBgEl = document.getElementById('baseBgImg');
 if (baseBgEl.complete) {
@@ -61,7 +96,6 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
       }
     }
   }
-
   const outImg = ctx.createImageData(w, h);
   const outData = outImg.data;
   outData.set(srcData);
