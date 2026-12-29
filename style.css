@@ -93,7 +93,6 @@ html, body {
   animation: tanagoHover 2.2s ease-in-out 9.2s infinite;
   animation-play-state: paused;
 }
-
 @keyframes tanagoSwimSequence {
   0% { transform: translate(-200%, -55%) scale(0.32) scaleX(1); opacity: 0; }
   4% { opacity: 1; }
@@ -169,3 +168,51 @@ body.is-ready .tanago-mover, body.is-ready .tanago-canvas, body.is-ready .bubble
 .menu-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 1; pointer-events: none; }
 .back-to-title-btn { position: absolute; top: 3.5%; left: 3%; width: 15%; z-index: 10; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .back-to-title-btn img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; }
+
+/* 共通ローディングゲージ（和紙背景＋黒細枠＋黒塗りバー） */
+.loader-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: #f3efe4;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.6%;
+  transition: opacity 0.28s ease;
+}
+
+.loader-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-text {
+  font-family: "Courier New", Courier, monospace;
+  font-size: min(2.1vw, 3.7dvh);
+  font-weight: bold;
+  letter-spacing: 0.14em;
+  color: #1a1a1a;
+  user-select: none;
+}
+
+@media (orientation: portrait) {
+  .loader-text { font-size: min(2.1svh, 3.7vw); }
+}
+
+.loader-frame {
+  width: 58%;
+  height: 5.2%;
+  border: 1.5px solid #1a1a1a;
+  padding: 0.45% 0.35%;
+  background: transparent;
+}
+
+.loader-bar-fill {
+  width: 100%;
+  height: 100%;
+  background-color: #1a1a1a;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
