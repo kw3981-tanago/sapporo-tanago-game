@@ -10,11 +10,13 @@
 })();
 
 window.TanaGoMenuLoader = (() => {
-  const TOTAL = 15;
+  const TOTAL = 16;
+  const MIN_DURATION_MS = 650;
   let done = 0;
   let finished = false;
   let displayPct = 0;
   let rafStarted = false;
+  let startTime = 0;
 
   const getEls = () => ({
     overlay: document.getElementById("loadingOverlay"),
@@ -38,23 +40,27 @@ window.TanaGoMenuLoader = (() => {
     if (overlay) {
       setTimeout(() => {
         overlay.classList.add("is-hidden");
-        setTimeout(() => { overlay.style.display = "none"; }, 300);
-      }, 100);
+        setTimeout(() => { overlay.style.display = "none"; }, 280);
+      }, 80);
     }
   }
 
-  function tick() {
+  function tick(now) {
     if (finished) return;
-    const target = (done / TOTAL) * 100;
-    if (done >= TOTAL) {
-      displayPct += (100 - displayPct) * 0.42;
-      if (displayPct >= 99.2) {
-        finish();
-        return;
-      }
-    } else {
-      const cap = Math.min(94, target + 12);
-      displayPct += (cap - displayPct) * 0.16;
+    if (!startTime) startTime = now;
+    const elapsed = now - startTime;
+    const timeRatio = Math.min(1, elapsed / MIN_DURATION_MS);
+    const taskRatio = Math.min(1, done / TOTAL);
+
+    const target = (done >= TOTAL && timeRatio >= 1)
+      ? 100
+      : Math.min(taskRatio * 100, timeRatio * 96);
+
+    displayPct += (target - displayPct) * 0.28;
+
+    if (done >= TOTAL && timeRatio >= 1 && displayPct >= 99.0) {
+      finish();
+      return;
     }
     render(displayPct);
     requestAnimationFrame(tick);
@@ -64,7 +70,7 @@ window.TanaGoMenuLoader = (() => {
     if (rafStarted) return;
     rafStarted = true;
     requestAnimationFrame(tick);
-    setTimeout(finish, 3500);
+    setTimeout(finish, 4000);
   }
 
   return {
@@ -72,6 +78,23 @@ window.TanaGoMenuLoader = (() => {
     step() {
       done += 1;
       start();
+    },
+    waitImgDecode(imgEl, onDone) {
+      if (!imgEl) {
+        if (onDone) onDone();
+        return;
+      }
+      if (typeof imgEl.decode === "function") {
+        imgEl.decode().then(() => {
+          if (onDone) onDone();
+        }).catch(() => {
+          if (onDone) onDone();
+        });
+      } else {
+        requestAnimationFrame(() => {
+          if (onDone) onDone();
+        });
+      }
     }
   };
 })();
@@ -116,9 +139,8 @@ window.TanaGoMenuUtils = {
     img.onerror = () => callback(src);
     img.src = src;
   },
-/* === ここまで 1/3（この直後に 2/3 を貼り付け） === */
-
-/* === ここから 2/3 === */
+/* === ここまで 1/4（この直後に 2/4 を貼り付け） === */
+/* === ここから 2/4 === */
   createButtonWithHoleMask(src, threshold, callback, maxDim = 260) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
@@ -234,13 +256,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const menuBgImg = document.getElementById("menuBgImg");
   if (!menuBgImg || menuBgImg.complete) {
-    window.TanaGoMenuLoader.step();
+    window.TanaGoMenuLoader.waitImgDecode(menuBgImg, () => window.TanaGoMenuLoader.step());
   } else {
-    menuBgImg.onload = () => window.TanaGoMenuLoader.step();
+    menuBgImg.onload = () => window.TanaGoMenuLoader.waitImgDecode(menuBgImg, () => window.TanaGoMenuLoader.step());
     menuBgImg.onerror = () => window.TanaGoMenuLoader.step();
   }
-/* === ここまで 2/3（この直後に 3/3 を貼り付け） === */
-
+/* === ここまで 2/4（この直後に 3/4 を貼り付け） === */
 /* === ここから 3/4 === */
   const viewport = document.getElementById("carouselViewport");
   const ring = document.getElementById("carouselRing");
@@ -278,8 +299,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (tsunukeroImg) {
     window.TanaGoMenuUtils.createTransparentImage("tsunukero2.jpg", 225, (url) => {
       tsunukeroImg.src = url;
-      tsunukeroImg.classList.add("is-ready");
-      window.TanaGoMenuLoader.step();
+      window.TanaGoMenuLoader.waitImgDecode(tsunukeroImg, () => {
+        tsunukeroImg.classList.add("is-ready");
+        window.TanaGoMenuLoader.step();
+      });
     }, 520);
   } else {
     window.TanaGoMenuLoader.step();
@@ -288,8 +311,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (land10Img) {
     window.TanaGoMenuUtils.createTransparentImage("land10q.jpg", 220, (url) => {
       land10Img.src = url;
-      land10Img.classList.add("is-ready");
-      window.TanaGoMenuLoader.step();
+      window.TanaGoMenuLoader.waitImgDecode(land10Img, () => {
+        land10Img.classList.add("is-ready");
+        window.TanaGoMenuLoader.step();
+      });
     }, 380);
   } else {
     window.TanaGoMenuLoader.step();
@@ -299,8 +324,10 @@ document.addEventListener("DOMContentLoaded", () => {
     window.TanaGoMenuUtils.createButtonWithHoleMask("gofishing02.jpg", 220, (btnUrl, maskUrl) => {
       goFishingImg.src = btnUrl;
       if (goFishingMask && maskUrl) goFishingMask.src = maskUrl;
-      goFishingVisual.classList.add("is-ready");
-      window.TanaGoMenuLoader.step();
+      window.TanaGoMenuLoader.waitImgDecode(goFishingImg, () => {
+        goFishingVisual.classList.add("is-ready");
+        window.TanaGoMenuLoader.step();
+      });
     }, 260);
   } else {
     window.TanaGoMenuLoader.step();
@@ -356,7 +383,6 @@ document.addEventListener("DOMContentLoaded", () => {
     menuDetailOverlay.setAttribute("aria-hidden", "false");
   };
 /* === ここまで 3/4（この直後に 4/4 を貼り付け） === */
-
 /* === ここから 4/4 === */
   const closeDetailModal = () => {
     if (!menuDetailOverlay) return;
@@ -427,6 +453,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function initCarousel(frameDataUrl, iconDataUrls) {
     const items = [];
+    const decodeTargets = [];
+
     for (let i = 0; i < itemCount; i++) {
       const item = document.createElement("div");
       item.className = "carousel-item";
@@ -437,12 +465,14 @@ document.addEventListener("DOMContentLoaded", () => {
       frameImg.alt = "";
       frameImg.className = "o-frame";
       item.appendChild(frameImg);
+      decodeTargets.push(frameImg);
 
       const iconImg = document.createElement("img");
       iconImg.src = iconDataUrls[i];
       iconImg.alt = menuItemsData[i].label;
       iconImg.className = "menu-icon";
       item.appendChild(iconImg);
+      decodeTargets.push(iconImg);
 
       const label = document.createElement("div");
       label.className = "item-label";
@@ -533,6 +563,14 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("touchmove", onMove, { passive: false });
     window.addEventListener("touchend", onEnd);
 
+    updateLayout();
+    Promise.all(
+      decodeTargets.map((el) =>
+        typeof el.decode === "function" ? el.decode().catch(() => {}) : Promise.resolve()
+      )
+    ).finally(() => {
+      window.TanaGoMenuLoader.step();
+    });
     animate();
   }
 
@@ -559,4 +597,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 240);
   });
 });
-
