@@ -1,7 +1,13 @@
 document.addEventListener("DOMContentLoaded", () => {
   const fishLayer = document.getElementById("bgFishLayer");
   const stageEl = document.querySelector(".stage");
-  if (!fishLayer || !stageEl || !window.TanaGoMenuUtils) return;
+  if (!fishLayer || !stageEl || !window.TanaGoMenuUtils) {
+    if (window.TanaGoMenuLoader) {
+      window.TanaGoMenuLoader.step();
+      window.TanaGoMenuLoader.step();
+    }
+    return;
+  }
 
   const fishAssets = {
     male: null,
@@ -31,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let loaded = 0;
     const checkDone = () => {
       loaded += 1;
+      if (window.TanaGoMenuLoader) window.TanaGoMenuLoader.step();
       if (loaded >= 2) onReady();
     };
 
@@ -120,7 +127,9 @@ document.addEventListener("DOMContentLoaded", () => {
       wobbleFreq: 1.9 + Math.random() * 0.8
     });
   }
+/* === ここまで 1/2（この直後に 2/2 を貼り付け） === */
 
+/* === ここから 2/2 === */
   function spawnMaleChase() {
     const dir = Math.random() < 0.5 ? 1 : -1;
     const yRatio = pickSwimYRatio();
@@ -186,6 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
+
   function tick(now) {
     const dt = Math.min(0.1, (now - lastTime) / 1000);
     lastTime = now;
@@ -284,3 +294,4 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(tick);
   });
 });
+
