@@ -9,6 +9,73 @@
   }
 })();
 
+window.TanaGoMenuLoader = (() => {
+  const TOTAL = 15;
+  let done = 0;
+  let finished = false;
+  let displayPct = 0;
+  let rafStarted = false;
+
+  const getEls = () => ({
+    overlay: document.getElementById("loadingOverlay"),
+    text: document.getElementById("loadingText"),
+    bar: document.getElementById("loadingBar")
+  });
+
+  function render(pct) {
+    const r = Math.min(100, Math.max(0, Math.round(pct)));
+    const { text, bar } = getEls();
+    if (text) text.textContent = "LOADING... " + r + "%";
+    if (bar) bar.style.transform = "scaleX(" + (r / 100) + ")";
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    displayPct = 100;
+    render(100);
+    const { overlay } = getEls();
+    if (overlay) {
+      setTimeout(() => {
+        overlay.classList.add("is-hidden");
+        setTimeout(() => { overlay.style.display = "none"; }, 300);
+      }, 100);
+    }
+  }
+
+  function tick() {
+    if (finished) return;
+    const target = (done / TOTAL) * 100;
+    if (done >= TOTAL) {
+      displayPct += (100 - displayPct) * 0.42;
+      if (displayPct >= 99.2) {
+        finish();
+        return;
+      }
+    } else {
+      const cap = Math.min(94, target + 12);
+      displayPct += (cap - displayPct) * 0.16;
+    }
+    render(displayPct);
+    requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (rafStarted) return;
+    rafStarted = true;
+    requestAnimationFrame(tick);
+    setTimeout(finish, 3500);
+  }
+
+  return {
+    start,
+    step() {
+      done += 1;
+      start();
+    }
+  };
+})();
+
 window.TanaGoMenuUtils = {
   getResizedSize(origW, origH, maxDim) {
     if (!maxDim || Math.max(origW, origH) <= maxDim) {
@@ -49,7 +116,9 @@ window.TanaGoMenuUtils = {
     img.onerror = () => callback(src);
     img.src = src;
   },
+/* === ここまで 1/3（この直後に 2/3 を貼り付け） === */
 
+/* === ここから 2/3 === */
   createButtonWithHoleMask(src, threshold, callback, maxDim = 260) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
@@ -161,6 +230,18 @@ window.TanaGoMenuUtils = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  window.TanaGoMenuLoader.start();
+
+  const menuBgImg = document.getElementById("menuBgImg");
+  if (!menuBgImg || menuBgImg.complete) {
+    window.TanaGoMenuLoader.step();
+  } else {
+    menuBgImg.onload = () => window.TanaGoMenuLoader.step();
+    menuBgImg.onerror = () => window.TanaGoMenuLoader.step();
+  }
+/* === ここまで 2/3（この直後に 3/3 を貼り付け） === */
+
+/* === ここから 3/4 === */
   const viewport = document.getElementById("carouselViewport");
   const ring = document.getElementById("carouselRing");
   const stageEl = document.querySelector(".stage");
@@ -193,18 +274,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const itemCount = menuItemsData.length;
   const stepAngle = 360 / itemCount;
+
   if (tsunukeroImg) {
     window.TanaGoMenuUtils.createTransparentImage("tsunukero2.jpg", 225, (url) => {
       tsunukeroImg.src = url;
       tsunukeroImg.classList.add("is-ready");
+      window.TanaGoMenuLoader.step();
     }, 520);
+  } else {
+    window.TanaGoMenuLoader.step();
   }
 
   if (land10Img) {
     window.TanaGoMenuUtils.createTransparentImage("land10q.jpg", 220, (url) => {
       land10Img.src = url;
       land10Img.classList.add("is-ready");
+      window.TanaGoMenuLoader.step();
     }, 380);
+  } else {
+    window.TanaGoMenuLoader.step();
   }
 
   if (goFishingImg && goFishingVisual) {
@@ -212,7 +300,10 @@ document.addEventListener("DOMContentLoaded", () => {
       goFishingImg.src = btnUrl;
       if (goFishingMask && maskUrl) goFishingMask.src = maskUrl;
       goFishingVisual.classList.add("is-ready");
+      window.TanaGoMenuLoader.step();
     }, 260);
+  } else {
+    window.TanaGoMenuLoader.step();
   }
 
   function bindPressEffect(hitEl, visualEl) {
@@ -264,7 +355,9 @@ document.addEventListener("DOMContentLoaded", () => {
     menuDetailOverlay.classList.add("is-open");
     menuDetailOverlay.setAttribute("aria-hidden", "false");
   };
+/* === ここまで 3/4（この直後に 4/4 を貼り付け） === */
 
+/* === ここから 4/4 === */
   const closeDetailModal = () => {
     if (!menuDetailOverlay) return;
     menuDetailOverlay.classList.remove("is-open");
@@ -290,6 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
     settingAlertOverlay.classList.remove("is-open");
     settingAlertOverlay.setAttribute("aria-hidden", "true");
   };
+
   if (goFishingHit) {
     goFishingHit.addEventListener("click", () => {
       if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) {
@@ -449,6 +543,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const checkAllLoaded = () => {
     loadedCount += 1;
+    window.TanaGoMenuLoader.step();
     if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
   };
 
@@ -464,3 +559,4 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 240);
   });
 });
+
