@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>メインメニュー - 鱮GO! (tanaGo!)</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <link rel="stylesheet" href="menu.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
     <div class="sticky-viewport">
       <div class="stage">
         <!-- 1層目：和紙背景 -->
-        <img src="washi.jpg" alt="メインメニュー和紙背景" class="menu-bg">
+        <img id="menuBgImg" src="washi.jpg" alt="メインメニュー和紙背景" class="menu-bg">
 
         <!-- 2層目：和紙上の印刷・版面レイヤー -->
         <div class="paper-print-layer" aria-hidden="true">
@@ -67,10 +67,27 @@
             </div>
           </div>
         </div>
+
+        <!-- 共通ローディングオーバーレイ（全15アセット完了後フェードアウト） -->
+        <div id="loadingOverlay" class="loader-overlay" aria-live="polite">
+          <div id="loadingText" class="loader-text">LOADING... 0%</div>
+          <div class="loader-frame">
+            <div id="loadingBar" class="loader-bar-fill"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-  <script src="menu1.js"></script>
-  <script src="menu2.js"></script>
+  <script src="menu1.js?v=2"></script>
+  <script src="menu2.js?v=2"></script>
+  <script>
+    setTimeout(function () {
+      var ov = document.getElementById("loadingOverlay");
+      if (ov && ov.style.display !== "none") {
+        ov.style.display = "none";
+      }
+    }, 4000);
+  </script>
 </body>
 </html>
+
