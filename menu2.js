@@ -37,12 +37,12 @@ document.addEventListener("DOMContentLoaded", () => {
     window.TanaGoMenuUtils.createTransparentImage("image_a9c32517-1.jpg", 232, (url) => {
       fishAssets.male = url;
       checkDone();
-    });
+    }, 110);
 
     window.TanaGoMenuUtils.createTransparentImage("tanago_female.jpg", 232, (url) => {
       fishAssets.female = url;
       checkDone();
-    });
+    }, 110);
   }
 
   function pickSwimYRatio() {
@@ -80,7 +80,6 @@ document.addEventListener("DOMContentLoaded", () => {
     el.className = "bg-tanago";
     el.style.width = `${sizePercent}%`;
     fishLayer.appendChild(el);
-
     activeFishes.push({
       el,
       sex,
@@ -187,32 +186,25 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
-
   function tick(now) {
     const dt = Math.min(0.1, (now - lastTime) / 1000);
     lastTime = now;
 
     singleSpawnTimer -= dt * 1000;
     if (singleSpawnTimer <= 0) {
-      if (activeFishes.length < 13) {
-        spawnSingleFish();
-      }
+      if (activeFishes.length < 13) spawnSingleFish();
       singleSpawnTimer = 3200 + Math.random() * 2800;
     }
 
     chaseSpawnTimer -= dt * 1000;
     if (chaseSpawnTimer <= 0) {
-      if (activeFishes.length < 14) {
-        spawnMaleChase();
-      }
+      if (activeFishes.length < 14) spawnMaleChase();
       chaseSpawnTimer = 11500 + Math.random() * 6000;
     }
 
     schoolSpawnTimer -= dt * 1000;
     if (schoolSpawnTimer <= 0) {
-      if (activeFishes.length < 12) {
-        spawnSchool();
-      }
+      if (activeFishes.length < 12) spawnSchool();
       schoolSpawnTimer = 14000 + Math.random() * 6000;
     }
 
