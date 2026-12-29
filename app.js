@@ -24,11 +24,11 @@ if (baseBgEl.complete) {
   baseBgEl.onerror = markTaskDone;
 }
 
-// 第3層：極小ウキの微細水紋（振幅50%・素早い波動・減衰停止→2秒休止サイクル）
+// 第3層：極小ウキ微細水紋（初動60%抑制・干渉範囲135%拡大・2.5秒波動→2秒休止）
 function startInkPlateRipple(canvas, ctx, srcData, w, h) {
   const cx = w * 0.728;
   const cy = h * 0.545;
-  const maxR = h * 0.46;
+  const maxR = h * 0.621;
   const minR = h * 0.085;
 
   const boxX0 = Math.max(0, Math.floor(cx - maxR));
@@ -51,13 +51,13 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
       const r = Math.hypot(dx, dy);
       if (r > minR && r < maxR) {
         const nr = (r - minR) / (maxR - minR);
-        const fadeIn = Math.min(1, nr / 0.08);
-        const fadeOut = Math.pow(1 - nr, 1.15);
+        const fadeIn = Math.min(1, nr / 0.14);
+        const fadeOut = Math.pow(1 - nr, 1.05);
         activeIdx.push(y * w + x);
         activeNr.push(nr);
         activeUx.push(dx / r);
         activeUy.push(dy / r);
-        activeAmp.push(fadeIn * fadeOut * (w * 0.0075));
+        activeAmp.push(fadeIn * fadeOut * (w * 0.0045));
       }
     }
   }
@@ -68,7 +68,7 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
   const count = activeIdx.length;
   let lastTime = 0;
   let isResting = false;
-  const waveDur = 2.2;
+  const waveDur = 2.5;
   const restDur = 2.0;
   const totalDur = waveDur + restDur;
 
@@ -86,13 +86,13 @@ function startInkPlateRipple(canvas, ctx, srcData, w, h) {
       } else {
         isResting = false;
         const p = cycleSec / waveDur;
-        const timeDecay = Math.pow(1 - p, 0.75);
-        const front = p * 1.18;
+        const timeDecay = Math.pow(1 - p, 0.72);
+        const front = p * 1.16;
 
         for (let k = 0; k < count; k++) {
           const nr = activeNr[k];
-          const d = (nr - front) * 34.0;
-          const wave = (d > -10.0 && d < 2.8) ? Math.sin(d) * Math.exp(-d * d * 0.045) : 0;
+          const d = (nr - front) * 42.0;
+          const wave = (d > -11.0 && d < 2.8) ? Math.sin(d) * Math.exp(-d * d * 0.04) : 0;
           const shift = wave * activeAmp[k] * timeDecay;
 
           const idx = activeIdx[k];
