@@ -44,7 +44,7 @@
   transform: rotate(0deg) scale(0.93);
 }
 
-/* 右上「Go Fishing」ボタン（ピクセル完全一致マスク点滅） */
+/* 右上「Go Fishing」ボタン */
 .go-fishing-wrap {
   position: absolute;
   top: -1.2%;
@@ -96,7 +96,6 @@
 }
 
 .tsunukero-brush.is-ready { opacity: 0.88; }
-
 .land-ten-sub {
   position: absolute;
   top: 38%;
@@ -145,6 +144,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
+
 .carousel-ring {
   position: relative;
   width: 43%;
@@ -205,7 +205,6 @@
 .carousel-item.is-back { opacity: 0.14; }
 .carousel-item.is-side { opacity: 0.72; }
 .carousel-item.is-active { opacity: 1; }
-
 /* 最前面の透明タップ判定 */
 .back-to-title-hit {
   position: absolute;
