@@ -144,7 +144,6 @@
   user-select: none;
   -webkit-user-select: none;
 }
-
 .carousel-ring {
   position: relative;
   width: 43%;
@@ -205,7 +204,7 @@
 .carousel-item.is-back { opacity: 0.14; }
 .carousel-item.is-side { opacity: 0.72; }
 .carousel-item.is-active { opacity: 1; }
-/* 最前面の透明タップ判定 */
+
 .back-to-title-hit {
   position: absolute;
   top: 2.0%;
@@ -248,19 +247,15 @@
   transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-.menu-detail-overlay.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
+.menu-detail-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 
 .menu-detail-box {
   position: relative;
-  width: 80%;
-  max-height: 82%;
+  width: 82%;
+  max-height: 84%;
   display: flex;
   flex-direction: column;
-  padding: 3.2% 4.2% 3.5%;
+  padding: 2.8% 3.8% 3.0%;
 }
 
 .menu-detail-multiply-bg {
@@ -273,22 +268,15 @@
   pointer-events: none;
 }
 
-.menu-detail-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  max-height: 100%;
-  overflow: hidden;
-}
+.menu-detail-content { position: relative; z-index: 1; display: flex; flex-direction: column; max-height: 100%; overflow: hidden; }
 
 .menu-detail-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2%;
-  padding-bottom: 1.8%;
-  margin-bottom: 2.2%;
+  padding-bottom: 1.5%;
+  margin-bottom: 1.8%;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
   flex-shrink: 0;
 }
@@ -297,7 +285,7 @@
   margin: 0;
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
-  font-size: min(2.7vw, 4.8dvh);
+  font-size: min(2.6vw, 4.6dvh);
   line-height: 1.25;
   letter-spacing: 0.04em;
   color: #ffffff;
@@ -314,17 +302,13 @@
   font-family: Arial, sans-serif;
   font-weight: 700;
   font-size: min(2.5vw, 4.5dvh);
-  line-height: 1;
   color: #ffffff;
   background: rgba(255, 255, 255, 0.16);
   border: 1.5px solid rgba(255, 255, 255, 0.65);
   border-radius: 50%;
   cursor: pointer;
   flex-shrink: 0;
-  -webkit-tap-highlight-color: transparent;
 }
-
-.menu-detail-x:active { transform: scale(0.92); }
 
 .menu-detail-body {
   overflow-y: auto;
@@ -336,48 +320,196 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.rule-block { margin-bottom: 2.6%; }
-.rule-block:last-child { margin-bottom: 0.5%; }
+.rule-block { margin-bottom: 2.2%; }
+.rule-heading { margin: 0 0 0.6% 0; font-weight: 700; font-size: min(2.3vw, 4.1dvh); line-height: 1.4; color: #ffffff; }
+.rule-text { margin: 0; padding-left: 1.1em; font-weight: 400; font-size: min(2.0vw, 3.6dvh); line-height: 1.6; color: #ffffff; }
 
-.rule-heading {
-  margin: 0 0 0.7% 0;
+/* 装備・性別 横スクロールカードUI */
+.equip-status-note {
+  margin: 0 0 1.4% 0;
+  font-size: min(1.85vw, 3.3dvh);
   font-weight: 700;
-  font-size: min(2.35vw, 4.2dvh);
-  line-height: 1.4;
-  letter-spacing: 0.03em;
-  color: #ffffff;
+  color: #ffe885;
 }
 
-.rule-text {
-  margin: 0;
-  padding-left: 1.1em;
-  font-weight: 400;
-  font-size: min(2.05vw, 3.65dvh);
-  line-height: 1.65;
-  letter-spacing: 0.02em;
-  color: #ffffff;
+.equip-scroll-row {
+  display: flex;
+  flex-direction: row;
+  gap: 2.4%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1% 0.5% 1.8%;
+  -webkit-overflow-scrolling: touch;
 }
 
-.menu-detail-footer { margin-top: 2.4%; text-align: center; flex-shrink: 0; }
+.equip-card {
+  position: relative;
+  flex: 0 0 28%;
+  min-width: 130px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 10px;
+  padding: 1.6% 1.4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
 
-.menu-detail-close,
-.setting-alert-close {
+.equip-card.is-selected {
+  background: rgba(255, 232, 133, 0.22);
+  border: 3px solid #ffe885;
+  box-shadow: 0 0 12px rgba(255, 232, 133, 0.45);
+}
+
+.equip-card.is-locked {
+  opacity: 0.36;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.equip-badge {
+  position: absolute;
+  top: 4%;
+  right: 5%;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: min(1.45vw, 2.6dvh);
+  font-weight: 700;
+  background: #ffe885;
+  color: #161412;
+}
+
+.equip-card.is-locked .equip-badge {
+  background: rgba(255, 255, 255, 0.75);
+  color: #222;
+}
+
+.equip-thumb-wrap {
+  width: 100%;
+  height: min(18vw, 31dvh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.equip-thumb-wrap.is-rect-frame {
+  background: #141414;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+.equip-thumb {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.equip-thumb-wrap.is-rect-frame .equip-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.equip-name {
+  font-weight: 700;
+  font-size: min(1.95vw, 3.5dvh);
+  line-height: 1.25;
+  color: #ffffff;
+  margin-bottom: 2%;
+}
+
+.equip-desc {
+  font-size: min(1.55vw, 2.75dvh);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* ランキング＆ハンドルネーム登録UI */
+.rank-reg-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.6%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  padding: 1.6% 2.2%;
+  margin-bottom: 2%;
+}
+
+.rank-input {
+  flex: 1 1 180px;
+  padding: 0.45em 0.75em;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: min(1.9vw, 3.4dvh);
+  font-weight: 700;
+  color: #161412;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 6px;
+}
+
+.rank-save-btn {
+  padding: 0.48em 1.2em;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: min(1.85vw, 3.3dvh);
+  font-weight: 700;
+  color: #161412;
+  background: #ffe885;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.rank-msg {
+  width: 100%;
+  margin: 0.6% 0 0 0;
+  font-size: min(1.6vw, 2.8dvh);
+  color: #ffe885;
+}
+
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1%;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1% 2%;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: min(1.85vw, 3.3dvh);
+}
+
+.rank-row.is-me {
+  background: rgba(255, 232, 133, 0.25);
+  border: 1.5px solid #ffe885;
+  font-weight: 700;
+}
+
+.menu-detail-footer { margin-top: 2%; text-align: center; flex-shrink: 0; }
+
+.menu-detail-close, .setting-alert-close {
   display: inline-block;
-  padding: 1.2% 6.5%;
+  padding: 1.1% 6.5%;
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
-  font-size: min(2.1vw, 3.8dvh);
-  line-height: 1.2;
+  font-size: min(2.05vw, 3.7dvh);
   color: #161412;
   background-color: #ffffff;
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
-
-.menu-detail-close:active,
-.setting-alert-close:active { transform: scale(0.95); }
 
 /* セッティング未完了アラートモーダル */
 .setting-alert-overlay {
@@ -393,54 +525,23 @@
   transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-.setting-alert-overlay.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.setting-alert-box {
-  position: relative;
-  width: 68%;
-  max-width: 760px;
-  padding: 4.5% 5%;
-  text-align: center;
-}
-
-.setting-alert-multiply-bg {
-  position: absolute;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.6);
-  border: 3px solid rgba(0, 0, 0, 0.85);
-  border-radius: 10px;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-
+.setting-alert-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+.setting-alert-box { position: relative; width: 68%; max-width: 760px; padding: 4.5% 5%; text-align: center; }
+.setting-alert-multiply-bg { position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0.6); border: 3px solid rgba(0, 0, 0, 0.85); border-radius: 10px; mix-blend-mode: multiply; pointer-events: none; }
 .setting-alert-content { position: relative; z-index: 1; }
-
-.setting-alert-text {
-  margin: 0 0 4.5% 0;
-  font-family: "Noto Sans JP", sans-serif;
-  font-weight: 700;
-  font-size: min(2.6vw, 4.6dvh);
-  line-height: 1.55;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-}
+.setting-alert-text { margin: 0 0 4.5% 0; font-family: "Noto Sans JP", sans-serif; font-weight: 700; font-size: min(2.6vw, 4.6dvh); line-height: 1.55; color: #ffffff; }
 
 @media (orientation: portrait) {
   .back-to-title-visual { font-size: min(2.4dvh, 4.3vw); }
   .carousel-item .item-label { font-size: min(2.6dvh, 4.6vw); }
-  .menu-detail-title { font-size: min(2.7dvh, 4.8vw); }
-  .menu-detail-x {
-    width: min(3.8dvh, 6.8vw);
-    height: min(3.8dvh, 6.8vw);
-    font-size: min(2.5dvh, 4.5vw);
-  }
-  .rule-heading { font-size: min(2.35dvh, 4.2vw); }
-  .rule-text { font-size: min(2.05dvh, 3.65vw); }
-  .menu-detail-close, .setting-alert-close { font-size: min(2.1dvh, 3.8vw); }
+  .menu-detail-title { font-size: min(2.6dvh, 4.6vw); }
+  .menu-detail-x { width: min(3.8dvh, 6.8vw); height: min(3.8dvh, 6.8vw); font-size: min(2.5dvh, 4.5vw); }
+  .rule-heading { font-size: min(2.3dvh, 4.1vw); }
+  .rule-text { font-size: min(2.0dvh, 3.6vw); }
+  .equip-thumb-wrap { height: min(18dvh, 31vw); }
+  .equip-name { font-size: min(1.95dvh, 3.5vw); }
+  .equip-desc { font-size: min(1.55dvh, 2.75vw); }
+  .rank-input, .rank-save-btn, .rank-row { font-size: min(1.85dvh, 3.3vw); }
+  .menu-detail-close, .setting-alert-close { font-size: min(2.05dvh, 3.7vw); }
   .setting-alert-text { font-size: min(2.6dvh, 4.6vw); }
 }
