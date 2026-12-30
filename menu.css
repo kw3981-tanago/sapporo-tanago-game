@@ -130,7 +130,6 @@
   will-change: transform;
   pointer-events: none;
 }
-
 /* 4層目：最前面UI・カルーセル層 */
 .carousel-viewport {
   position: absolute;
@@ -269,7 +268,6 @@
 }
 
 .menu-detail-content { position: relative; z-index: 1; display: flex; flex-direction: column; max-height: 100%; overflow: hidden; }
-
 .menu-detail-header {
   display: flex;
   align-items: center;
@@ -380,6 +378,7 @@
   font-weight: 700;
   background: #ffe885;
   color: #161412;
+  z-index: 2;
 }
 
 .equip-card.is-locked .equip-badge {
@@ -399,8 +398,10 @@
 }
 
 .equip-thumb-wrap.is-rect-frame {
-  background: #141414;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  padding: 4%;
+  box-sizing: border-box;
 }
 
 .equip-thumb {
@@ -413,7 +414,7 @@
 .equip-thumb-wrap.is-rect-frame .equip-thumb {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .equip-name {
@@ -496,7 +497,27 @@
   font-weight: 700;
 }
 
-.menu-detail-footer { margin-top: 2%; text-align: center; flex-shrink: 0; }
+.menu-detail-footer {
+  margin-top: 2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5%;
+  flex-shrink: 0;
+}
+
+.menu-detail-back {
+  display: inline-block;
+  padding: 1.1% 5.0%;
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 700;
+  font-size: min(2.05vw, 3.7dvh);
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.2);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  cursor: pointer;
+}
 
 .menu-detail-close, .setting-alert-close {
   display: inline-block;
@@ -542,6 +563,6 @@
   .equip-name { font-size: min(1.95dvh, 3.5vw); }
   .equip-desc { font-size: min(1.55dvh, 2.75vw); }
   .rank-input, .rank-save-btn, .rank-row { font-size: min(1.85dvh, 3.3vw); }
-  .menu-detail-close, .setting-alert-close { font-size: min(2.05dvh, 3.7vw); }
+  .menu-detail-back, .menu-detail-close, .setting-alert-close { font-size: min(2.05dvh, 3.7vw); }
   .setting-alert-text { font-size: min(2.6dvh, 4.6vw); }
 }
