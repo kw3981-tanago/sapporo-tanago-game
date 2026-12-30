@@ -98,8 +98,9 @@ window.TanaGoMenuLoader = (() => {
     }
   };
 })();
-
 window.TanaGoMenuUtils = {
+  _cutoutCache: {},
+
   getResizedSize(origW, origH, maxDim) {
     if (!maxDim || Math.max(origW, origH) <= maxDim) {
       return { w: origW, h: origH };
@@ -139,8 +140,67 @@ window.TanaGoMenuUtils = {
     img.onerror = () => callback(src);
     img.src = src;
   },
-/* === ここまで 1/4（この直後に 2/4 を貼り付け） === */
-/* === ここから 2/4 === */
+
+  // 外周からのフラッドフィルで外側白背景のみを透過（白Tシャツ等を保護）
+  createExteriorCutoutImage(src, threshold, callback, maxDim = 420) {
+    if (this._cutoutCache[src]) {
+      callback(this._cutoutCache[src]);
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = () => {
+      const { w, h } = this.getResizedSize(img.width, img.height, maxDim);
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0;
+      let tail = 0;
+
+      const pushIfWhite = (idx) => {
+        if (visited[idx]) return;
+        const p = idx * 4;
+        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
+          visited[idx] = 1;
+          queue[tail++] = idx;
+        }
+      };
+
+      for (let x = 0; x < w; x++) {
+        pushIfWhite(x);
+        pushIfWhite((h - 1) * w + x);
+      }
+      for (let y = 0; y < h; y++) {
+        pushIfWhite(y * w);
+        pushIfWhite(y * w + (w - 1));
+      }
+
+      while (head < tail) {
+        const cur = queue[head++];
+        const cx = cur % w;
+        const cy = (cur / w) | 0;
+        data[cur * 4 + 3] = 0;
+        if (cx > 0) pushIfWhite(cur - 1);
+        if (cx + 1 < w) pushIfWhite(cur + 1);
+        if (cy > 0) pushIfWhite(cur - w);
+        if (cy + 1 < h) pushIfWhite(cur + w);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      const url = canvas.toDataURL("image/png");
+      this._cutoutCache[src] = url;
+      callback(url);
+    };
+    img.onerror = () => callback(src);
+    img.src = src;
+  },
+
   createButtonWithHoleMask(src, threshold, callback, maxDim = 260) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
@@ -151,39 +211,24 @@ window.TanaGoMenuUtils = {
       canvas.height = h;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, w, h);
-
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const isWhite = new Uint8Array(w * h);
       for (let i = 0; i < w * h; i++) {
         const p = i * 4;
-        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
-          isWhite[i] = 1;
-        }
+        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) isWhite[i] = 1;
       }
-
       const isExterior = new Uint8Array(w * h);
       const queue = new Int32Array(w * h);
-      let head = 0;
-      let tail = 0;
+      let head = 0, tail = 0;
       const pushIfWhite = (idx) => {
-        if (isWhite[idx] && !isExterior[idx]) {
-          isExterior[idx] = 1;
-          queue[tail++] = idx;
-        }
+        if (isWhite[idx] && !isExterior[idx]) { isExterior[idx] = 1; queue[tail++] = idx; }
       };
-      for (let x = 0; x < w; x++) {
-        pushIfWhite(x);
-        pushIfWhite((h - 1) * w + x);
-      }
-      for (let y = 0; y < h; y++) {
-        pushIfWhite(y * w);
-        pushIfWhite(y * w + (w - 1));
-      }
+      for (let x = 0; x < w; x++) { pushIfWhite(x); pushIfWhite((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { pushIfWhite(y * w); pushIfWhite(y * w + (w - 1)); }
       while (head < tail) {
         const cur = queue[head++];
-        const cx = cur % w;
-        const cy = (cur / w) | 0;
+        const cx = cur % w, cy = (cur / w) | 0;
         if (cx > 0) pushIfWhite(cur - 1);
         if (cx + 1 < w) pushIfWhite(cur + 1);
         if (cy > 0) pushIfWhite(cur - w);
@@ -195,36 +240,27 @@ window.TanaGoMenuUtils = {
       const mCtx = maskCanvas.getContext("2d");
       const mImgData = mCtx.createImageData(w, h);
       const mData = mImgData.data;
-      const rPx = 2;
-
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           const idx = y * w + x;
           let hitHole = false;
-          for (let dy = -rPx; dy <= rPx && !hitHole; dy++) {
+          for (let dy = -2; dy <= 2 && !hitHole; dy++) {
             const ny = y + dy;
             if (ny < 0 || ny >= h) continue;
-            for (let dx = -rPx; dx <= rPx; dx++) {
+            for (let dx = -2; dx <= 2; dx++) {
               const nx = x + dx;
               if (nx < 0 || nx >= w) continue;
               const nIdx = ny * w + nx;
-              if (isWhite[nIdx] && !isExterior[nIdx]) {
-                hitHole = true;
-                break;
-              }
+              if (isWhite[nIdx] && !isExterior[nIdx]) { hitHole = true; break; }
             }
           }
           if (hitHole) {
             const p = idx * 4;
-            mData[p] = 18;
-            mData[p + 1] = 16;
-            mData[p + 2] = 14;
-            mData[p + 3] = 245;
+            mData[p] = 18; mData[p + 1] = 16; mData[p + 2] = 14; mData[p + 3] = 245;
           }
         }
       }
       mCtx.putImageData(mImgData, 0, 0);
-
       const falloff = 255 / Math.max(1, 255 - threshold);
       for (let i = 0; i < data.length; i += 4) {
         if (data[i] > threshold && data[i + 1] > threshold && data[i + 2] > threshold) {
@@ -239,18 +275,29 @@ window.TanaGoMenuUtils = {
     img.src = src;
   },
 
-  isAllRequiredSettingsComplete() {
+  getSettings() {
     try {
       const raw = localStorage.getItem("tanago_settings");
-      if (!raw) return false;
-      const s = JSON.parse(raw);
-      return Boolean(s && s.gender && s.costume && s.rod && s.rig && s.hook);
+      return raw ? JSON.parse(raw) : {};
     } catch (e) {
-      return false;
+      return {};
     }
+  },
+
+  saveSetting(key, value) {
+    const current = this.getSettings();
+    current[key] = value;
+    try {
+      localStorage.setItem("tanago_settings", JSON.stringify(current));
+    } catch (e) {}
+    return current;
+  },
+
+  isAllRequiredSettingsComplete() {
+    const s = this.getSettings();
+    return Boolean(s && s.gender && s.costume && s.rod && s.rig && s.hook);
   }
 };
-
 document.addEventListener("DOMContentLoaded", () => {
   window.TanaGoMenuLoader.start();
 
@@ -261,8 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
     menuBgImg.onload = () => window.TanaGoMenuLoader.waitImgDecode(menuBgImg, () => window.TanaGoMenuLoader.step());
     menuBgImg.onerror = () => window.TanaGoMenuLoader.step();
   }
-/* === ここまで 2/4（この直後に 3/4 を貼り付け） === */
-/* === ここから 3/4 === */
+
   const viewport = document.getElementById("carouselViewport");
   const ring = document.getElementById("carouselRing");
   const stageEl = document.querySelector(".stage");
@@ -292,6 +338,26 @@ document.addEventListener("DOMContentLoaded", () => {
     { key: "hook", label: "Hook【釣針】", icon: "hari.jpg" },
     { key: "ranking", label: "Ranking", icon: "jun.jpg" }
   ];
+
+  // 各装備・性別マスタデータ（後から配列追加・差し替え可能）
+  const EQUIP_CATALOG = {
+    gender: [
+      { id: "male", name: "男性", desc: "札幌の水辺へ挑むタナゴ釣り師。", img: "09men.jpg", cutout: true, locked: false },
+      { id: "female", name: "女性", desc: "近日追加予定", img: "09women.jpg", cutout: true, locked: true }
+    ],
+    costume: [
+      { id: "kinari_tee", name: "生成Tシャツ", desc: "鱮GO!ロゴ入りキャップ＆生成Tシャツの基本装備。", img: "09cos.jpg", cutout: true, locked: false }
+    ],
+    rod: [
+      { id: "daiwa_hikage", name: "ダイヤ ひかげ", desc: "繊細なアタリを捉える和竿調のべ竿（0.9m）。", img: "09rod-ssk.jpg", cutout: false, locked: false }
+    ],
+    rig: [
+      { id: "uki_rig", name: "ウキ釣り仕掛け", desc: "シモリ・トウガラシウキ標準のタナゴ仕掛け。", img: "09uki.jpg", cutout: false, locked: false }
+    ],
+    hook: [
+      { id: "okame", name: "オカメ", desc: "極小タナゴの口に吸い込まれる専用細軸鈎。", img: "09shinhan.jpg", cutout: false, locked: false }
+    ]
+  };
 
   const itemCount = menuItemsData.length;
   const stepAngle = 360 / itemCount;
@@ -346,6 +412,117 @@ document.addEventListener("DOMContentLoaded", () => {
   bindPressEffect(backHit, backVisual);
   bindPressEffect(goFishingHit, goFishingVisual);
 
+  function renderEquipSelector(categoryKey) {
+    const list = EQUIP_CATALOG[categoryKey] || [];
+    const settings = window.TanaGoMenuUtils.getSettings();
+    const selectedId = settings[categoryKey] || "";
+    const selectedItem = list.find((it) => it.id === selectedId);
+
+    const statusText = selectedItem
+      ? "現在の選択：【 " + selectedItem.name + " 】（タップで決定）"
+      : "未選択です。カードをタップして選択してください。";
+
+    menuDetailBody.innerHTML =
+      '<p class="equip-status-note" id="equipStatusNote">' + statusText + "</p>" +
+      '<div class="equip-scroll-row" id="equipScrollRow"></div>';
+
+    const row = document.getElementById("equipScrollRow");
+    list.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "equip-card" +
+        (item.id === selectedId ? " is-selected" : "") +
+        (item.locked ? " is-locked" : "");
+
+      const badge = document.createElement("span");
+      badge.className = "equip-badge";
+      badge.textContent = item.locked ? "Coming soon" : (item.id === selectedId ? "選択中" : "選択可");
+      card.appendChild(badge);
+
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "equip-thumb-wrap" + (item.cutout ? "" : " is-rect-frame");
+      const imgEl = document.createElement("img");
+      imgEl.className = "equip-thumb";
+      imgEl.alt = item.name;
+      if (item.cutout) {
+        window.TanaGoMenuUtils.createExteriorCutoutImage(item.img, 236, (url) => { imgEl.src = url; }, 380);
+      } else {
+        imgEl.src = item.img;
+      }
+      thumbWrap.appendChild(imgEl);
+      card.appendChild(thumbWrap);
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "equip-name";
+      nameEl.textContent = item.name;
+      card.appendChild(nameEl);
+
+      const descEl = document.createElement("div");
+      descEl.className = "equip-desc";
+      descEl.textContent = item.desc;
+      card.appendChild(descEl);
+
+      if (!item.locked) {
+        card.addEventListener("click", () => {
+          window.TanaGoMenuUtils.saveSetting(categoryKey, item.id);
+          renderEquipSelector(categoryKey);
+        });
+      }
+      row.appendChild(card);
+    });
+  }
+  function renderRankingView() {
+    const savedName = localStorage.getItem("tanago_handle_name") || "";
+    const myBest = Number(localStorage.getItem("tanago_best_sec") || 0);
+    const dummyRanks = [
+      { name: "札幌のタナゴ師", sec: 185, isMe: false },
+      { name: "茨戸マスター", sec: 230, isMe: false },
+      { name: "和竿職人K", sec: 295, isMe: false },
+      { name: "ホソ釣り少年", sec: 360, isMe: false }
+    ];
+    if (myBest > 0) {
+      dummyRanks.push({ name: savedName || "名無しの釣り人", sec: myBest, isMe: true });
+    }
+    dummyRanks.sort((a, b) => a.sec - b.sec);
+
+    const fmtSec = (s) => {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + "分" + String(r).padStart(2, "0") + "秒";
+    };
+
+    const rowsHtml = dummyRanks.map((r, idx) =>
+      '<div class="rank-row' + (r.isMe ? " is-me" : "") + '">' +
+        "<span>" + (idx + 1) + "位　" + r.name + "</span>" +
+        "<span>つ抜け達成：" + fmtSec(r.sec) + "</span>" +
+      "</div>"
+    ).join("");
+
+    menuDetailBody.innerHTML =
+      '<div class="rank-reg-box">' +
+        '<input type="text" id="handleNameInput" class="rank-input" maxlength="12" placeholder="ハンドルネームを入力（最大12文字）" value="' + savedName.replace(/"/g, "&quot;") + '">' +
+        '<button type="button" id="handleNameSaveBtn" class="rank-save-btn">登録・更新</button>' +
+        '<p class="rank-msg" id="handleNameMsg">' +
+          (savedName ? "現在の登録名：【 " + savedName + " 】" : "※ハンドルネームを登録するとランキングに反映されます。") +
+        "</p>" +
+      "</div>" +
+      '<div class="rank-list">' + rowsHtml + "</div>";
+
+    const inputEl = document.getElementById("handleNameInput");
+    const saveBtn = document.getElementById("handleNameSaveBtn");
+    const msgEl = document.getElementById("handleNameMsg");
+    if (saveBtn && inputEl) {
+      saveBtn.addEventListener("click", () => {
+        const val = inputEl.value.trim();
+        if (!val) {
+          if (msgEl) msgEl.textContent = "※1文字以上入力してください。";
+          return;
+        }
+        localStorage.setItem("tanago_handle_name", val);
+        renderRankingView();
+      });
+    }
+  }
+
   const openDetailModal = (itemData) => {
     if (!menuDetailOverlay || !menuDetailTitle || !menuDetailBody) return;
     menuDetailTitle.textContent = itemData.label;
@@ -370,20 +547,17 @@ document.addEventListener("DOMContentLoaded", () => {
           <p class="rule-text" style="padding-left:0;">現在、札幌周辺では移入種のタイリクバラタナゴが釣りの対象として親しまれています。繁殖期のオスがまとう宝石のような婚姻色と、微かなアタリに集中するひとときは、マナーや生態への配慮とともに、現代の訪日客にも深い日本の美意識を伝えてくれます。</p>
         </div>
       `;
-    } else {
-      menuDetailBody.innerHTML = `
-        <div class="rule-block" style="text-align:center; padding:6% 0;">
-          <p class="rule-heading" style="margin:0;">Coming soon...</p>
-        </div>
-      `;
+    } else if (EQUIP_CATALOG[itemData.key]) {
+      renderEquipSelector(itemData.key);
+    } else if (itemData.key === "ranking") {
+      renderRankingView();
     }
 
     menuDetailBody.scrollTop = 0;
     menuDetailOverlay.classList.add("is-open");
     menuDetailOverlay.setAttribute("aria-hidden", "false");
   };
-/* === ここまで 3/4（この直後に 4/4 を貼り付け） === */
-/* === ここから 4/4 === */
+
   const closeDetailModal = () => {
     if (!menuDetailOverlay) return;
     menuDetailOverlay.classList.remove("is-open");
@@ -427,17 +601,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  let currentAngle = 0;
-  let targetAngle = 0;
-  let isDragging = false;
-  let startCoord = 0;
-  let startAngle = 0;
-  let movedDistance = 0;
+  let currentAngle = 0, targetAngle = 0, isDragging = false, startCoord = 0, startAngle = 0, movedDistance = 0;
 
-  const lockViewport = () => {
-    if (window.scrollY !== 0) window.scrollTo(0, 0);
-  };
-
+  const lockViewport = () => { if (window.scrollY !== 0) window.scrollTo(0, 0); };
   window.addEventListener("load", () => setTimeout(lockViewport, 50));
   window.addEventListener("resize", lockViewport);
   window.addEventListener("orientationchange", () => setTimeout(lockViewport, 120));
@@ -575,25 +741,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   let loadedCount = 0;
-  const totalToLoad = itemCount + 1;
-  let frameUrl = "image_f20a7730.jpg";
-  const iconUrls = new Array(itemCount);
-
-  const checkAllLoaded = () => {
-    loadedCount += 1;
-    window.TanaGoMenuLoader.step();
-    if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
-  };
-
-  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
-    frameUrl = url;
-    checkAllLoaded();
-  }, 420);
-
-  menuItemsData.forEach((item, idx) => {
-    window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
-      iconUrls[idx] = url;
-      checkAllLoaded();
-    }, 240);
-  });
+const totalToLoad = itemCount + 1;
+let frameUrl = "image_f20a7730.jpg";
+const iconUrls = new Array(itemCount);
+const checkAllLoaded = () => {
+loadedCount += 1;
+window.TanaGoMenuLoader.step();
+if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
+};
+window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
+frameUrl = url;
+checkAllLoaded();
+}, 420);
+menuItemsData.forEach((item, idx) => {
+window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
+iconUrls[idx] = url;
+checkAllLoaded();
+}, 240);
+});
 });
