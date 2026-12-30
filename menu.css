@@ -57,20 +57,21 @@
 .go-fishing-wrap.is-ready { opacity: 1; }
 .go-fishing-wrap.is-pressed { transform: scale(0.93); }
 
-/* 外周朱赤オーラ（親基準で完全中心一致・通常合成で鮮明発光） */
+/* 外周朱赤オーラ（全5項目選択完了時のみ点灯・点滅） */
 .go-fishing-aura {
   position: absolute;
   display: none;
   max-width: none;
   height: auto;
   pointer-events: none;
-  animation: fishTextBlink 2.4s ease-in-out infinite;
 }
 
 .go-fishing-wrap.is-all-set .go-fishing-aura {
   display: block;
+  animation: fishTextBlink 2.4s ease-in-out infinite;
 }
 
+/* 文字切り抜きマスク（全5項目選択完了時のみオーラと同期点滅） */
 .go-fishing-mask {
   position: absolute;
   inset: 0;
@@ -78,7 +79,11 @@
   height: 100%;
   object-fit: contain;
   display: block;
+  opacity: 0;
   pointer-events: none;
+}
+
+.go-fishing-wrap.is-all-set .go-fishing-mask {
   animation: fishTextBlink 2.4s ease-in-out infinite;
 }
 
