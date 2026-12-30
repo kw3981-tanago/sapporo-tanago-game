@@ -44,7 +44,23 @@
   transform: rotate(0deg) scale(0.93);
 }
 
-/* 右上「Go Fishing」ボタン */
+/* 右上「Go Fishing」外周朱赤オーラ（通常合成で鮮明発光） */
+.go-fishing-aura {
+  position: absolute;
+  top: -1.2%;
+  right: 6.2%;
+  width: 17.8%;
+  height: auto;
+  display: none;
+  pointer-events: none;
+  animation: fishTextBlink 2.4s ease-in-out infinite;
+  transition: transform 0.1s ease;
+}
+
+.go-fishing-aura.is-all-set { display: block; }
+.go-fishing-aura.is-pressed { transform: scale(0.93); }
+
+/* 右上「Go Fishing」ボタン本体 */
 .go-fishing-wrap {
   position: absolute;
   top: -1.2%;
@@ -57,21 +73,6 @@
 
 .go-fishing-wrap.is-ready { opacity: 1; }
 .go-fishing-wrap.is-pressed { transform: scale(0.93); }
-
-.go-fishing-aura {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: none;
-  pointer-events: none;
-  animation: fishTextBlink 2.4s ease-in-out infinite;
-}
-
-.go-fishing-wrap.is-all-set .go-fishing-aura {
-  display: block;
-}
 
 .go-fishing-mask {
   position: absolute;
