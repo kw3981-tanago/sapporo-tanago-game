@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>鱮GO! - 実釣テスト (08)</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="08game.css">
+</head>
+<body>
+  <div id="stage-wrapper">
+    <div id="game-stage" class="is-loading">
+      <!-- 第1層：背景（茨戸川プール） -->
+      <img id="layer-bg" class="stage-layer" alt="茨戸川プール背景">
+
+      <!-- 第2層：キャラクター本体 -->
+      <img id="layer-man" class="stage-layer" alt="釣り人本体">
+
+      <!-- 第3層：手首＋のべ竿 -->
+      <img id="layer-hand" class="stage-layer" alt="右手とのべ竿">
+
+      <!-- 最前面：上部UIバー -->
+      <header id="top-hud">
+        <div class="hud-left-group">
+          <div id="hud-timer" class="hud-box">残り時間 00:00:00</div>
+          <div id="hud-counter" class="hud-box">タナゴカウンター 00</div>
+        </div>
+        <button id="btn-back-menu" type="button" aria-label="メニューへ戻る">Back to menu</button>
+      </header>
+
+      <!-- ローディングゲージ -->
+      <div id="game-loader" class="loader-overlay">
+        <div class="loader-inner">
+          <div id="loader-text" class="loader-label">LOADING... 0%</div>
+          <div class="loader-bar-frame">
+            <div id="loader-bar-fill" class="loader-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="08game.js"></script>
+</body>
+</html>
