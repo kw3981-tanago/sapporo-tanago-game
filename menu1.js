@@ -730,3 +730,152 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
+  const openDetailModal = (itemData) => {
+    if (!menuDetailOverlay || !menuDetailTitle || !menuDetailBody) return;
+    if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
+    menuDetailTitle.textContent = itemData.label;
+    updateWizardBackButton(itemData.key);
+    if (itemData.key === "rules") {
+      menuDetailBody.innerHTML = '<div class="rule-block"><p class="rule-heading">・ランキングモード</p><p class="rule-text">各釣場で「つ抜け(10匹釣り)」をどれだけ早く釣れるかを競う、時間との勝負！ゲーム内の時間進行は10倍速だからタイムアップにならないように気をつけよう！【最長3時間(リアル時間にして18分)】</p></div><div class="rule-block"><p class="rule-heading">・無限釣りモード</p><p class="rule-text">お好みの釣場で徹底的に釣果を上げよう！<br>こちらは通常の時間の流れだからのんびり楽しもう！</p></div>';
+    } else if (itemData.key === "about") {
+      menuDetailBody.innerHTML = '<div class="rule-block"><p class="rule-text" style="padding-left:0;">江戸時代、大名や侍が精神を研ぎ澄ます修養として親しんだ日本古来のタナゴ釣り。極小の淡水魚を繊細な和竿とウキで狙う、静寂の「水辺の禅」ともいえる伝統文化です。</p></div><div class="rule-block"><p class="rule-text" style="padding-left:0;">現在、札幌周辺では移入種のタイリクバラタナゴが釣りの対象として親しまれています。繁殖期のオスがまとう宝石のような婚姻色と、微かなアタリに集中するひとときは、マナーや生態への配慮とともに、現代の訪日客にも深い日本の美意識を伝えてくれます。</p></div>';
+    } else if (EQUIP_CATALOG[itemData.key]) {
+      renderEquipSelector(itemData.key);
+    } else if (itemData.key === "ranking") {
+      renderRankingView();
+    }
+    menuDetailBody.scrollTop = 0;
+    menuDetailOverlay.classList.add("is-open");
+    menuDetailOverlay.setAttribute("aria-hidden", "false");
+  };
+
+  const closeDetailModal = () => {
+    if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
+    if (!menuDetailOverlay) return;
+    menuDetailOverlay.classList.remove("is-open");
+    menuDetailOverlay.setAttribute("aria-hidden", "true");
+  };
+
+  if (menuDetailX) menuDetailX.addEventListener("click", closeDetailModal);
+  if (menuDetailClose) menuDetailClose.addEventListener("click", closeDetailModal);
+  if (menuDetailOverlay) menuDetailOverlay.addEventListener("click", (e) => { if (e.target === menuDetailOverlay) closeDetailModal(); });
+  const openAlert = () => { if (settingAlertOverlay) { settingAlertOverlay.classList.add("is-open"); settingAlertOverlay.setAttribute("aria-hidden", "false"); } };
+  const closeAlert = () => { if (settingAlertOverlay) { settingAlertOverlay.classList.remove("is-open"); settingAlertOverlay.setAttribute("aria-hidden", "true"); } };
+  if (goFishingHit) {
+    goFishingHit.addEventListener("click", () => {
+      if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) { openAlert(); return; }
+      navigateToSpotPage();
+    });
+  }
+  if (settingAlertClose) settingAlertClose.addEventListener("click", closeAlert);
+  if (settingAlertOverlay) settingAlertOverlay.addEventListener("click", (e) => { if (e.target === settingAlertOverlay) closeAlert(); });
+
+  let cachedStageWidth = stageEl ? stageEl.clientWidth : window.innerWidth;
+  let lastRenderedAngle = NaN;
+  const lockViewport = () => {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (window.scrollY !== 0) window.scrollTo(0, 0);
+    cachedStageWidth = stageEl ? stageEl.clientWidth : window.innerWidth;
+    lastRenderedAngle = NaN;
+  };
+  window.addEventListener("load", () => setTimeout(lockViewport, 50));
+  window.addEventListener("resize", lockViewport);
+  window.addEventListener("orientationchange", () => setTimeout(lockViewport, 120));
+  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+
+  function isUiHitTarget(e) {
+    return (backHit && (e.target === backHit || backHit.contains(e.target))) ||
+           (goFishingHit && (e.target === goFishingHit || goFishingHit.contains(e.target))) ||
+           (menuDetailOverlay && menuDetailOverlay.classList.contains("is-open")) ||
+           (settingAlertOverlay && settingAlertOverlay.classList.contains("is-open"));
+  }
+  function getPointerAxis(e) {
+    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+    return window.matchMedia("(orientation: portrait)").matches ? pt.clientY : pt.clientX;
+  }
+
+  function initCarousel(frameDataUrl, iconDataUrls) {
+    const items = [];
+    const decodeTargets = [];
+    for (let i = 0; i < itemCount; i++) {
+      const item = document.createElement("div");
+      item.className = "carousel-item";
+      item.dataset.index = i;
+      const frameImg = document.createElement("img");
+      frameImg.src = frameDataUrl;
+      frameImg.alt = "";
+      frameImg.className = "o-frame";
+      item.appendChild(frameImg);
+      decodeTargets.push(frameImg);
+      const iconImg = document.createElement("img");
+      iconImg.src = iconDataUrls[i];
+      iconImg.alt = menuItemsData[i].label;
+      iconImg.className = "menu-icon";
+      item.appendChild(iconImg);
+      decodeTargets.push(iconImg);
+      const label = document.createElement("div");
+      label.className = "item-label";
+      label.textContent = menuItemsData[i].label;
+      item.appendChild(label);
+      item.addEventListener("click", () => {
+        if (movedDistance > 8) return;
+        const currentIndex = Math.round(-targetAngle / stepAngle);
+        let diff = i - (((currentIndex % itemCount) + itemCount) % itemCount);
+        if (diff > itemCount / 2) diff -= itemCount;
+        if (diff < -itemCount / 2) diff += itemCount;
+        if (diff === 0) { openDetailModal(menuItemsData[i]); return; }
+        targetAngle -= diff * stepAngle;
+      });
+      ring.appendChild(item);
+      items.push(item);
+    }
+    function updateLayout(force) {
+      if (!force && Math.abs(currentAngle - lastRenderedAngle) < 0.01) return;
+      lastRenderedAngle = currentAngle;
+      const radius = cachedStageWidth * 0.56;
+      viewport.style.perspective = `${cachedStageWidth * 1.38}px`;
+      ring.style.transform = `translateZ(${-radius}px) rotateY(${currentAngle}deg)`;
+      for (let i = 0; i < itemCount; i++) {
+        const angle = i * stepAngle;
+        const cosVal = Math.cos(((angle + currentAngle) * Math.PI) / 180);
+        const item = items[i];
+        item.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
+        item.classList.toggle("is-active", cosVal > 0.85);
+        item.classList.toggle("is-side", cosVal <= 0.85 && cosVal > -0.2);
+        item.classList.toggle("is-back", cosVal <= -0.2);
+      }
+    }
+    function animate() {
+      currentAngle += (targetAngle - currentAngle) * 0.14;
+      updateLayout(false);
+      requestAnimationFrame(animate);
+    }
+    const onStart = (e) => { if (!isUiHitTarget(e)) { isDragging = true; movedDistance = 0; startCoord = getPointerAxis(e); startAngle = currentAngle; } };
+    const onMove = (e) => { if (!isDragging) return; if (e.cancelable) e.preventDefault(); const d = getPointerAxis(e) - startCoord; movedDistance = Math.abs(d); currentAngle = startAngle + d * 0.35; targetAngle = currentAngle; };
+    const onEnd = () => { if (!isDragging) return; isDragging = false; targetAngle = Math.round(currentAngle / stepAngle) * stepAngle; lockViewport(); };
+    viewport.addEventListener("mousedown", onStart);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onEnd);
+    viewport.addEventListener("touchstart", onStart, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onEnd);
+    updateLayout(true);
+    Promise.all(decodeTargets.map((el) => typeof el.decode === "function" ? el.decode().catch(() => {}) : Promise.resolve()))
+      .finally(() => window.TanaGoMenuLoader.step());
+    animate();
+  }
+
+  let loadedCount = 0;
+  const totalToLoad = itemCount + 1;
+  let frameUrl = "image_f20a7730.jpg";
+  const iconUrls = new Array(itemCount);
+  const checkAllLoaded = () => {
+    loadedCount += 1;
+    window.TanaGoMenuLoader.step();
+    if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
+  };
+  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => { frameUrl = url; checkAllLoaded(); }, 420);
+  menuItemsData.forEach((item, idx) => {
+    window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => { iconUrls[idx] = url; checkAllLoaded(); }, 240);
+  });
+});
