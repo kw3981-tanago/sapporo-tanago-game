@@ -13,17 +13,8 @@
 window.TanaGoMenuLoader = (() => {
   const TOTAL = 16;
   const MIN_DURATION_MS = 650;
-  let done = 0;
-  let finished = false;
-  let displayPct = 0;
-  let rafStarted = false;
-  let startTime = 0;
-
-  const getEls = () => ({
-    overlay: document.getElementById("loadingOverlay"),
-    text: document.getElementById("loadingText"),
-    bar: document.getElementById("loadingBar")
-  });
+  let done = 0, finished = false, displayPct = 0, rafStarted = false, startTime = 0;
+  const getEls = () => ({ overlay: document.getElementById("loadingOverlay"), text: document.getElementById("loadingText"), bar: document.getElementById("loadingBar") });
 
   function render(pct) {
     const r = Math.min(100, Math.max(0, Math.round(pct)));
@@ -34,9 +25,7 @@ window.TanaGoMenuLoader = (() => {
 
   function finish() {
     if (finished) return;
-    finished = true;
-    displayPct = 100;
-    render(100);
+    finished = true; displayPct = 100; render(100);
     const { overlay } = getEls();
     if (overlay) {
       setTimeout(() => {
@@ -45,20 +34,16 @@ window.TanaGoMenuLoader = (() => {
       }, 80);
     }
   }
+
   function tick(now) {
     if (finished) return;
     if (!startTime) startTime = now;
     const elapsed = now - startTime;
     const timeRatio = Math.min(1, elapsed / MIN_DURATION_MS);
     const taskRatio = Math.min(1, done / TOTAL);
-    const target = (done >= TOTAL && timeRatio >= 1)
-      ? 100
-      : Math.min(taskRatio * 100, timeRatio * 96);
+    const target = (done >= TOTAL && timeRatio >= 1) ? 100 : Math.min(taskRatio * 100, timeRatio * 96);
     displayPct += (target - displayPct) * 0.28;
-    if (done >= TOTAL && timeRatio >= 1 && displayPct >= 99.0) {
-      finish();
-      return;
-    }
+    if (done >= TOTAL && timeRatio >= 1 && displayPct >= 99.0) { finish(); return; }
     render(displayPct);
     requestAnimationFrame(tick);
   }
@@ -72,37 +57,25 @@ window.TanaGoMenuLoader = (() => {
 
   return {
     start,
-    step() {
-      done += 1;
-      start();
-    },
+    step() { done += 1; start(); },
     waitImgDecode(imgEl, onDone) {
-      if (!imgEl) {
-        if (onDone) onDone();
-        return;
-      }
+      if (!imgEl) { if (onDone) onDone(); return; }
       if (typeof imgEl.decode === "function") {
-        imgEl.decode()
-          .then(() => { if (onDone) onDone(); })
-          .catch(() => { if (onDone) onDone(); });
+        imgEl.decode().then(() => { if (onDone) onDone(); }).catch(() => { if (onDone) onDone(); });
       } else {
         requestAnimationFrame(() => { if (onDone) onDone(); });
       }
     }
   };
 })();
+
 window.TanaGoMenuUtils = {
   _cutoutCache: {},
 
   getResizedSize(origW, origH, maxDim) {
-    if (!maxDim || Math.max(origW, origH) <= maxDim) {
-      return { w: origW, h: origH };
-    }
+    if (!maxDim || Math.max(origW, origH) <= maxDim) return { w: origW, h: origH };
     const scale = maxDim / Math.max(origW, origH);
-    return {
-      w: Math.max(1, Math.round(origW * scale)),
-      h: Math.max(1, Math.round(origH * scale))
-    };
+    return { w: Math.max(1, Math.round(origW * scale)), h: Math.max(1, Math.round(origH * scale)) };
   },
 
   createTransparentImage(src, threshold, callback, maxDim = 420) {
@@ -111,17 +84,14 @@ window.TanaGoMenuUtils = {
     img.onload = () => {
       const { w, h } = this.getResizedSize(img.width, img.height, maxDim);
       const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
+      canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, w, h);
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const falloff = 255 / Math.max(1, 255 - threshold);
       for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
+        const r = data[i], g = data[i + 1], b = data[i + 2];
         if (r > threshold && g > threshold && b > threshold) {
           const br = (r + g + b) / 3;
           data[i + 3] = Math.max(0, 255 - (br - threshold) * falloff);
@@ -134,45 +104,32 @@ window.TanaGoMenuUtils = {
     img.src = src;
   },
   createExteriorCutoutImage(src, threshold, callback, maxDim = 420) {
-    if (this._cutoutCache[src]) {
-      callback(this._cutoutCache[src]);
-      return;
-    }
+    if (this._cutoutCache[src]) { callback(this._cutoutCache[src]); return; }
     const img = new Image();
     img.crossOrigin = "Anonymous";
     img.onload = () => {
       const { w, h } = this.getResizedSize(img.width, img.height, maxDim);
       const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
+      canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, w, h);
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const visited = new Uint8Array(w * h);
       const queue = new Int32Array(w * h);
-      let head = 0;
-      let tail = 0;
+      let head = 0, tail = 0;
       const pushIfWhite = (idx) => {
         if (visited[idx]) return;
         const p = idx * 4;
         if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
-          visited[idx] = 1;
-          queue[tail++] = idx;
+          visited[idx] = 1; queue[tail++] = idx;
         }
       };
-      for (let x = 0; x < w; x++) {
-        pushIfWhite(x);
-        pushIfWhite((h - 1) * w + x);
-      }
-      for (let y = 0; y < h; y++) {
-        pushIfWhite(y * w);
-        pushIfWhite(y * w + (w - 1));
-      }
+      for (let x = 0; x < w; x++) { pushIfWhite(x); pushIfWhite((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { pushIfWhite(y * w); pushIfWhite(y * w + (w - 1)); }
       while (head < tail) {
         const cur = queue[head++];
-        const cx = cur % w;
-        const cy = (cur / w) | 0;
+        const cx = cur % w, cy = (cur / w) | 0;
         data[cur * 4 + 3] = 0;
         if (cx > 0) pushIfWhite(cur - 1);
         if (cx + 1 < w) pushIfWhite(cur + 1);
@@ -187,14 +144,14 @@ window.TanaGoMenuUtils = {
     img.onerror = () => callback(src);
     img.src = src;
   },
+
   createButtonWithHoleMask(src, threshold, callback, maxDim = 260) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
     img.onload = () => {
       const { w, h } = this.getResizedSize(img.width, img.height, maxDim);
       const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
+      canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, w, h);
       const imgData = ctx.getImageData(0, 0, w, h);
@@ -202,32 +159,19 @@ window.TanaGoMenuUtils = {
       const isWhite = new Uint8Array(w * h);
       for (let i = 0; i < w * h; i++) {
         const p = i * 4;
-        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
-          isWhite[i] = 1;
-        }
+        if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) isWhite[i] = 1;
       }
       const isExterior = new Uint8Array(w * h);
       const queue = new Int32Array(w * h);
-      let head = 0;
-      let tail = 0;
+      let head = 0, tail = 0;
       const pushIfWhite = (idx) => {
-        if (isWhite[idx] && !isExterior[idx]) {
-          isExterior[idx] = 1;
-          queue[tail++] = idx;
-        }
+        if (isWhite[idx] && !isExterior[idx]) { isExterior[idx] = 1; queue[tail++] = idx; }
       };
-      for (let x = 0; x < w; x++) {
-        pushIfWhite(x);
-        pushIfWhite((h - 1) * w + x);
-      }
-      for (let y = 0; y < h; y++) {
-        pushIfWhite(y * w);
-        pushIfWhite(y * w + (w - 1));
-      }
+      for (let x = 0; x < w; x++) { pushIfWhite(x); pushIfWhite((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { pushIfWhite(y * w); pushIfWhite(y * w + (w - 1)); }
       while (head < tail) {
         const cur = queue[head++];
-        const cx = cur % w;
-        const cy = (cur / w) | 0;
+        const cx = cur % w, cy = (cur / w) | 0;
         if (cx > 0) pushIfWhite(cur - 1);
         if (cx + 1 < w) pushIfWhite(cur + 1);
         if (cy > 0) pushIfWhite(cur - w);
@@ -235,8 +179,7 @@ window.TanaGoMenuUtils = {
       }
 
       const maskCanvas = document.createElement("canvas");
-      maskCanvas.width = w;
-      maskCanvas.height = h;
+      maskCanvas.width = w; maskCanvas.height = h;
       const mCtx = maskCanvas.getContext("2d");
       const mImgData = mCtx.createImageData(w, h);
       const mData = mImgData.data;
@@ -251,18 +194,12 @@ window.TanaGoMenuUtils = {
               const nx = x + dx;
               if (nx < 0 || nx >= w) continue;
               const nIdx = ny * w + nx;
-              if (isWhite[nIdx] && !isExterior[nIdx]) {
-                hitHole = true;
-                break;
-              }
+              if (isWhite[nIdx] && !isExterior[nIdx]) { hitHole = true; break; }
             }
           }
           if (hitHole) {
             const p = idx * 4;
-            mData[p] = 18;
-            mData[p + 1] = 16;
-            mData[p + 2] = 14;
-            mData[p + 3] = 245;
+            mData[p] = 18; mData[p + 1] = 16; mData[p + 2] = 14; mData[p + 3] = 245;
           }
         }
       }
@@ -272,57 +209,37 @@ window.TanaGoMenuUtils = {
       const solidPx = 7;
       const maxAuraR = Math.max(24, Math.round(Math.max(w, h) * 0.145));
       const pad = maxAuraR + 4;
-      const aw = w + pad * 2;
-      const ah = h + pad * 2;
-      const aTotal = aw * ah;
+      const aw = w + pad * 2, ah = h + pad * 2, aTotal = aw * ah;
       const distGrid = new Float32Array(aTotal);
       distGrid.fill(1e9);
-      const srcX = new Int16Array(aTotal);
-      const srcY = new Int16Array(aTotal);
-      const bfsQ = new Int32Array(aTotal);
-      let bHead = 0;
-      let bTail = 0;
+      const srcX = new Int16Array(aTotal), srcY = new Int16Array(aTotal), bfsQ = new Int32Array(aTotal);
+      let bHead = 0, bTail = 0;
 
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           if (!isExterior[y * w + x]) {
-            const ax = x + pad;
-            const ay = y + pad;
-            const aIdx = ay * aw + ax;
-            distGrid[aIdx] = 0;
-            srcX[aIdx] = ax;
-            srcY[aIdx] = ay;
-            bfsQ[bTail++] = aIdx;
+            const ax = x + pad, ay = y + pad, aIdx = ay * aw + ax;
+            distGrid[aIdx] = 0; srcX[aIdx] = ax; srcY[aIdx] = ay; bfsQ[bTail++] = aIdx;
           }
         }
       }
 
-      const dxs = [-1, 1, 0, 0, -1, 1, -1, 1];
-      const dys = [0, 0, -1, 1, -1, -1, 1, 1];
+      const dxs = [-1, 1, 0, 0, -1, 1, -1, 1], dys = [0, 0, -1, 1, -1, -1, 1, 1];
       while (bHead < bTail) {
         const cur = bfsQ[bHead++];
-        const cx = cur % aw;
-        const cy = (cur / aw) | 0;
-        const sx = srcX[cur];
-        const sy = srcY[cur];
+        const cx = cur % aw, cy = (cur / aw) | 0, sx = srcX[cur], sy = srcY[cur];
         for (let k = 0; k < 8; k++) {
-          const nx = cx + dxs[k];
-          const ny = cy + dys[k];
+          const nx = cx + dxs[k], ny = cy + dys[k];
           if (nx < 0 || nx >= aw || ny < 0 || ny >= ah) continue;
-          const nIdx = ny * aw + nx;
-          const nd = Math.hypot(nx - sx, ny - sy);
+          const nIdx = ny * aw + nx, nd = Math.hypot(nx - sx, ny - sy);
           if (nd <= maxAuraR && nd < distGrid[nIdx]) {
-            distGrid[nIdx] = nd;
-            srcX[nIdx] = sx;
-            srcY[nIdx] = sy;
-            bfsQ[bTail++] = nIdx;
+            distGrid[nIdx] = nd; srcX[nIdx] = sx; srcY[nIdx] = sy; bfsQ[bTail++] = nIdx;
           }
         }
       }
 
       const auraCanvas = document.createElement("canvas");
-      auraCanvas.width = aw;
-      auraCanvas.height = ah;
+      auraCanvas.width = aw; auraCanvas.height = ah;
       const aCtx = auraCanvas.getContext("2d");
       const aImgData = aCtx.createImageData(aw, ah);
       const aData = aImgData.data;
@@ -330,14 +247,9 @@ window.TanaGoMenuUtils = {
       for (let i = 0; i < aTotal; i++) {
         const d = distGrid[i];
         if (d > 0 && d <= maxAuraR) {
-          const alpha = d <= solidPx
-            ? 255
-            : Math.round(255 * Math.pow(Math.max(0, 1 - (d - solidPx) / gradSpan), 1.15));
+          const alpha = d <= solidPx ? 255 : Math.round(255 * Math.pow(Math.max(0, 1 - (d - solidPx) / gradSpan), 1.15));
           const p = i * 4;
-          aData[p] = 220;
-          aData[p + 1] = 28;
-          aData[p + 2] = 10;
-          aData[p + 3] = alpha;
+          aData[p] = 220; aData[p + 1] = 28; aData[p + 2] = 10; aData[p + 3] = alpha;
         }
       }
       aCtx.putImageData(aImgData, 0, 0);
@@ -353,32 +265,20 @@ window.TanaGoMenuUtils = {
       callback(
         canvas.toDataURL("image/png"),
         maskCanvas.toDataURL("image/png"),
-        {
-          url: auraCanvas.toDataURL("image/png"),
-          padRatioX: pad / w,
-          padRatioY: pad / h
-        }
+        { url: auraCanvas.toDataURL("image/png"), padRatioX: pad / w, padRatioY: pad / h }
       );
     };
     img.onerror = () => callback(src, "", null);
     img.src = src;
   },
-
   getSettings() {
-    try {
-      const raw = localStorage.getItem("tanago_settings");
-      return raw ? JSON.parse(raw) : {};
-    } catch (e) {
-      return {};
-    }
+    try { const raw = localStorage.getItem("tanago_settings"); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; }
   },
 
   saveSetting(key, value) {
     const current = this.getSettings();
     current[key] = value;
-    try {
-      localStorage.setItem("tanago_settings", JSON.stringify(current));
-    } catch (e) {}
+    try { localStorage.setItem("tanago_settings", JSON.stringify(current)); } catch (e) {}
     return current;
   },
 
@@ -417,11 +317,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const settingAlertClose = document.getElementById("settingAlertClose");
   const tsunukeroImg = document.getElementById("tsunukeroImg");
   const land10Img = document.getElementById("land10Img");
+
   const syncGoFishingReadyState = () => {
     const isComplete = window.TanaGoMenuUtils.isAllRequiredSettingsComplete();
     if (goFishingVisual) goFishingVisual.classList.toggle("is-all-set", isComplete);
-    const auraEl = document.getElementById("goFishingAura");
-    if (auraEl) auraEl.classList.toggle("is-all-set", isComplete);
   };
 
   const navigateToSpotPage = () => {
@@ -465,6 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const itemCount = menuItemsData.length;
   const stepAngle = 360 / itemCount;
   let currentAngle = 0, targetAngle = 0, isDragging = false, startCoord = 0, startAngle = 0, movedDistance = 0;
+
   function rotateCarouselToKey(key) {
     const idx = menuItemsData.findIndex((it) => it.key === key);
     if (idx < 0) return;
@@ -505,71 +405,48 @@ document.addEventListener("DOMContentLoaded", () => {
   if (tsunukeroImg) {
     window.TanaGoMenuUtils.createTransparentImage("tsunukero2.jpg", 225, (url) => {
       tsunukeroImg.src = url;
-      window.TanaGoMenuLoader.waitImgDecode(tsunukeroImg, () => {
-        tsunukeroImg.classList.add("is-ready");
-        window.TanaGoMenuLoader.step();
-      });
+      window.TanaGoMenuLoader.waitImgDecode(tsunukeroImg, () => { tsunukeroImg.classList.add("is-ready"); window.TanaGoMenuLoader.step(); });
     }, 520);
-  } else {
-    window.TanaGoMenuLoader.step();
-  }
+  } else { window.TanaGoMenuLoader.step(); }
 
   if (land10Img) {
     window.TanaGoMenuUtils.createTransparentImage("land10q.jpg", 220, (url) => {
       land10Img.src = url;
-      window.TanaGoMenuLoader.waitImgDecode(land10Img, () => {
-        land10Img.classList.add("is-ready");
-        window.TanaGoMenuLoader.step();
-      });
+      window.TanaGoMenuLoader.waitImgDecode(land10Img, () => { land10Img.classList.add("is-ready"); window.TanaGoMenuLoader.step(); });
     }, 380);
-  } else {
-    window.TanaGoMenuLoader.step();
-  }
+  } else { window.TanaGoMenuLoader.step(); }
+
   if (goFishingImg && goFishingVisual) {
     window.TanaGoMenuUtils.createButtonWithHoleMask("gofishing02.jpg", 220, (btnUrl, maskUrl, auraInfo) => {
       goFishingImg.src = btnUrl;
       if (goFishingMask && maskUrl) goFishingMask.src = maskUrl;
       let auraEl = document.getElementById("goFishingAura");
-      if (!auraEl && auraInfo && auraInfo.url && goFishingVisual.parentElement) {
+      if (!auraEl && auraInfo && auraInfo.url) {
         auraEl = document.createElement("img");
         auraEl.id = "goFishingAura";
         auraEl.className = "go-fishing-aura";
         auraEl.alt = "";
         auraEl.src = auraInfo.url;
-        const baseW = 17.8, baseRight = 6.2, baseTop = -1.2;
-        const extraW = baseW * auraInfo.padRatioX * 2;
-        const shiftX = baseW * auraInfo.padRatioX;
-        const shiftY = baseW * (9 / 16) * auraInfo.padRatioY;
-        auraEl.style.width = (baseW + extraW).toFixed(3) + "%";
-        auraEl.style.right = (baseRight - shiftX).toFixed(3) + "%";
-        auraEl.style.top = (baseTop - shiftY).toFixed(3) + "%";
-        goFishingVisual.parentElement.insertBefore(auraEl, goFishingVisual);
+        auraEl.style.width = ((1 + auraInfo.padRatioX * 2) * 100).toFixed(3) + "%";
+        auraEl.style.left = (-auraInfo.padRatioX * 100).toFixed(3) + "%";
+        auraEl.style.top = (-auraInfo.padRatioY * 100).toFixed(3) + "%";
+        goFishingVisual.insertBefore(auraEl, goFishingVisual.firstChild);
       }
       syncGoFishingReadyState();
-      window.TanaGoMenuLoader.waitImgDecode(goFishingImg, () => {
-        goFishingVisual.classList.add("is-ready");
-        window.TanaGoMenuLoader.step();
-      });
+      window.TanaGoMenuLoader.waitImgDecode(goFishingImg, () => { goFishingVisual.classList.add("is-ready"); window.TanaGoMenuLoader.step(); });
     }, 260);
-  } else {
-    window.TanaGoMenuLoader.step();
-  }
-
-  function bindPressEffect(hitEl, visualEl, extraFn) {
+  } else { window.TanaGoMenuLoader.step(); }
+  function bindPressEffect(hitEl, visualEl) {
     if (!hitEl || !visualEl) return;
-    const setPressed = (p) => { visualEl.classList.toggle("is-pressed", p); if (extraFn) extraFn(p); };
+    const setPressed = (p) => visualEl.classList.toggle("is-pressed", p);
     hitEl.addEventListener("touchstart", () => setPressed(true), { passive: true });
     hitEl.addEventListener("touchend", () => setPressed(false));
     hitEl.addEventListener("touchcancel", () => setPressed(false));
     hitEl.addEventListener("mousedown", () => setPressed(true));
     window.addEventListener("mouseup", () => setPressed(false));
   }
-
   bindPressEffect(backHit, backVisual);
-  bindPressEffect(goFishingHit, goFishingVisual, (p) => {
-    const auraEl = document.getElementById("goFishingAura");
-    if (auraEl) auraEl.classList.toggle("is-pressed", p);
-  });
+  bindPressEffect(goFishingHit, goFishingVisual);
 
   function renderEquipSelector(categoryKey) {
     const list = EQUIP_CATALOG[categoryKey] || [];
@@ -577,14 +454,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const selectedId = settings[categoryKey] || "";
     const selectedItem = list.find((it) => it.id === selectedId);
     const wIdx = WIZARD_KEYS.indexOf(categoryKey);
-    const statusText = selectedItem
-      ? "現在の選択：【 " + selectedItem.name + " 】（タップで次へ）"
-      : "未選択です。カードをタップして選択してください。";
+    const statusText = selectedItem ? "現在の選択：【 " + selectedItem.name + " 】（タップで次へ）" : "未選択です。カードをタップして選択してください。";
 
-    menuDetailBody.innerHTML =
-      '<p class="equip-status-note" id="equipStatusNote">' + statusText + "</p>" +
-      '<div class="equip-scroll-row" id="equipScrollRow"></div>';
-
+    menuDetailBody.innerHTML = '<p class="equip-status-note" id="equipStatusNote">' + statusText + "</p><div class="equip-scroll-row" id="equipScrollRow"></div>";
     const row = document.getElementById("equipScrollRow");
     list.forEach((item) => {
       const card = document.createElement("div");
@@ -601,21 +473,12 @@ document.addEventListener("DOMContentLoaded", () => {
       imgEl.alt = item.name;
       if (item.cutout) {
         window.TanaGoMenuUtils.createExteriorCutoutImage(item.img, 236, (url) => { imgEl.src = url; }, 380);
-      } else {
-        imgEl.src = item.img;
-      }
+      } else { imgEl.src = item.img; }
       thumbWrap.appendChild(imgEl);
       card.appendChild(thumbWrap);
 
-      const nameEl = document.createElement("div");
-      nameEl.className = "equip-name";
-      nameEl.textContent = item.name;
-      card.appendChild(nameEl);
-
-      const descEl = document.createElement("div");
-      descEl.className = "equip-desc";
-      descEl.textContent = item.desc;
-      card.appendChild(descEl);
+      const nameEl = document.createElement("div"); nameEl.className = "equip-name"; nameEl.textContent = item.name; card.appendChild(nameEl);
+      const descEl = document.createElement("div"); descEl.className = "equip-desc"; descEl.textContent = item.desc; card.appendChild(descEl);
 
       if (!item.locked) {
         card.addEventListener("click", () => {
@@ -633,9 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
               if (nextData) { rotateCarouselToKey(nextKey); openDetailModal(nextData); }
             } else if (wIdx === WIZARD_KEYS.length - 1) {
               closeDetailModal();
-              if (!wasAllComplete && window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) {
-                navigateToSpotPage();
-              }
+              if (!wasAllComplete && window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) navigateToSpotPage();
             }
           }, 350);
         });
@@ -643,29 +504,17 @@ document.addEventListener("DOMContentLoaded", () => {
       row.appendChild(card);
     });
   }
+
   function renderRankingView() {
     const savedName = localStorage.getItem("tanago_handle_name") || "";
     const myBest = Number(localStorage.getItem("tanago_best_sec") || 0);
-    const dummyRanks = [
-      { name: "札幌のタナゴ師", sec: 185, isMe: false },
-      { name: "茨戸マスター", sec: 230, isMe: false },
-      { name: "和竿職人K", sec: 295, isMe: false },
-      { name: "ホソ釣り少年", sec: 360, isMe: false }
-    ];
+    const dummyRanks = [{ name: "札幌のタナゴ師", sec: 185, isMe: false }, { name: "茨戸マスター", sec: 230, isMe: false }, { name: "和竿職人K", sec: 295, isMe: false }, { name: "ホソ釣り少年", sec: 360, isMe: false }];
     if (myBest > 0) dummyRanks.push({ name: savedName || "名無しの釣り人", sec: myBest, isMe: true });
     dummyRanks.sort((a, b) => a.sec - b.sec);
     const fmtSec = (s) => String(Math.floor(s / 60)).padStart(2, "0") + "分" + String(s % 60).padStart(2, "0") + "秒";
-    const rowsHtml = dummyRanks.map((r, idx) =>
-      '<div class="rank-row' + (r.isMe ? " is-me" : "") + '"><span>' + (idx + 1) + "位　" + r.name + "</span><span>つ抜け達成：" + fmtSec(r.sec) + "</span></div>"
-    ).join("");
-    menuDetailBody.innerHTML =
-      '<div class="rank-reg-box"><input type="text" id="handleNameInput" class="rank-input" maxlength="12" placeholder="ハンドルネームを入力（最大12文字）" value="' + savedName.replace(/"/g, "&quot;") + '">' +
-      '<button type="button" id="handleNameSaveBtn" class="rank-save-btn">登録・更新</button>' +
-      '<p class="rank-msg" id="handleNameMsg">' + (savedName ? "現在の登録名：【 " + savedName + " 】" : "※ハンドルネームを登録するとランキングに反映されます。") + "</p></div>" +
-      '<div class="rank-list">' + rowsHtml + "</div>";
-    const inputEl = document.getElementById("handleNameInput");
-    const saveBtn = document.getElementById("handleNameSaveBtn");
-    const msgEl = document.getElementById("handleNameMsg");
+    const rowsHtml = dummyRanks.map((r, idx) => '<div class="rank-row' + (r.isMe ? " is-me" : "") + '"><span>' + (idx + 1) + "位　" + r.name + "</span><span>つ抜け達成：" + fmtSec(r.sec) + "</span></div>").join("");
+    menuDetailBody.innerHTML = '<div class="rank-reg-box"><input type="text" id="handleNameInput" class="rank-input" maxlength="12" placeholder="ハンドルネームを入力（最大12文字）" value="' + savedName.replace(/"/g, "&quot;") + '"><button type="button" id="handleNameSaveBtn" class="rank-save-btn">登録・更新</button><p class="rank-msg" id="handleNameMsg">' + (savedName ? "現在の登録名：【 " + savedName + " 】" : "※ハンドルネームを登録するとランキングに反映されます。") + '</p></div><div class="rank-list">' + rowsHtml + "</div>";
+    const inputEl = document.getElementById("handleNameInput"), saveBtn = document.getElementById("handleNameSaveBtn"), msgEl = document.getElementById("handleNameMsg");
     if (saveBtn && inputEl) {
       saveBtn.addEventListener("click", () => {
         const val = inputEl.value.trim();
@@ -685,21 +534,15 @@ document.addEventListener("DOMContentLoaded", () => {
       menuDetailBody.innerHTML = '<div class="rule-block"><p class="rule-heading">・ランキングモード</p><p class="rule-text">各釣場で「つ抜け(10匹釣り)」をどれだけ早く釣れるかを競う、時間との勝負！ゲーム内の時間進行は10倍速だからタイムアップにならないように気をつけよう！【最長3時間(リアル時間にして18分)】</p></div><div class="rule-block"><p class="rule-heading">・無限釣りモード</p><p class="rule-text">お好みの釣場で徹底的に釣果を上げよう！<br>こちらは通常の時間の流れだからのんびり楽しもう！</p></div>';
     } else if (itemData.key === "about") {
       menuDetailBody.innerHTML = '<div class="rule-block"><p class="rule-text" style="padding-left:0;">江戸時代、大名や侍が精神を研ぎ澄ます修養として親しんだ日本古来のタナゴ釣り。極小の淡水魚を繊細な和竿とウキで狙う、静寂の「水辺の禅」ともいえる伝統文化です。</p></div><div class="rule-block"><p class="rule-text" style="padding-left:0;">現在、札幌周辺では移入種のタイリクバラタナゴが釣りの対象として親しまれています。繁殖期のオスがまとう宝石のような婚姻色と、微かなアタリに集中するひとときは、マナーや生態への配慮とともに、現代の訪日客にも深い日本の美意識を伝えてくれます。</p></div>';
-    } else if (EQUIP_CATALOG[itemData.key]) {
-      renderEquipSelector(itemData.key);
-    } else if (itemData.key === "ranking") {
-      renderRankingView();
-    }
-    menuDetailBody.scrollTop = 0;
-    menuDetailOverlay.classList.add("is-open");
-    menuDetailOverlay.setAttribute("aria-hidden", "false");
+    } else if (EQUIP_CATALOG[itemData.key]) { renderEquipSelector(itemData.key); }
+    else if (itemData.key === "ranking") { renderRankingView(); }
+    menuDetailBody.scrollTop = 0; menuDetailOverlay.classList.add("is-open"); menuDetailOverlay.setAttribute("aria-hidden", "false");
   };
 
   const closeDetailModal = () => {
     if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
     if (!menuDetailOverlay) return;
-    menuDetailOverlay.classList.remove("is-open");
-    menuDetailOverlay.setAttribute("aria-hidden", "true");
+    menuDetailOverlay.classList.remove("is-open"); menuDetailOverlay.setAttribute("aria-hidden", "true");
   };
 
   if (menuDetailX) menuDetailX.addEventListener("click", closeDetailModal);
@@ -707,81 +550,63 @@ document.addEventListener("DOMContentLoaded", () => {
   if (menuDetailOverlay) menuDetailOverlay.addEventListener("click", (e) => { if (e.target === menuDetailOverlay) closeDetailModal(); });
   const openAlert = () => { if (settingAlertOverlay) { settingAlertOverlay.classList.add("is-open"); settingAlertOverlay.setAttribute("aria-hidden", "false"); } };
   const closeAlert = () => { if (settingAlertOverlay) { settingAlertOverlay.classList.remove("is-open"); settingAlertOverlay.setAttribute("aria-hidden", "true"); } };
-  if (goFishingHit) {
-    goFishingHit.addEventListener("click", () => {
-      if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) { openAlert(); return; }
-      navigateToSpotPage();
-    });
-  }
+  if (goFishingHit) { goFishingHit.addEventListener("click", () => { if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) { openAlert(); return; } navigateToSpotPage(); }); }
   if (settingAlertClose) settingAlertClose.addEventListener("click", closeAlert);
   if (settingAlertOverlay) settingAlertOverlay.addEventListener("click", (e) => { if (e.target === settingAlertOverlay) closeAlert(); });
 
   let cachedStageWidth = stageEl ? stageEl.clientWidth : window.innerWidth, lastRenderedAngle = NaN;
   const lockViewport = () => { if (window.scrollY !== 0) window.scrollTo(0, 0); cachedStageWidth = stageEl ? stageEl.clientWidth : window.innerWidth; lastRenderedAngle = NaN; };
-  window.addEventListener("load", () => setTimeout(lockViewport, 50));
-  window.addEventListener("resize", lockViewport);
+  window.addEventListener("load", () => setTimeout(lockViewport, 50)); window.addEventListener("resize", lockViewport);
   window.addEventListener("orientationchange", () => setTimeout(lockViewport, 120));
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
   function isUiHitTarget(e) {
-    return (backHit && (e.target === backHit || backHit.contains(e.target))) ||
-           (goFishingHit && (e.target === goFishingHit || goFishingHit.contains(e.target))) ||
-           (menuDetailOverlay && menuDetailOverlay.classList.contains("is-open")) ||
-           (settingAlertOverlay && settingAlertOverlay.classList.contains("is-open"));
+    return (backHit && (e.target === backHit || backHit.contains(e.target))) || (goFishingHit && (e.target === goFishingHit || goFishingHit.contains(e.target))) ||
+           (menuDetailOverlay && menuDetailOverlay.classList.contains("is-open")) || (settingAlertOverlay && settingAlertOverlay.classList.contains("is-open"));
   }
-  function getPointerAxis(e) {
-    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
-    return window.matchMedia("(orientation: portrait)").matches ? pt.clientY : pt.clientX;
-  }
+  function getPointerAxis(e) { const pt = e.touches && e.touches[0] ? e.touches[0] : e; return window.matchMedia("(orientation: portrait)").matches ? pt.clientY : pt.clientX; }
 
   function initCarousel(frameDataUrl, iconDataUrls) {
     const items = [], decodeTargets = [];
     for (let i = 0; i < itemCount; i++) {
       const item = document.createElement("div"); item.className = "carousel-item"; item.dataset.index = i;
-      const frameImg = document.createElement("img"); frameImg.src = frameDataUrl; frameImg.alt = ""; frameImg.className = "o-frame";
-      item.appendChild(frameImg); decodeTargets.push(frameImg);
-      const iconImg = document.createElement("img"); iconImg.src = iconDataUrls[i]; iconImg.alt = menuItemsData[i].label; iconImg.className = "menu-icon";
-      item.appendChild(iconImg); decodeTargets.push(iconImg);
-      const label = document.createElement("div"); label.className = "item-label"; label.textContent = menuItemsData[i].label;
-      item.appendChild(label);
-      item.addEventListener("click", () => {
-        if (movedDistance > 8) return;
-        const currentIndex = Math.round(-targetAngle / stepAngle);
-        let diff = i - (((currentIndex % itemCount) + itemCount) % itemCount);
-        if (diff > itemCount / 2) diff -= itemCount;
-        if (diff < -itemCount / 2) diff += itemCount;
-        if (diff === 0) { openDetailModal(menuItemsData[i]); return; }
-        targetAngle -= diff * stepAngle;
-      });
-      ring.appendChild(item); items.push(item);
-    }
-    function updateLayout(force) {
-      if (!force && Math.abs(currentAngle - lastRenderedAngle) < 0.01) return;
-      lastRenderedAngle = currentAngle;
-      const radius = cachedStageWidth * 0.56;
-      viewport.style.perspective = `${cachedStageWidth * 1.38}px`;
-      ring.style.transform = `translateZ(${-radius}px) rotateY(${currentAngle}deg)`;
-      for (let i = 0; i < itemCount; i++) {
-        const angle = i * stepAngle, cosVal = Math.cos(((angle + currentAngle) * Math.PI) / 180), item = items[i];
-        item.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
-        item.classList.toggle("is-active", cosVal > 0.85);
-        item.classList.toggle("is-side", cosVal <= 0.85 && cosVal > -0.2);
-        item.classList.toggle("is-back", cosVal <= -0.2);
-      }
-    }
-    function animate() { currentAngle += (targetAngle - currentAngle) * 0.14; updateLayout(false); requestAnimationFrame(animate); }
-    const onStart = (e) => { if (!isUiHitTarget(e)) { isDragging = true; movedDistance = 0; startCoord = getPointerAxis(e); startAngle = currentAngle; } };
-    const onMove = (e) => { if (!isDragging) return; if (e.cancelable) e.preventDefault(); const d = getPointerAxis(e) - startCoord; movedDistance = Math.abs(d); currentAngle = startAngle + d * 0.35; targetAngle = currentAngle; };
-    const onEnd = () => { if (!isDragging) return; isDragging = false; targetAngle = Math.round(currentAngle / stepAngle) * stepAngle; lockViewport(); };
-    viewport.addEventListener("mousedown", onStart); window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onEnd);
-    viewport.addEventListener("touchstart", onStart, { passive: true }); window.addEventListener("touchmove", onMove, { passive: false }); window.addEventListener("touchend", onEnd);
-    updateLayout(true);
-    Promise.all(decodeTargets.map((el) => typeof el.decode === "function" ? el.decode().catch(() => {}) : Promise.resolve())).finally(() => window.TanaGoMenuLoader.step());
-    animate();
-  }
-
-  let loadedCount = 0; const totalToLoad = itemCount + 1; let frameUrl = "image_f20a7730.jpg"; const iconUrls = new Array(itemCount);
-  const checkAllLoaded = () => { loadedCount += 1; window.TanaGoMenuLoader.step(); if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls); };
-  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => { frameUrl = url; checkAllLoaded(); }, 420);
-  menuItemsData.forEach((item, idx) => { window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => { iconUrls[idx] = url; checkAllLoaded(); }, 240); });
+      const frameImg = document.createElement("img"); frameImg.src = frameDataUrl; frameImg.alt = ""; frameImg.className = "o-frame"; item.appendChild(frameImg); decodeTargets.push(frameImg);
+      const iconImg = document.createElement("img"); iconImg.src = iconDataUrls[i]; iconImg.alt = menuItemsData[i].label; iconImg.className = "menu-icon"; item.appendChild(iconImg); decodeTargets.push(iconImg);
+const label = document.createElement("div"); label.className = "item-label"; label.textContent = menuItemsData[i].label; item.appendChild(label);
+item.addEventListener("click", () => {
+if (movedDistance > 8) return;
+const currentIndex = Math.round(-targetAngle / stepAngle);
+let diff = i - (((currentIndex % itemCount) + itemCount) % itemCount);
+if (diff > itemCount / 2) diff -= itemCount; if (diff < -itemCount / 2) diff += itemCount;
+if (diff === 0) { openDetailModal(menuItemsData[i]); return; }
+targetAngle -= diff * stepAngle;
+});
+ring.appendChild(item); items.push(item);
+}
+function updateLayout(force) {
+if (!force && Math.abs(currentAngle - lastRenderedAngle) < 0.01) return;
+lastRenderedAngle = currentAngle;
+const radius = cachedStageWidth * 0.56;
+viewport.style.perspective = ${cachedStageWidth * 1.38}px;
+ring.style.transform = translateZ(${-radius}px) rotateY(${currentAngle}deg);
+for (let i = 0; i < itemCount; i++) {
+const angle = i * stepAngle, cosVal = Math.cos(((angle + currentAngle) * Math.PI) / 180), item = items[i];
+item.style.transform = rotateY(${angle}deg) translateZ(${radius}px);
+item.classList.toggle("is-active", cosVal > 0.85); item.classList.toggle("is-side", cosVal <= 0.85 && cosVal > -0.2); item.classList.toggle("is-back", cosVal <= -0.2);
+}
+}
+function animate() { currentAngle += (targetAngle - currentAngle) * 0.14; updateLayout(false); requestAnimationFrame(animate); }
+const onStart = (e) => { if (!isUiHitTarget(e)) { isDragging = true; movedDistance = 0; startCoord = getPointerAxis(e); startAngle = currentAngle; } };
+const onMove = (e) => { if (!isDragging) return; if (e.cancelable) e.preventDefault(); const d = getPointerAxis(e) - startCoord; movedDistance = Math.abs(d); currentAngle = startAngle + d * 0.35; targetAngle = currentAngle; };
+const onEnd = () => { if (!isDragging) return; isDragging = false; targetAngle = Math.round(currentAngle / stepAngle) * stepAngle; lockViewport(); };
+viewport.addEventListener("mousedown", onStart); window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onEnd);
+viewport.addEventListener("touchstart", onStart, { passive: true }); window.addEventListener("touchmove", onMove, { passive: false }); window.addEventListener("touchend", onEnd);
+updateLayout(true);
+Promise.all(decodeTargets.map((el) => typeof el.decode === "function" ? el.decode().catch(() => {}) : Promise.resolve())).finally(() => window.TanaGoMenuLoader.step());
+animate();
+}
+let loadedCount = 0; const totalToLoad = itemCount + 1; let frameUrl = "image_f20a7730.jpg"; const iconUrls = new Array(itemCount);
+const checkAllLoaded = () => { loadedCount += 1; window.TanaGoMenuLoader.step(); if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls); };
+window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => { frameUrl = url; checkAllLoaded(); }, 420);
+menuItemsData.forEach((item, idx) => { window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => { iconUrls[idx] = url; checkAllLoaded(); }, 240); });
 });
