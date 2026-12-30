@@ -1,4 +1,3 @@
-/* 2層目：和紙に刷り込まれたグラフィック層 */
 .paper-print-layer {
   position: absolute;
   inset: 0;
@@ -43,8 +42,6 @@
   opacity: 0.5;
   transform: rotate(0deg) scale(0.93);
 }
-
-/* 右上「Go Fishing」ボタン親コンテナ */
 .go-fishing-wrap {
   position: absolute;
   top: -1.2%;
@@ -57,7 +54,6 @@
 .go-fishing-wrap.is-ready { opacity: 1; }
 .go-fishing-wrap.is-pressed { transform: scale(0.93); }
 
-/* 外周朱赤オーラ（全5項目選択完了時のみ点灯・点滅） */
 .go-fishing-aura {
   position: absolute;
   display: none;
@@ -71,7 +67,6 @@
   animation: fishTextBlink 2.4s ease-in-out infinite;
 }
 
-/* 文字切り抜きマスク（全5項目選択完了時のみオーラと同期点滅） */
 .go-fishing-mask {
   position: absolute;
   inset: 0;
@@ -95,7 +90,6 @@
   mix-blend-mode: multiply;
 }
 
-/* 画角上辺にピタ付け配置 */
 .menu-header-badge {
   position: absolute;
   top: 0;
@@ -115,6 +109,7 @@
 }
 
 .tsunukero-brush.is-ready { opacity: 0.88; }
+
 .land-ten-sub {
   position: absolute;
   top: 38%;
@@ -131,7 +126,6 @@
 
 .land-ten-sub.is-ready { opacity: 0.6; }
 
-/* 3層目：タナゴ遊泳層 */
 .bg-fish-layer {
   position: absolute;
   inset: 0;
@@ -149,7 +143,6 @@
   will-change: transform;
   pointer-events: none;
 }
-/* 4層目：最前面UI・カルーセル層 */
 .carousel-viewport {
   position: absolute;
   inset: 0;
@@ -162,6 +155,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
+
 .carousel-ring {
   position: relative;
   width: 43%;
@@ -194,21 +188,18 @@
 .back-to-title-hit { position: absolute; top: 2.0%; left: 2.0%; width: 19%; height: 7.5%; z-index: 25; display: block; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .go-fishing-hit { position: absolute; top: 1.5%; right: 6.5%; width: 17.2%; height: 18.5%; z-index: 25; display: block; padding: 0; border: none; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
-/* メニュー項目詳細オーバーレイウィンドウ */
 .menu-detail-overlay { position: absolute; inset: 0; z-index: 35; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0.2s ease; }
 .menu-detail-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
-.menu-detail-box { position: relative; width: 82%; max-height: 84%; display: flex; flex-direction: column; padding: 2.8% 3.8% 3.0%; }
+.menu-detail-box { position: relative; width: 82%; height: 84%; max-height: 84%; display: flex; flex-direction: column; padding: 2.8% 3.8% 3.0%; box-sizing: border-box; }
 .menu-detail-multiply-bg { position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0.6); border: 3px solid rgba(0, 0, 0, 0.85); border-radius: 12px; mix-blend-mode: multiply; pointer-events: none; }
-.menu-detail-content { position: relative; z-index: 1; display: flex; flex-direction: column; max-height: 100%; overflow: hidden; }
+.menu-detail-content { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .menu-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 2%; padding-bottom: 1.5%; margin-bottom: 1.8%; border-bottom: 1.5px solid rgba(255, 255, 255, 0.45); flex-shrink: 0; }
 .menu-detail-title { margin: 0; font-family: "Noto Sans JP", sans-serif; font-weight: 700; font-size: min(2.6vw, 4.6dvh); line-height: 1.25; letter-spacing: 0.04em; color: #ffffff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
 .menu-detail-x { width: min(3.8vw, 6.8dvh); height: min(3.8vw, 6.8dvh); display: flex; align-items: center; justify-content: center; padding: 0; font-family: Arial, sans-serif; font-weight: 700; font-size: min(2.5vw, 4.5dvh); color: #ffffff; background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.65); border-radius: 50%; cursor: pointer; flex-shrink: 0; }
-.menu-detail-body { overflow-y: auto; padding-right: 1%; text-align: left; color: #ffffff; font-family: "Noto Sans JP", sans-serif; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); -webkit-overflow-scrolling: touch; }
+.menu-detail-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 1%; text-align: left; color: #ffffff; font-family: "Noto Sans JP", sans-serif; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); -webkit-overflow-scrolling: touch; }
 .rule-block { margin-bottom: 2.2%; }
 .rule-heading { margin: 0 0 0.6% 0; font-weight: 700; font-size: min(2.3vw, 4.1dvh); line-height: 1.4; color: #ffffff; }
 .rule-text { margin: 0; padding-left: 1.1em; font-weight: 400; font-size: min(2.0vw, 3.6dvh); line-height: 1.6; color: #ffffff; }
-
-/* 装備・性別 横スクロールカードUI */
 .equip-status-note { margin: 0 0 1.4% 0; font-size: min(1.85vw, 3.3dvh); font-weight: 700; color: #ffe885; }
 .equip-scroll-row { display: flex; flex-direction: row; gap: 2.4%; overflow-x: auto; overflow-y: hidden; padding: 1% 0.5% 1.8%; -webkit-overflow-scrolling: touch; }
 .equip-card { position: relative; flex: 0 0 28%; min-width: 130px; background: rgba(255, 255, 255, 0.12); border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 10px; padding: 1.6% 1.4%; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease; }
@@ -223,10 +214,9 @@
 .equip-name { font-weight: 700; font-size: min(1.95vw, 3.5dvh); line-height: 1.25; color: #ffffff; margin-bottom: 2%; }
 .equip-desc { font-size: min(1.55vw, 2.75dvh); line-height: 1.35; color: rgba(255, 255, 255, 0.88); }
 
-/* ランキング＆ハンドルネーム登録UI */
-.rank-reg-box { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6%; background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.4); border-radius: 8px; padding: 1.6% 2.2%; margin-bottom: 2%; }
-.rank-input { flex: 1 1 180px; padding: 0.45em 0.75em; font-family: "Noto Sans JP", sans-serif; font-size: min(1.9vw, 3.4dvh); font-weight: 700; color: #161412; background: #ffffff; border: 2px solid #000000; border-radius: 6px; }
-.rank-save-btn { padding: 0.48em 1.2em; font-family: "Noto Sans JP", sans-serif; font-size: min(1.85vw, 3.3dvh); font-weight: 700; color: #161412; background: #ffe885; border: none; border-radius: 6px; cursor: pointer; }
+.rank-reg-box { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 1.6%; background: rgba(255, 255, 255, 0.14); border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 8px; padding: 1.6% 2.2%; margin-bottom: 2%; }
+.rank-input { flex: 1 1 180px; padding: 0.48em 0.75em; font-family: "Noto Sans JP", sans-serif; font-size: min(1.9vw, 3.4dvh); font-weight: 700; color: #161412; background: #ffffff; border: 2px solid #000000; border-radius: 6px; touch-action: manipulation; }
+.rank-save-btn { flex: 0 0 auto; padding: 0.52em 1.3em; font-family: "Noto Sans JP", sans-serif; font-size: min(1.85vw, 3.3dvh); font-weight: 700; color: #161412; background: #ffe885; border: none; border-radius: 6px; cursor: pointer; touch-action: manipulation; }
 .rank-msg { width: 100%; margin: 0.6% 0 0 0; font-size: min(1.6vw, 2.8dvh); color: #ffe885; }
 .rank-list { display: flex; flex-direction: column; gap: 1%; }
 .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 1.1% 2%; border-radius: 6px; background: rgba(255, 255, 255, 0.1); font-size: min(1.85vw, 3.3dvh); }
@@ -236,7 +226,6 @@
 .menu-detail-back { display: inline-block; padding: 1.1% 5.0%; font-family: "Noto Sans JP", sans-serif; font-weight: 700; font-size: min(2.05vw, 3.7dvh); color: #ffffff; background-color: rgba(255, 255, 255, 0.2); border: 1.5px solid rgba(255, 255, 255, 0.75); border-radius: 999px; cursor: pointer; }
 .menu-detail-close, .setting-alert-close { display: inline-block; padding: 1.1% 6.5%; font-family: "Noto Sans JP", sans-serif; font-weight: 700; font-size: min(2.05vw, 3.7dvh); color: #161412; background-color: #ffffff; border: none; border-radius: 999px; cursor: pointer; }
 
-/* セッティング未完了アラートモーダル */
 .setting-alert-overlay { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0.2s ease; }
 .setting-alert-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 .setting-alert-box { position: relative; width: 68%; max-width: 760px; padding: 4.5% 5%; text-align: center; }
