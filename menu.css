@@ -44,7 +44,7 @@
   transform: rotate(0deg) scale(0.93);
 }
 
-/* 右上「Go Fishing」外周朱赤オーラ（通常合成で鮮明発光） */
+/* 右上「Go Fishing」外周朱赤オーラ（パディング拡張＋通常合成で鮮明発光） */
 .go-fishing-aura {
   position: absolute;
   top: -1.2%;
