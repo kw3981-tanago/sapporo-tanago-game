@@ -45,7 +45,6 @@ window.TanaGoMenuLoader = (() => {
       }, 80);
     }
   }
-
   function tick(now) {
     if (finished) return;
     if (!startTime) startTime = now;
@@ -135,7 +134,6 @@ window.TanaGoMenuUtils = {
     img.onerror = () => callback(src);
     img.src = src;
   },
-
   createExteriorCutoutImage(src, threshold, callback, maxDim = 420) {
     if (this._cutoutCache[src]) {
       callback(this._cutoutCache[src]);
@@ -202,15 +200,16 @@ window.TanaGoMenuUtils = {
       ctx.drawImage(img, 0, 0, w, h);
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
-      const isWhite = new Uint8Array(w * h);
-      for (let i = 0; i < w * h; i++) {
+      const totalPx = w * h;
+      const isWhite = new Uint8Array(totalPx);
+      for (let i = 0; i < totalPx; i++) {
         const p = i * 4;
         if (data[p] > threshold && data[p + 1] > threshold && data[p + 2] > threshold) {
           isWhite[i] = 1;
         }
       }
-      const isExterior = new Uint8Array(w * h);
-      const queue = new Int32Array(w * h);
+      const isExterior = new Uint8Array(totalPx);
+      const queue = new Int32Array(totalPx);
       let head = 0;
       let tail = 0;
       const pushIfWhite = (idx) => {
@@ -236,42 +235,118 @@ window.TanaGoMenuUtils = {
         if (cy > 0) pushIfWhite(cur - w);
         if (cy + 1 < h) pushIfWhite(cur + w);
       }
+      const dxs = [-1, 1, 0, 0, -1, 1, -1, 1];
+      const dys = [0, 0, -1, 1, -1, -1, 1, 1];
+      const inDist = new Float32Array(totalPx);
+      inDist.fill(1e9);
+      const inSrcX = new Int16Array(totalPx);
+      const inSrcY = new Int16Array(totalPx);
+      const inQ = new Int32Array(totalPx);
+      let inHead = 0;
+      let inTail = 0;
 
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = y * w + x;
+          if (!isExterior[idx]) {
+            let nearExt = (x === 0 || x === w - 1 || y === 0 || y === h - 1);
+            for (let k = 0; k < 8 && !nearExt; k++) {
+              const nx = x + dxs[k];
+              const ny = y + dys[k];
+              if (nx >= 0 && nx < w && ny >= 0 && ny < h && isExterior[ny * w + nx]) {
+                nearExt = true;
+              }
+            }
+            if (nearExt) {
+              inDist[idx] = 0;
+              inSrcX[idx] = x;
+              inSrcY[idx] = y;
+              inQ[inTail++] = idx;
+            }
+          }
+        }
+      }
+
+      let maxInDist = 1;
+      while (inHead < inTail) {
+        const cur = inQ[inHead++];
+        const cx = cur % w;
+        const cy = (cur / w) | 0;
+        const sx = inSrcX[cur];
+        const sy = inSrcY[cur];
+        for (let k = 0; k < 8; k++) {
+          const nx = cx + dxs[k];
+          const ny = cy + dys[k];
+          if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+          const nIdx = ny * w + nx;
+          if (isExterior[nIdx]) continue;
+          const nd = Math.hypot(nx - sx, ny - sy);
+          if (nd < inDist[nIdx]) {
+            inDist[nIdx] = nd;
+            if (nd > maxInDist) maxInDist = nd;
+            inSrcX[nIdx] = sx;
+            inSrcY[nIdx] = sy;
+            inQ[inTail++] = nIdx;
+          }
+        }
+      }
       const maskCanvas = document.createElement("canvas");
       maskCanvas.width = w;
       maskCanvas.height = h;
       const mCtx = maskCanvas.getContext("2d");
       const mImgData = mCtx.createImageData(w, h);
       const mData = mImgData.data;
+      const edgeRimPx = 1.2;
+      const coreSpan = Math.max(4, maxInDist - edgeRimPx);
+
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           const idx = y * w + x;
-          let hitHole = false;
-          for (let dy = -2; dy <= 2 && !hitHole; dy++) {
-            const ny = y + dy;
-            if (ny < 0 || ny >= h) continue;
-            for (let dx = -2; dx <= 2; dx++) {
-              const nx = x + dx;
-              if (nx < 0 || nx >= w) continue;
-              const nIdx = ny * w + nx;
-              if (isWhite[nIdx] && !isExterior[nIdx]) {
-                hitHole = true;
-                break;
+          if (isExterior[idx]) continue;
+          const p = idx * 4;
+          const isHole = isWhite[idx] === 1;
+          let nearHole = false;
+          if (!isHole) {
+            for (let dy = -2; dy <= 2 && !nearHole; dy++) {
+              const ny = y + dy;
+              if (ny < 0 || ny >= h) continue;
+              for (let dx = -2; dx <= 2; dx++) {
+                const nx = x + dx;
+                if (nx < 0 || nx >= w) continue;
+                const nIdx = ny * w + nx;
+                if (isWhite[nIdx] && !isExterior[nIdx]) {
+                  nearHole = true;
+                  break;
+                }
               }
             }
           }
-          if (hitHole) {
-            const p = idx * 4;
-            mData[p] = 18;
-            mData[p + 1] = 16;
-            mData[p + 2] = 14;
-            mData[p + 3] = 245;
+          if (isHole) {
+            mData[p] = 242;
+            mData[p + 1] = 252;
+            mData[p + 2] = 255;
+            mData[p + 3] = 255;
+          } else if (nearHole) {
+            mData[p] = 0;
+            mData[p + 1] = 95;
+            mData[p + 2] = 175;
+            mData[p + 3] = 235;
+          } else {
+            const dIn = inDist[idx];
+            if (dIn > edgeRimPx) {
+              const t = Math.min(1, (dIn - edgeRimPx) / coreSpan);
+              const glow = Math.pow(t, 0.58);
+              mData[p] = Math.round(90 * Math.pow(t, 1.4));
+              mData[p + 1] = Math.round(135 + 95 * glow);
+              mData[p + 2] = 255;
+              mData[p + 3] = Math.round(130 + 105 * glow);
+            }
           }
         }
       }
       mCtx.putImageData(mImgData, 0, 0);
-      const solidPx = 7;
-      const maxAuraR = Math.max(24, Math.round(Math.max(w, h) * 0.145));
+      const solidPx = 3;
+      const maxAuraR = Math.max(22, Math.round(Math.max(w, h) * 0.135));
       const pad = maxAuraR + 4;
       const aw = w + pad * 2;
       const ah = h + pad * 2;
@@ -298,8 +373,6 @@ window.TanaGoMenuUtils = {
         }
       }
 
-      const dxs = [-1, 1, 0, 0, -1, 1, -1, 1];
-      const dys = [0, 0, -1, 1, -1, -1, 1, 1];
       while (bHead < bTail) {
         const cur = bfsQ[bHead++];
         const cx = cur % aw;
@@ -331,13 +404,14 @@ window.TanaGoMenuUtils = {
       for (let i = 0; i < aTotal; i++) {
         const d = distGrid[i];
         if (d > 0 && d <= maxAuraR) {
+          const ratio = Math.max(0, 1 - (d - solidPx) / gradSpan);
           const alpha = d <= solidPx
             ? 255
-            : Math.round(255 * Math.pow(Math.max(0, 1 - (d - solidPx) / gradSpan), 1.15));
+            : Math.round(240 * Math.pow(ratio, 1.45));
           const p = i * 4;
-          aData[p] = 220;
-          aData[p + 1] = 28;
-          aData[p + 2] = 10;
+          aData[p] = 0;
+          aData[p + 1] = 168;
+          aData[p + 2] = 255;
           aData[p + 3] = alpha;
         }
       }
@@ -388,7 +462,6 @@ window.TanaGoMenuUtils = {
     return Boolean(s && s.gender && s.costume && s.rod && s.rig && s.hook);
   }
 };
-
 document.addEventListener("DOMContentLoaded", () => {
   window.TanaGoMenuUtils.resetSettings();
   window.TanaGoMenuLoader.start();
@@ -425,7 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/'/g, "'");
 
   const syncGoFishingReadyState = () => {
     const isComplete = window.TanaGoMenuUtils.isAllRequiredSettingsComplete();
@@ -469,7 +542,6 @@ document.addEventListener("DOMContentLoaded", () => {
       { id: "shinhan", name: "新半月", desc: "極小タナゴの口に吸い込まれる専用細軸鈎。", img: "090shinhan.jpg", cutout: false, locked: false }
     ]
   };
-
   const itemCount = menuItemsData.length;
   const stepAngle = 360 / itemCount;
   let currentAngle = 0;
@@ -568,7 +640,6 @@ document.addEventListener("DOMContentLoaded", () => {
   } else {
     window.TanaGoMenuLoader.step();
   }
-
   function bindPressEffect(hitEl, visualEl) {
     if (!hitEl || !visualEl) return;
     const setPressed = (p) => visualEl.classList.toggle("is-pressed", p);
@@ -632,7 +703,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!item.locked) {
         card.addEventListener("click", () => {
           if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
-          const wasAllComplete = window.TanaGoMenuUtils.isAllRequiredSettingsComplete();
           window.TanaGoMenuUtils.saveSetting(categoryKey, item.id);
           syncGoFishingReadyState();
           renderEquipSelector(categoryKey);
@@ -648,9 +718,6 @@ document.addEventListener("DOMContentLoaded", () => {
               }
             } else if (wIdx === WIZARD_KEYS.length - 1) {
               closeDetailModal();
-              if (!wasAllComplete && window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) {
-                navigateToSpotPage();
-              }
             }
           }, 350);
         });
@@ -694,7 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const safeSaved = escapeHtml(savedName);
     menuDetailBody.innerHTML =
       '<div class="rank-reg-box">' +
-      '<input type="text" id="handleNameInput" class="rank-input" maxlength="12" placeholder="ハンドルネームを入力（最大12文字）" value="' + safeSaved + '">' +
+      '<input type="text" id="handleNameInput" class="rank-input" maxlength="12" autocomplete="off" placeholder="ハンドルネーム（最大12文字）" value="' + safeSaved + '">' +
       '<button type="button" id="handleNameSaveBtn" class="rank-save-btn">登録・更新</button>' +
       '<p class="rank-msg" id="handleNameMsg">' +
       (savedName ? "現在の登録名：【 " + safeSaved + " 】" : "※ハンドルネームを登録するとランキングに反映されます。") +
@@ -712,6 +779,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (msgEl) msgEl.textContent = "※1文字以上入力してください。";
         return;
       }
+      inputEl.blur();
       try {
         localStorage.setItem("tanago_handle_name", val);
         renderRankingView();
@@ -721,8 +789,15 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     if (saveBtn && inputEl) {
-      saveBtn.addEventListener("click", doSave);
+      ["touchstart", "mousedown", "click"].forEach((ev) => {
+        inputEl.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+      });
+      saveBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        doSave();
+      });
       inputEl.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === "Enter") {
           e.preventDefault();
           doSave();
@@ -736,9 +811,15 @@ document.addEventListener("DOMContentLoaded", () => {
     menuDetailTitle.textContent = itemData.label;
     updateWizardBackButton(itemData.key);
     if (itemData.key === "rules") {
-      menuDetailBody.innerHTML = '<div class="rule-block"><p class="rule-heading">・ランキングモード</p><p class="rule-text">各釣場で「つ抜け(10匹釣り)」をどれだけ早く釣れるかを競う、時間との勝負！ゲーム内の時間進行は10倍速だからタイムアップにならないように気をつけよう！【最長3時間(リアル時間にして18分)】</p></div><div class="rule-block"><p class="rule-heading">・無限釣りモード</p><p class="rule-text">お好みの釣場で徹底的に釣果を上げよう！<br>こちらは通常の時間の流れだからのんびり楽しもう！</p></div>';
+      menuDetailBody.innerHTML =
+        '<div class="rule-block"><p class="rule-heading">・ランキングモード</p>' +
+        '<p class="rule-text">各釣場で「つ抜け(10匹釣り)」をどれだけ早く釣れるかを競う、時間との勝負！ゲーム内の時間進行は10倍速だからタイムアップにならないように気をつけよう！【最長3時間(リアル時間にして18分)】</p></div>' +
+        '<div class="rule-block"><p class="rule-heading">・無限釣りモード</p>' +
+        '<p class="rule-text">お好みの釣場で徹底的に釣果を上げよう！<br>こちらは通常の時間の流れだからのんびり楽しもう！</p></div>';
     } else if (itemData.key === "about") {
-      menuDetailBody.innerHTML = '<div class="rule-block"><p class="rule-text" style="padding-left:0;">江戸時代、大名や侍が精神を研ぎ澄ます修養として親しんだ日本古来のタナゴ釣り。極小の淡水魚を繊細な和竿とウキで狙う、静寂の「水辺の禅」ともいえる伝統文化です。</p></div><div class="rule-block"><p class="rule-text" style="padding-left:0;">現在、札幌周辺では移入種のタイリクバラタナゴが釣りの対象として親しまれています。繁殖期のオスがまとう宝石のような婚姻色と、微かなアタリに集中するひとときは、マナーや生態への配慮とともに、現代の訪日客にも深い日本の美意識を伝えてくれます。</p></div>';
+      menuDetailBody.innerHTML =
+        '<div class="rule-block"><p class="rule-text" style="padding-left:0;">江戸時代、大名や侍が精神を研ぎ澄ます修養として親しんだ日本古来のタナゴ釣り。極小の淡水魚を繊細な和竿とウキで狙う、静寂の「水辺の禅」ともいえる伝統文化です。</p></div>' +
+        '<div class="rule-block"><p class="rule-text" style="padding-left:0;">現在、札幌周辺では移入種のタイリクバラタナゴが釣りの対象として親しまれています。繁殖期のオスがまとう宝石のような婚姻色と、微かなアタリに集中するひとときは、マナーや生態への配慮とともに、現代の訪日客にも深い日本の美意識を伝えてくれます。</p></div>';
     } else if (EQUIP_CATALOG[itemData.key]) {
       renderEquipSelector(itemData.key);
     } else if (itemData.key === "ranking") {
@@ -758,9 +839,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (menuDetailX) menuDetailX.addEventListener("click", closeDetailModal);
   if (menuDetailClose) menuDetailClose.addEventListener("click", closeDetailModal);
-  if (menuDetailOverlay) menuDetailOverlay.addEventListener("click", (e) => { if (e.target === menuDetailOverlay) closeDetailModal(); });
-  const openAlert = () => { if (settingAlertOverlay) { settingAlertOverlay.classList.add("is-open"); settingAlertOverlay.setAttribute("aria-hidden", "false"); } };
-  const closeAlert = () => { if (settingAlertOverlay) { settingAlertOverlay.classList.remove("is-open"); settingAlertOverlay.setAttribute("aria-hidden", "true"); } };
+  if (menuDetailOverlay) {
+    menuDetailOverlay.addEventListener("click", (e) => {
+      if (e.target === menuDetailOverlay) closeDetailModal();
+    });
+  }
+
+  const openAlert = () => {
+    if (settingAlertOverlay) {
+      settingAlertOverlay.classList.add("is-open");
+      settingAlertOverlay.setAttribute("aria-hidden", "false");
+    }
+  };
+  const closeAlert = () => {
+    if (settingAlertOverlay) {
+      settingAlertOverlay.classList.remove("is-open");
+      settingAlertOverlay.setAttribute("aria-hidden", "true");
+    }
+  };
   if (goFishingHit) {
     goFishingHit.addEventListener("click", () => {
       if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) { openAlert(); return; }
@@ -768,8 +864,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   if (settingAlertClose) settingAlertClose.addEventListener("click", closeAlert);
-  if (settingAlertOverlay) settingAlertOverlay.addEventListener("click", (e) => { if (e.target === settingAlertOverlay) closeAlert(); });
-
+  if (settingAlertOverlay) {
+    settingAlertOverlay.addEventListener("click", (e) => {
+      if (e.target === settingAlertOverlay) closeAlert();
+    });
+  }
   let cachedStageWidth = stageEl ? stageEl.clientWidth : window.innerWidth;
   let lastRenderedAngle = NaN;
   const lockViewport = () => {
@@ -789,14 +888,16 @@ document.addEventListener("DOMContentLoaded", () => {
            (menuDetailOverlay && menuDetailOverlay.classList.contains("is-open")) ||
            (settingAlertOverlay && settingAlertOverlay.classList.contains("is-open"));
   }
+
   function getPointerAxis(e) {
-    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+    const touchList = e.touches;
+    const pt = (touchList && touchList.length > 0) ? touchList.item(0) : e;
     return window.matchMedia("(orientation: portrait)").matches ? pt.clientY : pt.clientX;
   }
 
   function initCarousel(frameDataUrl, iconDataUrls) {
-    const items = [];
-    const decodeTargets = [];
+    const items = new Array(itemCount);
+    const decodeTargets = new Array(itemCount * 2);
     for (let i = 0; i < itemCount; i++) {
       const item = document.createElement("div");
       item.className = "carousel-item";
@@ -806,13 +907,13 @@ document.addEventListener("DOMContentLoaded", () => {
       frameImg.alt = "";
       frameImg.className = "o-frame";
       item.appendChild(frameImg);
-      decodeTargets.push(frameImg);
+      decodeTargets[i * 2] = frameImg;
       const iconImg = document.createElement("img");
       iconImg.src = iconDataUrls[i];
       iconImg.alt = menuItemsData[i].label;
       iconImg.className = "menu-icon";
       item.appendChild(iconImg);
-      decodeTargets.push(iconImg);
+      decodeTargets[i * 2 + 1] = iconImg;
       const label = document.createElement("div");
       label.className = "item-label";
       label.textContent = menuItemsData[i].label;
@@ -827,8 +928,9 @@ document.addEventListener("DOMContentLoaded", () => {
         targetAngle -= diff * stepAngle;
       });
       ring.appendChild(item);
-      items.push(item);
+      items[i] = item;
     }
+
     function updateLayout(force) {
       if (!force && Math.abs(currentAngle - lastRenderedAngle) < 0.01) return;
       lastRenderedAngle = currentAngle;
@@ -845,14 +947,36 @@ document.addEventListener("DOMContentLoaded", () => {
         item.classList.toggle("is-back", cosVal <= -0.2);
       }
     }
+
     function animate() {
       currentAngle += (targetAngle - currentAngle) * 0.14;
       updateLayout(false);
       requestAnimationFrame(animate);
     }
-    const onStart = (e) => { if (!isUiHitTarget(e)) { isDragging = true; movedDistance = 0; startCoord = getPointerAxis(e); startAngle = currentAngle; } };
-    const onMove = (e) => { if (!isDragging) return; if (e.cancelable) e.preventDefault(); const d = getPointerAxis(e) - startCoord; movedDistance = Math.abs(d); currentAngle = startAngle + d * 0.35; targetAngle = currentAngle; };
-    const onEnd = () => { if (!isDragging) return; isDragging = false; targetAngle = Math.round(currentAngle / stepAngle) * stepAngle; lockViewport(); };
+
+    const onStart = (e) => {
+      if (!isUiHitTarget(e)) {
+        isDragging = true;
+        movedDistance = 0;
+        startCoord = getPointerAxis(e);
+        startAngle = currentAngle;
+      }
+    };
+    const onMove = (e) => {
+      if (!isDragging) return;
+      if (e.cancelable) e.preventDefault();
+      const d = getPointerAxis(e) - startCoord;
+      movedDistance = Math.abs(d);
+      currentAngle = startAngle + d * 0.35;
+      targetAngle = currentAngle;
+    };
+    const onEnd = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      targetAngle = Math.round(currentAngle / stepAngle) * stepAngle;
+      lockViewport();
+    };
+
     viewport.addEventListener("mousedown", onStart);
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onEnd);
@@ -874,8 +998,14 @@ document.addEventListener("DOMContentLoaded", () => {
     window.TanaGoMenuLoader.step();
     if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
   };
-  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => { frameUrl = url; checkAllLoaded(); }, 420);
+  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
+    frameUrl = url;
+    checkAllLoaded();
+  }, 420);
   menuItemsData.forEach((item, idx) => {
-    window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => { iconUrls[idx] = url; checkAllLoaded(); }, 240);
+    window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
+      iconUrls[idx] = url;
+      checkAllLoaded();
+    }, 240);
   });
 });
