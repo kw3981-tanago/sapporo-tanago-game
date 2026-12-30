@@ -200,7 +200,6 @@ window.TanaGoMenuUtils = {
     img.onerror = () => callback(src);
     img.src = src;
   },
-
   createButtonWithHoleMask(src, threshold, callback, maxDim = 260) {
     const img = new Image();
     img.crossOrigin = "Anonymous";
@@ -339,7 +338,9 @@ document.addEventListener("DOMContentLoaded", () => {
     { key: "ranking", label: "Ranking", icon: "jun.jpg" }
   ];
 
-  // 各装備・性別マスタデータ（後から配列追加・差し替え可能）
+  const WIZARD_KEYS = ["gender", "costume", "rod", "rig", "hook"];
+  let wizardTimer = null;
+
   const EQUIP_CATALOG = {
     gender: [
       { id: "male", name: "男性", desc: "札幌の水辺へ挑むタナゴ釣り師。", img: "09men.jpg", cutout: true, locked: false },
@@ -349,19 +350,59 @@ document.addEventListener("DOMContentLoaded", () => {
       { id: "kinari_tee", name: "生成Tシャツ", desc: "鱮GO!ロゴ入りキャップ＆生成Tシャツの基本装備。", img: "09cos.jpg", cutout: true, locked: false }
     ],
     rod: [
-      { id: "daiwa_hikage", name: "ダイヤ ひかげ", desc: "繊細なアタリを捉える和竿調のべ竿（0.9m）。", img: "09rod-ssk.jpg", cutout: false, locked: false }
+      { id: "susuki_rod", name: "すすき竿", desc: "繊細なアタリを捉える和竿調のべ竿（0.9m）。", img: "090susuki-r.jpg", cutout: false, locked: false }
     ],
     rig: [
-      { id: "uki_rig", name: "ウキ釣り仕掛け", desc: "シモリ・トウガラシウキ標準のタナゴ仕掛け。", img: "09uki.jpg", cutout: false, locked: false }
+      { id: "ren_shimo", name: "連動シモリ仕掛け", desc: "親ウキと連動シモリで微細なアタリを伝えるタナゴ仕掛け。", img: "090renshimo.jpg", cutout: false, locked: false }
     ],
     hook: [
-      { id: "okame", name: "オカメ", desc: "極小タナゴの口に吸い込まれる専用細軸鈎。", img: "09shinhan.jpg", cutout: false, locked: false }
+      { id: "shinhan", name: "新半月", desc: "極小タナゴの口に吸い込まれる専用細軸鈎。", img: "090shinhan.jpg", cutout: false, locked: false }
     ]
   };
 
   const itemCount = menuItemsData.length;
   const stepAngle = 360 / itemCount;
+  let currentAngle = 0, targetAngle = 0, isDragging = false, startCoord = 0, startAngle = 0, movedDistance = 0;
 
+  function rotateCarouselToKey(key) {
+    const idx = menuItemsData.findIndex((it) => it.key === key);
+    if (idx < 0) return;
+    const currentIndex = Math.round(-targetAngle / stepAngle);
+    let diff = idx - (((currentIndex % itemCount) + itemCount) % itemCount);
+    if (diff > itemCount / 2) diff -= itemCount;
+    if (diff < -itemCount / 2) diff += itemCount;
+    targetAngle -= diff * stepAngle;
+  }
+
+  function updateWizardBackButton(activeKey) {
+    if (!menuDetailClose || !menuDetailClose.parentElement) return;
+    const footer = menuDetailClose.parentElement;
+    let backBtn = document.getElementById("menuDetailBack");
+    if (!backBtn) {
+      backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.id = "menuDetailBack";
+      backBtn.className = "menu-detail-back";
+      backBtn.textContent = "◀ 戻る";
+      footer.insertBefore(backBtn, menuDetailClose);
+    }
+    const wIdx = WIZARD_KEYS.indexOf(activeKey);
+    if (wIdx > 0) {
+      backBtn.style.display = "inline-block";
+      backBtn.onclick = () => {
+        if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
+        const prevKey = WIZARD_KEYS[wIdx - 1];
+        const prevData = menuItemsData.find((it) => it.key === prevKey);
+        if (prevData) {
+          rotateCarouselToKey(prevKey);
+          openDetailModal(prevData);
+        }
+      };
+    } else {
+      backBtn.style.display = "none";
+      backBtn.onclick = null;
+    }
+  }
   if (tsunukeroImg) {
     window.TanaGoMenuUtils.createTransparentImage("tsunukero2.jpg", 225, (url) => {
       tsunukeroImg.src = url;
@@ -417,9 +458,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const settings = window.TanaGoMenuUtils.getSettings();
     const selectedId = settings[categoryKey] || "";
     const selectedItem = list.find((it) => it.id === selectedId);
+    const wIdx = WIZARD_KEYS.indexOf(categoryKey);
 
     const statusText = selectedItem
-      ? "現在の選択：【 " + selectedItem.name + " 】（タップで決定）"
+      ? "現在の選択：【 " + selectedItem.name + " 】（タップで次へ）"
       : "未選択です。カードをタップして選択してください。";
 
     menuDetailBody.innerHTML =
@@ -463,13 +505,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!item.locked) {
         card.addEventListener("click", () => {
+          if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
+          const wasAllComplete = window.TanaGoMenuUtils.isAllRequiredSettingsComplete();
           window.TanaGoMenuUtils.saveSetting(categoryKey, item.id);
           renderEquipSelector(categoryKey);
+
+          wizardTimer = setTimeout(() => {
+            wizardTimer = null;
+            if (!menuDetailOverlay || !menuDetailOverlay.classList.contains("is-open")) return;
+            if (wIdx >= 0 && wIdx < WIZARD_KEYS.length - 1) {
+              const nextKey = WIZARD_KEYS[wIdx + 1];
+              const nextData = menuItemsData.find((it) => it.key === nextKey);
+              if (nextData) {
+                rotateCarouselToKey(nextKey);
+                openDetailModal(nextData);
+              }
+            } else if (wIdx === WIZARD_KEYS.length - 1) {
+              closeDetailModal();
+              if (!wasAllComplete && window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) {
+                window.dispatchEvent(new CustomEvent("tanago:openSpotSelect"));
+              }
+            }
+          }, 350);
         });
       }
       row.appendChild(card);
     });
   }
+
   function renderRankingView() {
     const savedName = localStorage.getItem("tanago_handle_name") || "";
     const myBest = Number(localStorage.getItem("tanago_best_sec") || 0);
@@ -522,10 +585,11 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
-
   const openDetailModal = (itemData) => {
     if (!menuDetailOverlay || !menuDetailTitle || !menuDetailBody) return;
+    if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
     menuDetailTitle.textContent = itemData.label;
+    updateWizardBackButton(itemData.key);
 
     if (itemData.key === "rules") {
       menuDetailBody.innerHTML = `
@@ -559,6 +623,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const closeDetailModal = () => {
+    if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
     if (!menuDetailOverlay) return;
     menuDetailOverlay.classList.remove("is-open");
     menuDetailOverlay.setAttribute("aria-hidden", "true");
@@ -601,8 +666,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  let currentAngle = 0, targetAngle = 0, isDragging = false, startCoord = 0, startAngle = 0, movedDistance = 0;
-
   const lockViewport = () => { if (window.scrollY !== 0) window.scrollTo(0, 0); };
   window.addEventListener("load", () => setTimeout(lockViewport, 50));
   window.addEventListener("resize", lockViewport);
@@ -615,6 +678,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const inDetail = menuDetailOverlay && menuDetailOverlay.classList.contains("is-open");
     const inAlert = settingAlertOverlay && settingAlertOverlay.classList.contains("is-open");
     return inBack || inGo || inDetail || inAlert;
+  }
+
+  function getPointerAxis(e) {
+    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+    const isPortrait = window.matchMedia("(orientation: portrait)").matches;
+    return isPortrait ? pt.clientY : pt.clientX;
   }
 
   function initCarousel(frameDataUrl, iconDataUrls) {
@@ -671,32 +740,23 @@ document.addEventListener("DOMContentLoaded", () => {
       viewport.style.perspective = `${perspective}px`;
       ring.style.transform = `translateZ(${-radius}px) rotateY(${currentAngle}deg)`;
 
-      items.forEach((item, idx) => {
-        const itemAngle = idx * stepAngle;
-        item.style.transform = `rotateY(${itemAngle}deg) translateZ(${radius}px)`;
-
-        let relAngle = ((itemAngle + currentAngle) % 360 + 360) % 360;
-        if (relAngle > 180) relAngle -= 360;
-        const absAngle = Math.abs(relAngle);
-
-        item.classList.remove("is-active", "is-side", "is-back");
-        if (absAngle < 22.5) item.classList.add("is-active");
-        else if (absAngle < 105) item.classList.add("is-side");
-        else item.classList.add("is-back");
-      });
+      for (let i = 0; i < itemCount; i++) {
+        const angle = i * stepAngle;
+        const rad = ((angle + currentAngle) * Math.PI) / 180;
+        const cosVal = Math.cos(rad);
+        const item = items[i];
+        item.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
+        item.classList.toggle("is-active", cosVal > 0.85);
+        item.classList.toggle("is-side", cosVal <= 0.85 && cosVal > -0.2);
+        item.classList.toggle("is-back", cosVal <= -0.2);
+      }
     }
 
     function animate() {
-      if (!isDragging) currentAngle += (targetAngle - currentAngle) * 0.14;
+      currentAngle += (targetAngle - currentAngle) * 0.14;
       updateLayout();
       requestAnimationFrame(animate);
     }
-
-    const getPointerAxis = (e) => {
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
-      return window.matchMedia("(orientation: portrait)").matches ? cy : cx;
-    };
 
     const onStart = (e) => {
       if (isUiHitTarget(e)) return;
@@ -741,22 +801,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   let loadedCount = 0;
-const totalToLoad = itemCount + 1;
-let frameUrl = "image_f20a7730.jpg";
-const iconUrls = new Array(itemCount);
-const checkAllLoaded = () => {
-loadedCount += 1;
-window.TanaGoMenuLoader.step();
-if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
-};
-window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
-frameUrl = url;
-checkAllLoaded();
-}, 420);
-menuItemsData.forEach((item, idx) => {
-window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
-iconUrls[idx] = url;
-checkAllLoaded();
-}, 240);
-});
+  const totalToLoad = itemCount + 1;
+  let frameUrl = "image_f20a7730.jpg";
+  const iconUrls = new Array(itemCount);
+  const checkAllLoaded = () => {
+    loadedCount += 1;
+    window.TanaGoMenuLoader.step();
+    if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
+  };
+  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
+    frameUrl = url;
+    checkAllLoaded();
+  }, 420);
+  menuItemsData.forEach((item, idx) => {
+    window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
+      iconUrls[idx] = url;
+      checkAllLoaded();
+    }, 240);
+  });
 });
