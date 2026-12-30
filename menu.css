@@ -58,6 +58,21 @@
 .go-fishing-wrap.is-ready { opacity: 1; }
 .go-fishing-wrap.is-pressed { transform: scale(0.93); }
 
+.go-fishing-aura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+  pointer-events: none;
+  animation: fishTextBlink 2.4s ease-in-out infinite;
+}
+
+.go-fishing-wrap.is-all-set .go-fishing-aura {
+  display: block;
+}
+
 .go-fishing-mask {
   position: absolute;
   inset: 0;
