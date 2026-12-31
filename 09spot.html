@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>釣場選択 | 鱮GO! (tanaGo!)</title>
-  <link rel="stylesheet" href="style.css?v=20261231a">
-  <link rel="stylesheet" href="09spot.css?v=20261231a">
+  <link rel="stylesheet" href="style.css?v=20261231b">
+  <link rel="stylesheet" href="09spot.css?v=20261231b">
 </head>
 <body>
   <div class="stage" id="spotStage">
-    <div class="washi-bg" aria-hidden="true"></div>
+    <div class="dark-bg-layer" aria-hidden="true"></div>
 
     <header class="spot-header">
       <button type="button" class="spot-back-btn" id="spotBackBtn" aria-label="メニューへ戻る">◀ MENU</button>
@@ -32,8 +32,8 @@
 
         <div class="spot-modal-body">
           <div class="spot-map-stage">
-            <div class="spot-map-frame" id="spotMapFrame">
-              <img src="01barato-map.jpg" alt="茨戸川・篠路川ポイントマップ" class="spot-map-img" id="spotMapImg">
+            <div class="spot-map-frame">
+              <img src="01barato-map.jpg" alt="茨戸川・篠路川ポイントマップ" class="spot-map-img">
               <span class="map-pin-label" style="left: 31.5%; top: 39.5%; transform: translate(-100%, -50%);">焼肉屋●</span>
               <span class="map-pin-label" style="left: 53.5%; top: 47.5%; transform: translate(0, -50%);">●ガトーキングダム</span>
               <span class="map-pin-label" style="left: 68.5%; top: 66.5%; transform: translate(-100%, -50%);">篠路川→</span>
@@ -42,7 +42,7 @@
           </div>
 
           <div class="spot-mode-panel">
-            <p class="spot-mode-heading">ゲームモードを選択して実釣開始</p>
+            <p class="spot-mode-heading">ゲームモードを選択</p>
             <button type="button" class="spot-mode-btn is-ranking" data-mode="ranking">
               <span class="mode-btn-title">ランキングモード</span>
               <span class="mode-btn-desc">10倍速・つ抜け競走（最長3時間 / リアル18分）</span>
@@ -55,8 +55,31 @@
         </div>
       </div>
     </div>
+    <div class="point-select-overlay" id="pointSelectOverlay" aria-hidden="true">
+      <div class="point-top-bar">
+        <button type="button" class="point-back-btn" id="pointBackBtn">◀ モード選択へ戻る</button>
+        <span class="point-guide-text" id="pointGuideText">水辺の緑（光っている岸辺）をタップして釣りポイントを選択</span>
+      </div>
+
+      <div class="point-map-full-wrap">
+        <div class="point-map-frame" id="pointMapFrame">
+          <img src="01barato-map.jpg" alt="茨戸川・篠路川拡大マップ" class="spot-map-img" id="pointMapImg">
+          <canvas class="point-shore-overlay" id="pointShoreCanvas"></canvas>
+          <span class="map-pin-label" style="left: 31.5%; top: 39.5%; transform: translate(-100%, -50%);">焼肉屋●</span>
+          <span class="map-pin-label" style="left: 53.5%; top: 47.5%; transform: translate(0, -50%);">●ガトーキングダム</span>
+          <span class="map-pin-label" style="left: 68.5%; top: 66.5%; transform: translate(-100%, -50%);">篠路川→</span>
+          <span class="map-pin-label is-river" style="left: 62.0%; top: 21.0%; transform: translate(-50%, -50%);">茨戸川</span>
+          <div class="point-red-dot" id="pointRedDot" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="point-confirm-bar" id="pointConfirmBar" aria-hidden="true">
+        <span class="point-confirm-text">このポイントで良いですか？</span>
+        <button type="button" class="point-confirm-btn" id="pointConfirmBtn">決定</button>
+      </div>
+    </div>
   </div>
 
-  <script src="09spot.js?v=20261231a"></script>
+  <script src="09spot.js?v=20261231b"></script>
 </body>
 </html>
