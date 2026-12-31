@@ -17,29 +17,38 @@
   box-sizing: border-box;
 }
 
-.spot-back-btn {
+.bauhaus-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0.42em 0.95em;
+  font-family: "Noto Sans JP", Arial, sans-serif;
+  font-weight: 700;
+  font-size: min(1.85vw, 3.3dvh);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffffff;
+  background: rgba(22, 20, 18, 0.85);
+  border: 1.5px solid #ffffff;
+  border-radius: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bauhaus-back-btn:active {
+  background: #ffffff;
+  color: #161412;
+}
+
+.spot-back-pos {
   position: absolute;
   left: 2.5%;
   top: 50%;
   transform: translateY(-50%);
-  min-width: 48px;
-  min-height: 44px;
-  padding: 0.45em 1.0em;
-  font-family: Impact, "Arial Narrow", "Noto Sans JP", sans-serif;
-  font-size: min(2.2vw, 3.9dvh);
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.55);
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 6px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.1s ease, background-color 0.15s ease;
-}
-
-.spot-back-btn:active {
-  transform: translateY(-50%) scale(0.94);
-  background: rgba(255, 255, 255, 0.2);
 }
 
 .spot-title-wrap {
@@ -92,9 +101,8 @@
   display: flex;
   flex-direction: column;
   background: #161412;
-  border: 2.5px solid #161412;
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.42), 0 4px 12px rgba(0, 0, 0, 0.55);
-  border-radius: 10px;
+  border: 2px solid #ffffff;
+  border-radius: 0;
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.12s ease;
@@ -102,13 +110,12 @@
 }
 
 .spot-card:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .spot-card.is-empty {
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px dashed rgba(255, 255, 255, 0.32);
-  box-shadow: none;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px dashed rgba(255, 255, 255, 0.35);
   cursor: default;
   pointer-events: none;
 }
@@ -138,7 +145,6 @@
   align-items: center;
   justify-content: space-between;
 }
-
 .spot-card-name {
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
@@ -150,11 +156,12 @@
   font-family: "Noto Sans JP", sans-serif;
   font-size: min(1.3vw, 2.3dvh);
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 0;
   background: #d9381e;
   color: #ffffff;
   font-weight: 700;
 }
+
 .spot-modal-overlay {
   position: absolute;
   inset: 0;
@@ -178,16 +185,13 @@
 .spot-modal-box {
   width: 88%;
   height: 86%;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border: 2.5px solid rgba(255, 255, 255, 0.78);
-  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 2px solid #ffffff;
+  border-radius: 0;
   padding: 2.2% 3%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
 }
 
 .spot-modal-header {
@@ -196,7 +200,7 @@
   justify-content: space-between;
   padding-bottom: 1.4%;
   margin-bottom: 1.6%;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.5);
   flex-shrink: 0;
 }
 
@@ -207,19 +211,23 @@
   font-size: min(2.4vw, 4.3dvh);
   color: #ffffff;
 }
-
 .spot-modal-close {
   width: min(3.8vw, 6.8dvh);
   height: min(3.8vw, 6.8dvh);
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.16);
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 0;
+  border: 1.5px solid #ffffff;
+  background: rgba(22, 20, 18, 0.85);
   color: #ffffff;
   font-size: min(2.2vw, 3.9dvh);
   font-weight: 700;
   cursor: pointer;
+}
+
+.spot-modal-close:active {
+  background: #ffffff;
+  color: #161412;
 }
 
 .spot-modal-body {
@@ -244,10 +252,10 @@
   width: 100%;
   max-height: 100%;
   aspect-ratio: 16 / 9;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  border-radius: 8px;
+  border: 1.5px solid #ffffff;
+  border-radius: 0;
   overflow: hidden;
-  background: #88ff00;
+  background: #66ff00;
 }
 
 .spot-map-img {
@@ -264,21 +272,13 @@
   z-index: 4;
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
-  font-size: min(1.55vw, 2.8dvh);
+  font-size: min(1.65vw, 2.95dvh);
   line-height: 1.1;
+  letter-spacing: 0.02em;
   color: #161412;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 2px 5px;
-  border-radius: 4px;
-  border: 1px solid #161412;
+  mix-blend-mode: multiply;
   white-space: nowrap;
   pointer-events: none;
-}
-
-.map-pin-label.is-river {
-  background: rgba(0, 168, 255, 0.92);
-  color: #ffffff;
-  border-color: #004c73;
 }
 .spot-mode-panel {
   flex: 0 0 37%;
@@ -305,8 +305,8 @@
   justify-content: center;
   min-height: 54px;
   padding: 4% 5%;
-  border-radius: 10px;
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 0;
+  border: 1.5px solid #ffffff;
   cursor: pointer;
   text-align: left;
   transition: transform 0.1s ease;
@@ -314,7 +314,7 @@
 }
 
 .spot-mode-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .spot-mode-btn.is-ranking {
@@ -323,7 +323,7 @@
 }
 
 .spot-mode-btn.is-infinite {
-  background: rgba(22, 20, 18, 0.88);
+  background: rgba(22, 20, 18, 0.9);
   color: #ffffff;
 }
 
@@ -361,7 +361,6 @@
   visibility: visible;
   pointer-events: auto;
 }
-
 .point-top-bar {
   position: absolute;
   top: 1.8%;
@@ -375,29 +374,15 @@
   pointer-events: none;
 }
 
-.point-back-btn {
-  pointer-events: auto;
-  min-height: 40px;
-  padding: 0.35em 0.9em;
-  font-family: "Noto Sans JP", sans-serif;
-  font-weight: 700;
-  font-size: min(1.7vw, 3.0dvh);
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.72);
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  border-radius: 6px;
-  cursor: pointer;
-}
-
 .point-guide-text {
-  padding: 0.35em 0.9em;
+  padding: 0.42em 0.9em;
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 700;
   font-size: min(1.7vw, 3.0dvh);
   color: #ffe885;
-  background: rgba(0, 0, 0, 0.75);
-  border: 1px solid rgba(255, 232, 133, 0.6);
-  border-radius: 6px;
+  background: rgba(22, 20, 18, 0.85);
+  border: 1.5px solid #ffe885;
+  border-radius: 0;
 }
 
 .point-map-full-wrap {
@@ -417,8 +402,8 @@
   max-width: calc(100dvh * 16 / 9);
   max-height: calc(100vw * 9 / 16);
   aspect-ratio: 16 / 9;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 6px;
+  border: 1.5px solid #ffffff;
+  border-radius: 0;
   overflow: hidden;
   cursor: crosshair;
   touch-action: manipulation;
@@ -449,7 +434,6 @@
   background: #ff1e1e;
   border: 2.5px solid #ffffff;
   border-radius: 50%;
-  box-shadow: 0 0 10px rgba(255, 30, 30, 0.95), 0 2px 5px rgba(0, 0, 0, 0.7);
   transform: translate(-50%, -50%);
   display: none;
   pointer-events: none;
@@ -468,11 +452,10 @@
   display: flex;
   align-items: center;
   gap: 1.6em;
-  padding: 0.65em 1.4em;
-  background: rgba(0, 0, 0, 0.82);
-  border: 2px solid #ffffff;
-  border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+  padding: 0.6em 1.3em;
+  background: rgba(22, 20, 18, 0.92);
+  border: 1.5px solid #ffffff;
+  border-radius: 0;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -503,28 +486,28 @@
   color: #161412;
   background: #ffe885;
   border: none;
-  border-radius: 999px;
+  border-radius: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .point-confirm-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 @media (orientation: portrait) {
-  .spot-back-btn { font-size: min(2.2dvh, 3.9vw); }
+  .bauhaus-back-btn { font-size: min(1.85dvh, 3.3vw); }
   .spot-main-title { font-size: min(3.1dvh, 5.5vw); }
   .spot-sub-title { font-size: min(1.35dvh, 2.4vw); }
   .spot-card-name { font-size: min(2.0dvh, 3.6vw); }
   .spot-card-tag { font-size: min(1.3dvh, 2.3vw); }
   .spot-modal-title { font-size: min(2.4dvh, 4.3vw); }
   .spot-modal-close { width: min(3.8dvh, 6.8vw); height: min(3.8dvh, 6.8vw); font-size: min(2.2dvh, 3.9vw); }
-  .map-pin-label { font-size: min(1.55dvh, 2.8vw); }
+  .map-pin-label { font-size: min(1.65dvh, 2.95vw); }
   .spot-mode-heading { font-size: min(1.85dvh, 3.3vw); }
   .mode-btn-title { font-size: min(2.1dvh, 3.7vw); }
   .mode-btn-desc { font-size: min(1.35dvh, 2.4vw); }
-  .point-back-btn, .point-guide-text { font-size: min(1.7dvh, 3.0vw); }
+  .point-guide-text { font-size: min(1.7dvh, 3.0vw); }
   .point-map-frame { max-width: calc(100vw * 16 / 9); max-height: calc(100dvh * 9 / 16); }
   .point-red-dot { width: min(2.4dvh, 4.2vw); height: min(2.4dvh, 4.2vw); }
   .point-confirm-text, .point-confirm-btn { font-size: min(2.0dvh, 3.6vw); }
