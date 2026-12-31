@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>釣場選択 | 鱮GO! (tanaGo!)</title>
-  <link rel="stylesheet" href="style.css?v=20261231b">
-  <link rel="stylesheet" href="09spot.css?v=20261231b">
+  <link rel="stylesheet" href="style.css?v=20261231c">
+  <link rel="stylesheet" href="09spot.css?v=20261231c">
 </head>
 <body>
   <div class="stage" id="spotStage">
     <div class="dark-bg-layer" aria-hidden="true"></div>
 
     <header class="spot-header">
-      <button type="button" class="spot-back-btn" id="spotBackBtn" aria-label="メニューへ戻る">◀ MENU</button>
+      <button type="button" class="bauhaus-back-btn spot-back-pos" id="spotBackBtn" aria-label="メニューへ戻る">◀︎Back to menu</button>
       <div class="spot-title-wrap">
         <h1 class="spot-main-title">釣場選択</h1>
         <p class="spot-sub-title">SELECT FISHING SPOT</p>
@@ -37,7 +37,8 @@
               <span class="map-pin-label" style="left: 31.5%; top: 39.5%; transform: translate(-100%, -50%);">焼肉屋●</span>
               <span class="map-pin-label" style="left: 53.5%; top: 47.5%; transform: translate(0, -50%);">●ガトーキングダム</span>
               <span class="map-pin-label" style="left: 68.5%; top: 66.5%; transform: translate(-100%, -50%);">篠路川→</span>
-              <span class="map-pin-label is-river" style="left: 62.0%; top: 21.0%; transform: translate(-50%, -50%);">茨戸川</span>
+              <span class="map-pin-label" style="left: 62.0%; top: 21.0%; transform: translate(-50%, -50%);">茨戸川</span>
+              <span class="map-pin-label" style="left: 16.5%; top: 72.0%; transform: translate(0, -50%);">●セブンイレブン</span>
             </div>
           </div>
 
@@ -55,9 +56,10 @@
         </div>
       </div>
     </div>
+
     <div class="point-select-overlay" id="pointSelectOverlay" aria-hidden="true">
       <div class="point-top-bar">
-        <button type="button" class="point-back-btn" id="pointBackBtn">◀ モード選択へ戻る</button>
+        <button type="button" class="bauhaus-back-btn" id="pointBackBtn">◀︎Back to mode</button>
         <span class="point-guide-text" id="pointGuideText">水辺の緑（光っている岸辺）をタップして釣りポイントを選択</span>
       </div>
 
@@ -68,7 +70,8 @@
           <span class="map-pin-label" style="left: 31.5%; top: 39.5%; transform: translate(-100%, -50%);">焼肉屋●</span>
           <span class="map-pin-label" style="left: 53.5%; top: 47.5%; transform: translate(0, -50%);">●ガトーキングダム</span>
           <span class="map-pin-label" style="left: 68.5%; top: 66.5%; transform: translate(-100%, -50%);">篠路川→</span>
-          <span class="map-pin-label is-river" style="left: 62.0%; top: 21.0%; transform: translate(-50%, -50%);">茨戸川</span>
+          <span class="map-pin-label" style="left: 62.0%; top: 21.0%; transform: translate(-50%, -50%);">茨戸川</span>
+          <span class="map-pin-label" style="left: 16.5%; top: 72.0%; transform: translate(0, -50%);">●セブンイレブン</span>
           <div class="point-red-dot" id="pointRedDot" aria-hidden="true"></div>
         </div>
       </div>
@@ -80,6 +83,6 @@
     </div>
   </div>
 
-  <script src="09spot.js?v=20261231b"></script>
+  <script src="09spot.js?v=20261231c"></script>
 </body>
 </html>
