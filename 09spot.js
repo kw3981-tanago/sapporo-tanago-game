@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const MAP_W = 480;
   const MAP_H = 270;
   const SHORE_MIN_PX = 1;
-  const SHORE_MAX_PX = 16;
+  const SHORE_MAX_PX = 24;
   let validShoreMask = null;
   let mapReady = false;
 
@@ -112,7 +112,6 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
       }
-
       const mask = new Uint8Array(total);
       for (let i = 0; i < total; i++) {
         if (isGreenLand[i] && dist[i] >= SHORE_MIN_PX && dist[i] <= SHORE_MAX_PX) {
@@ -144,6 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
       validShoreMask = null;
     }
   }
+
   if (pointMapImg) {
     if (pointMapImg.complete) {
       analyzeShoreline(pointMapImg);
@@ -189,7 +189,6 @@ document.addEventListener("DOMContentLoaded", () => {
     pointOverlay.classList.remove("is-open");
     pointOverlay.setAttribute("aria-hidden", "true");
   }
-
   if (spotGrid) {
     SPOTS.forEach((spot) => {
       const card = document.createElement("div");
