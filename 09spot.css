@@ -267,6 +267,15 @@
   -webkit-user-select: none;
 }
 
+.map-bridge-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .map-pin-label {
   position: absolute;
   z-index: 4;
@@ -416,7 +425,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  animation: shorePulse 1.5s ease-in-out infinite;
+  animation: shorePulse 1.4s ease-in-out infinite;
 }
 
 @keyframes shorePulse {
