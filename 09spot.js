@@ -22,7 +22,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const pointBackBtn = document.getElementById("pointBackBtn");
   const pointGuideText = document.getElementById("pointGuideText");
   const pointMapFrame = document.getElementById("pointMapFrame");
-  const pointMapImg = document.getElementById("pointMapImg");
   const pointShoreCanvas = document.getElementById("pointShoreCanvas");
   const pointRedDot = document.getElementById("pointRedDot");
   const pointConfirmBar = document.getElementById("pointConfirmBar");
@@ -35,10 +34,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const MAP_W = 480;
   const MAP_H = 270;
-  const SHORE_MIN_PX = 1;
-  const SHORE_MAX_PX = 24;
-  let validShoreMask = null;
-  let mapReady = false;
+  const DRAW_STROKE_PX = 14;
+  const HIT_RADIUS_PX = 18;
+
+  // 手描き2本の岸辺軌跡（正規化座標 0.0〜1.0）
+  // 1本目：北岸（焼肉屋側・途中の細いホソも1本に接続）
+  // 2本目：南岸（ガトーキングダム側）
+  const SHORE_PATHS = [
+    [
+      [0.320, 0.505],
+      [0.380, 0.365],
+      [0.455, 0.235],
+      [0.545, 0.155],
+      [0.665, 0.132],
+      [0.785, 0.135],
+      [0.880, 0.155]
+    ],
+    [
+      [0.415, 0.595],
+      [0.425, 0.485],
+      [0.485, 0.385],
+      [0.575, 0.328],
+      [0.690, 0.318],
+      [0.795, 0.340]
+    ]
+  ];
 
   const SPOTS = [
     { id: "barato", name: "茨戸川", tag: "実釣テスト開放中", img: "barato.jpg", active: true },
@@ -48,142 +68,65 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "empty_5", name: "", tag: "", img: "", active: false },
     { id: "empty_6", name: "", tag: "", img: "", active: false }
   ];
-  // 多角形（ポリゴン）内外判定（正規化座標 0.0〜1.0）
-  function isPointInPoly(rx, ry, poly) {
-    let inside = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const xi = poly[i][0];
-      const yi = poly[i][1];
-      const xj = poly[j][0];
-      const yj = poly[j][1];
-      const intersect = ((yi > ry) !== (yj > ry)) &&
-        (rx < (xj - xi) * (ry - yi) / ((yj - yi) || 1e-9) + xi);
-      if (intersect) inside = !inside;
+  // 2本の岸辺軌跡を均一な太さの濃い深緑でCanvasに描画
+  function renderShorePaths() {
+    if (!pointShoreCanvas) return;
+    pointShoreCanvas.width = MAP_W;
+    pointShoreCanvas.height = MAP_H;
+    const ctx = pointShoreCanvas.getContext("2d");
+    ctx.clearRect(0, 0, MAP_W, MAP_H);
+    ctx.strokeStyle = "rgba(0, 75, 0, 0.92)";
+    ctx.lineWidth = DRAW_STROKE_PX;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    SHORE_PATHS.forEach((path) => {
+      if (!path || path.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(path[0][0] * MAP_W, path[0][1] * MAP_H);
+      for (let i = 1; i < path.length; i++) {
+        ctx.lineTo(path[i][0] * MAP_W, path[i][1] * MAP_H);
+      }
+      ctx.stroke();
+    });
+  }
+
+  // 点(px, py)と線分(ax, ay)-(bx, by)の最短距離（480x270基準ピクセル）
+  function distToSegment(px, py, ax, ay, bx, by) {
+    const vx = bx - ax;
+    const vy = by - ay;
+    const wx = px - ax;
+    const wy = py - ay;
+    const c1 = wx * vx + wy * vy;
+    if (c1 <= 0) return Math.hypot(px - ax, py - ay);
+    const c2 = vx * vx + vy * vy;
+    if (c2 <= c1) return Math.hypot(px - bx, py - by);
+    const t = c1 / c2;
+    const projX = ax + t * vx;
+    const projY = ay + t * vy;
+    return Math.hypot(px - projX, py - projY);
+  }
+
+  // タップ位置（正規化座標 rx, ry）が点滅している2本の岸辺帯上にあるか判定
+  function isValidShoreTap(rx, ry) {
+    const px = rx * MAP_W;
+    const py = ry * MAP_H;
+    for (let pIdx = 0; pIdx < SHORE_PATHS.length; pIdx++) {
+      const path = SHORE_PATHS[pIdx];
+      for (let i = 0; i < path.length - 1; i++) {
+        const ax = path[i][0] * MAP_W;
+        const ay = path[i][1] * MAP_H;
+        const bx = path[i + 1][0] * MAP_W;
+        const by = path[i + 1][1] * MAP_H;
+        if (distToSegment(px, py, ax, ay, bx, by) <= HIT_RADIUS_PX) {
+          return true;
+        }
+      }
     }
-    return inside;
+    return false;
   }
 
-  // 手描きピンク線の2区間（横画面正規化座標）を正確にトレース
-  const POLY_NORTH_EAST = [
-    [0.46, 0.29], [0.64, 0.29], [0.80, 0.37], [0.89, 0.52],
-    [0.89, 0.85], [0.76, 0.85], [0.76, 0.56], [0.66, 0.44],
-    [0.46, 0.38]
-  ];
-
-  const POLY_SOUTH_WEST = [
-    [0.27, 0.41], [0.47, 0.41], [0.60, 0.50], [0.68, 0.64],
-    [0.68, 0.84], [0.55, 0.84], [0.55, 0.66], [0.46, 0.54],
-    [0.27, 0.52]
-  ];
-
-  function isAllowedBaratoZone(x, y) {
-    const rx = x / MAP_W;
-    const ry = y / MAP_H;
-    return isPointInPoly(rx, ry, POLY_NORTH_EAST) || isPointInPoly(rx, ry, POLY_SOUTH_WEST);
-  }
-  function analyzeShoreline(imgEl) {
-    if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return;
-    try {
-      const workCanvas = document.createElement("canvas");
-      workCanvas.width = MAP_W;
-      workCanvas.height = MAP_H;
-      const wCtx = workCanvas.getContext("2d");
-      wCtx.drawImage(imgEl, 0, 0, MAP_W, MAP_H);
-      const data = wCtx.getImageData(0, 0, MAP_W, MAP_H).data;
-
-      const total = MAP_W * MAP_H;
-      const isWater = new Uint8Array(total);
-      const dist = new Float32Array(total);
-      dist.fill(1e9);
-
-      const srcX = new Int16Array(total);
-      const srcY = new Int16Array(total);
-      const queue = new Int32Array(total);
-      let head = 0;
-      let tail = 0;
-
-      for (let y = 0; y < MAP_H; y++) {
-        for (let x = 0; x < MAP_W; x++) {
-          const idx = y * MAP_W + x;
-          const p = idx * 4;
-          const r = data[p];
-          const b = data[p + 2];
-          if (b > 145 && b > r + 35) {
-            isWater[idx] = 1;
-            dist[idx] = 0;
-            srcX[idx] = x;
-            srcY[idx] = y;
-            queue[tail++] = idx;
-          }
-        }
-      }
-
-      const dxs = [-1, 1, 0, 0, -1, 1, -1, 1];
-      const dys = [0, 0, -1, 1, -1, -1, 1, 1];
-      while (head < tail) {
-        const cur = queue[head++];
-        const cx = cur % MAP_W;
-        const cy = (cur / MAP_W) | 0;
-        const sx = srcX[cur];
-        const sy = srcY[cur];
-        for (let k = 0; k < 8; k++) {
-          const nx = cx + dxs[k];
-          const ny = cy + dys[k];
-          if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) continue;
-          const nIdx = ny * MAP_W + nx;
-          if (isWater[nIdx]) continue;
-          const nd = Math.hypot(nx - sx, ny - sy);
-          if (nd <= SHORE_MAX_PX && nd < dist[nIdx]) {
-            dist[nIdx] = nd;
-            srcX[nIdx] = sx;
-            srcY[nIdx] = sy;
-            queue[tail++] = nIdx;
-          }
-        }
-      }
-      const mask = new Uint8Array(total);
-      for (let y = 0; y < MAP_H; y++) {
-        for (let x = 0; x < MAP_W; x++) {
-          const i = y * MAP_W + x;
-          if (!isWater[i] && dist[i] >= SHORE_MIN_PX && dist[i] <= SHORE_MAX_PX && isAllowedBaratoZone(x, y)) {
-            mask[i] = 1;
-          }
-        }
-      }
-      validShoreMask = mask;
-      mapReady = true;
-
-      if (pointShoreCanvas) {
-        pointShoreCanvas.width = MAP_W;
-        pointShoreCanvas.height = MAP_H;
-        const sCtx = pointShoreCanvas.getContext("2d");
-        const sImg = sCtx.createImageData(MAP_W, MAP_H);
-        const sData = sImg.data;
-        for (let i = 0; i < total; i++) {
-          if (mask[i]) {
-            const p = i * 4;
-            sData[p] = 0;
-            sData[p + 1] = 75;
-            sData[p + 2] = 0;
-            sData[p + 3] = 230;
-          }
-        }
-        sCtx.putImageData(sImg, 0, 0);
-      }
-    } catch (e) {
-      mapReady = false;
-      validShoreMask = null;
-    }
-  }
-
-  if (pointMapImg) {
-    if (pointMapImg.complete) {
-      analyzeShoreline(pointMapImg);
-    } else {
-      pointMapImg.addEventListener("load", () => analyzeShoreline(pointMapImg));
-    }
-  }
-
+  renderShorePaths();
   function openSpotModal(spot) {
     if (!modalOverlay || isNavigating) return;
     selectedSpotId = spot.id;
@@ -211,10 +154,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (pointGuideText) {
       pointGuideText.textContent = "水辺の緑（点滅している岸辺）をタップして釣りポイントを選択";
     }
+    renderShorePaths();
     closeSpotModal();
     pointOverlay.classList.add("is-open");
     pointOverlay.setAttribute("aria-hidden", "false");
   }
+
   function closePointSelect() {
     if (!pointOverlay) return;
     pointOverlay.classList.remove("is-open");
@@ -254,7 +199,6 @@ document.addEventListener("DOMContentLoaded", () => {
       spotGrid.appendChild(card);
     });
   }
-
   if (spotBackBtn) {
     spotBackBtn.addEventListener("click", () => {
       if (isNavigating) return;
@@ -304,13 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
       rx = Math.min(1, Math.max(0, rx));
       ry = Math.min(1, Math.max(0, ry));
 
-      const px = Math.min(MAP_W - 1, Math.max(0, Math.floor(rx * MAP_W)));
-      const py = Math.min(MAP_H - 1, Math.max(0, Math.floor(ry * MAP_H)));
-      const isValid = (!mapReady || !validShoreMask)
-        ? true
-        : (validShoreMask[py * MAP_W + px] === 1);
-
-      if (!isValid) {
+      if (!isValidShoreTap(rx, ry)) {
         if (pointGuideText) {
           pointGuideText.textContent = "※点滅している茨戸川の岸辺（2エリア）をタップしてください";
         }
