@@ -48,11 +48,15 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "empty_5", name: "", tag: "", img: "", active: false },
     { id: "empty_6", name: "", tag: "", img: "", active: false }
   ];
-
-  // 茨戸川と篠路川の合流口に仮想の堤防（遮断帯）を引き、篠路川側への探索流入を防ぐ
-  function isShinoroCutOff(x, y) {
-    // 480x270基準：合流部（x:148..208, y:154..164）を水平ラインで遮断
-    return (x >= 148 && x <= 208 && y >= 154 && y <= 164);
+  // 手書きピンク線の2区間（北東・焼肉屋側湾曲外岸 ＆ 南西・ガトーキングダム側湾曲内岸）のみ許可
+  function isAllowedBaratoZone(x, y) {
+    const rx = x / MAP_W;
+    const ry = y / MAP_H;
+    // 区間A：北東側（焼肉屋側）の湾曲外岸
+    const isNorthEastShore = (rx >= 0.34 && rx <= 0.87 && ry >= 0.14 && ry <= 0.54);
+    // 区間B：南西側（ガトーキングダム側・篠路川合流以東）の湾曲内岸
+    const isSouthWestShore = (rx >= 0.37 && rx <= 0.70 && ry >= 0.46 && ry <= 0.86);
+    return isNorthEastShore || isSouthWestShore;
   }
 
   function analyzeShoreline(imgEl) {
@@ -66,8 +70,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = wCtx.getImageData(0, 0, MAP_W, MAP_H).data;
 
       const total = MAP_W * MAP_H;
-      const rawWater = new Uint8Array(total);
+      const isWater = new Uint8Array(total);
       const isGreenLand = new Uint8Array(total);
+      const dist = new Float32Array(total);
+      dist.fill(1e9);
+
+      const srcX = new Int16Array(total);
+      const srcY = new Int16Array(total);
+      const queue = new Int32Array(total);
+      let head = 0;
+      let tail = 0;
 
       for (let y = 0; y < MAP_H; y++) {
         for (let x = 0; x < MAP_W; x++) {
@@ -76,63 +88,14 @@ document.addEventListener("DOMContentLoaded", () => {
           const r = data[p];
           const g = data[p + 1];
           const b = data[p + 2];
-          if (b > 150 && b > r + 40 && !isShinoroCutOff(x, y)) {
-            rawWater[idx] = 1;
+          if (b > 150 && b > r + 40) {
+            isWater[idx] = 1;
+            dist[idx] = 0;
+            srcX[idx] = x;
+            srcY[idx] = y;
+            queue[tail++] = idx;
           } else if (g > 140 && g > b + 40) {
             isGreenLand[idx] = 1;
-          }
-        }
-      }
-
-      // 茨戸川本流の確実な水色起点（上流側 x:96, y:24 付近）を探索
-      let seedIdx = -1;
-      const seedCandidates = [, [110, 40], [180, 110], [280, 140], [340, 210]
-      ];
-      for (let i = 0; i < seedCandidates.length; i++) {
-        const sx = seedCandidates[i][0];
-        const sy = seedCandidates[i][1];
-        const idx = sy * MAP_W + sx;
-        if (rawWater[idx]) {
-          seedIdx = idx;
-          break;
-        }
-      }
-
-      const isBaratoWater = new Uint8Array(total);
-      const dist = new Float32Array(total);
-      dist.fill(1e9);
-      const srcX = new Int16Array(total);
-      const srcY = new Int16Array(total);
-      const queue = new Int32Array(total);
-      let head = 0;
-      let tail = 0;
-
-      // 起点から連結する茨戸川本流の水面ピクセルのみ抽出（篠路川は除外）
-      if (seedIdx >= 0) {
-        const wQueue = new Int32Array(total);
-        let wHead = 0;
-        let wTail = 0;
-        isBaratoWater[seedIdx] = 1;
-        wQueue[wTail++] = seedIdx;
-        const wdx = [-1, 1, 0, 0];
-        const wdy = [0, 0, -1, 1];
-        while (wHead < wTail) {
-          const cur = wQueue[wHead++];
-          const cx = cur % MAP_W;
-          const cy = (cur / MAP_W) | 0;
-          dist[cur] = 0;
-          srcX[cur] = cx;
-          srcY[cur] = cy;
-          queue[tail++] = cur;
-          for (let k = 0; k < 4; k++) {
-            const nx = cx + wdx[k];
-            const ny = cy + wdy[k];
-            if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) continue;
-            const nIdx = ny * MAP_W + nx;
-            if (rawWater[nIdx] && !isBaratoWater[nIdx]) {
-              isBaratoWater[nIdx] = 1;
-              wQueue[wTail++] = nIdx;
-            }
           }
         }
       }
@@ -150,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const ny = cy + dys[k];
           if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) continue;
           const nIdx = ny * MAP_W + nx;
-          if (isBaratoWater[nIdx]) continue;
+          if (isWater[nIdx]) continue;
           const nd = Math.hypot(nx - sx, ny - sy);
           if (nd <= SHORE_MAX_PX && nd < dist[nIdx]) {
             dist[nIdx] = nd;
@@ -160,11 +123,13 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
       }
-
       const mask = new Uint8Array(total);
-      for (let i = 0; i < total; i++) {
-        if (isGreenLand[i] && dist[i] >= SHORE_MIN_PX && dist[i] <= SHORE_MAX_PX) {
-          mask[i] = 1;
+      for (let y = 0; y < MAP_H; y++) {
+        for (let x = 0; x < MAP_W; x++) {
+          const i = y * MAP_W + x;
+          if (isGreenLand[i] && dist[i] >= SHORE_MIN_PX && dist[i] <= SHORE_MAX_PX && isAllowedBaratoZone(x, y)) {
+            mask[i] = 1;
+          }
         }
       }
       validShoreMask = mask;
@@ -182,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
             sData[p] = 255;
             sData[p + 1] = 255;
             sData[p + 2] = 255;
-            sData[p + 3] = 165;
+            sData[p + 3] = 175;
           }
         }
         sCtx.putImageData(sImg, 0, 0);
@@ -238,7 +203,6 @@ document.addEventListener("DOMContentLoaded", () => {
     pointOverlay.classList.remove("is-open");
     pointOverlay.setAttribute("aria-hidden", "true");
   }
-
   if (spotGrid) {
     SPOTS.forEach((spot) => {
       const card = document.createElement("div");
@@ -330,7 +294,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!isValid) {
         if (pointGuideText) {
-          pointGuideText.textContent = "※別釣場や川の中・内陸は選べません。光っている茨戸川の岸辺をタップしてください";
+          pointGuideText.textContent = "※光っている茨戸川の岸辺（2エリア）をタップしてください";
         }
         return;
       }
@@ -375,4 +339,3 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("orientationchange", () => setTimeout(lockViewport, 120));
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 });
-
