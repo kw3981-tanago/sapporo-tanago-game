@@ -1,1 +1,62 @@
-09spot.html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>釣場選択 | 鱮GO! (tanaGo!)</title>
+  <link rel="stylesheet" href="style.css?v=20261231a">
+  <link rel="stylesheet" href="09spot.css?v=20261231a">
+</head>
+<body>
+  <div class="stage" id="spotStage">
+    <div class="washi-bg" aria-hidden="true"></div>
+
+    <header class="spot-header">
+      <button type="button" class="spot-back-btn" id="spotBackBtn" aria-label="メニューへ戻る">◀ MENU</button>
+      <div class="spot-title-wrap">
+        <h1 class="spot-main-title">釣場選択</h1>
+        <p class="spot-sub-title">SELECT FISHING SPOT</p>
+      </div>
+    </header>
+
+    <main class="spot-scroll-area" id="spotScrollArea">
+      <div class="spot-grid" id="spotGrid"></div>
+    </main>
+
+    <div class="spot-modal-overlay" id="spotModalOverlay" aria-hidden="true">
+      <div class="spot-modal-box" role="dialog" aria-modal="true" aria-labelledby="spotModalTitle">
+        <div class="spot-modal-header">
+          <h2 class="spot-modal-title" id="spotModalTitle">茨戸川（ポイントマップ）</h2>
+          <button type="button" class="spot-modal-close" id="spotModalClose" aria-label="閉じる">✕</button>
+        </div>
+
+        <div class="spot-modal-body">
+          <div class="spot-map-stage">
+            <div class="spot-map-frame" id="spotMapFrame">
+              <img src="01barato-map.jpg" alt="茨戸川・篠路川ポイントマップ" class="spot-map-img" id="spotMapImg">
+              <span class="map-pin-label" style="left: 31.5%; top: 39.5%; transform: translate(-100%, -50%);">焼肉屋●</span>
+              <span class="map-pin-label" style="left: 53.5%; top: 47.5%; transform: translate(0, -50%);">●ガトーキングダム</span>
+              <span class="map-pin-label" style="left: 68.5%; top: 66.5%; transform: translate(-100%, -50%);">篠路川→</span>
+              <span class="map-pin-label is-river" style="left: 62.0%; top: 21.0%; transform: translate(-50%, -50%);">茨戸川</span>
+            </div>
+          </div>
+
+          <div class="spot-mode-panel">
+            <p class="spot-mode-heading">ゲームモードを選択して実釣開始</p>
+            <button type="button" class="spot-mode-btn is-ranking" data-mode="ranking">
+              <span class="mode-btn-title">ランキングモード</span>
+              <span class="mode-btn-desc">10倍速・つ抜け競走（最長3時間 / リアル18分）</span>
+            </button>
+            <button type="button" class="spot-mode-btn is-infinite" data-mode="infinite">
+              <span class="mode-btn-title">無限釣りモード</span>
+              <span class="mode-btn-desc">通常時間・のんびり自由に実釣</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="09spot.js?v=20261231a"></script>
+</body>
+</html>
