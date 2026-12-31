@@ -48,17 +48,39 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "empty_5", name: "", tag: "", img: "", active: false },
     { id: "empty_6", name: "", tag: "", img: "", active: false }
   ];
-  // 手書きピンク線の2区間（北東・焼肉屋側湾曲外岸 ＆ 南西・ガトーキングダム側湾曲内岸）のみ許可
+  // 多角形（ポリゴン）内外判定（正規化座標 0.0〜1.0）
+  function isPointInPoly(rx, ry, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0];
+      const yi = poly[i][1];
+      const xj = poly[j][0];
+      const yj = poly[j][1];
+      const intersect = ((yi > ry) !== (yj > ry)) &&
+        (rx < (xj - xi) * (ry - yi) / ((yj - yi) || 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  // 手描きピンク線の2区間（横画面正規化座標）を正確にトレース
+  const POLY_NORTH_EAST = [
+    [0.46, 0.29], [0.64, 0.29], [0.80, 0.37], [0.89, 0.52],
+    [0.89, 0.85], [0.76, 0.85], [0.76, 0.56], [0.66, 0.44],
+    [0.46, 0.38]
+  ];
+
+  const POLY_SOUTH_WEST = [
+    [0.27, 0.41], [0.47, 0.41], [0.60, 0.50], [0.68, 0.64],
+    [0.68, 0.84], [0.55, 0.84], [0.55, 0.66], [0.46, 0.54],
+    [0.27, 0.52]
+  ];
+
   function isAllowedBaratoZone(x, y) {
     const rx = x / MAP_W;
     const ry = y / MAP_H;
-    // 区間A：北東側（焼肉屋側）の湾曲外岸
-    const isNorthEastShore = (rx >= 0.34 && rx <= 0.87 && ry >= 0.14 && ry <= 0.54);
-    // 区間B：南西側（ガトーキングダム側・篠路川合流以東）の湾曲内岸
-    const isSouthWestShore = (rx >= 0.37 && rx <= 0.70 && ry >= 0.46 && ry <= 0.86);
-    return isNorthEastShore || isSouthWestShore;
+    return isPointInPoly(rx, ry, POLY_NORTH_EAST) || isPointInPoly(rx, ry, POLY_SOUTH_WEST);
   }
-
   function analyzeShoreline(imgEl) {
     if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return;
     try {
@@ -71,7 +93,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const total = MAP_W * MAP_H;
       const isWater = new Uint8Array(total);
-      const isGreenLand = new Uint8Array(total);
       const dist = new Float32Array(total);
       dist.fill(1e9);
 
@@ -86,16 +107,13 @@ document.addEventListener("DOMContentLoaded", () => {
           const idx = y * MAP_W + x;
           const p = idx * 4;
           const r = data[p];
-          const g = data[p + 1];
           const b = data[p + 2];
-          if (b > 150 && b > r + 40) {
+          if (b > 145 && b > r + 35) {
             isWater[idx] = 1;
             dist[idx] = 0;
             srcX[idx] = x;
             srcY[idx] = y;
             queue[tail++] = idx;
-          } else if (g > 140 && g > b + 40) {
-            isGreenLand[idx] = 1;
           }
         }
       }
@@ -127,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (let y = 0; y < MAP_H; y++) {
         for (let x = 0; x < MAP_W; x++) {
           const i = y * MAP_W + x;
-          if (isGreenLand[i] && dist[i] >= SHORE_MIN_PX && dist[i] <= SHORE_MAX_PX && isAllowedBaratoZone(x, y)) {
+          if (!isWater[i] && dist[i] >= SHORE_MIN_PX && dist[i] <= SHORE_MAX_PX && isAllowedBaratoZone(x, y)) {
             mask[i] = 1;
           }
         }
@@ -144,10 +162,10 @@ document.addEventListener("DOMContentLoaded", () => {
         for (let i = 0; i < total; i++) {
           if (mask[i]) {
             const p = i * 4;
-            sData[p] = 255;
-            sData[p + 1] = 255;
-            sData[p + 2] = 255;
-            sData[p + 3] = 175;
+            sData[p] = 0;
+            sData[p + 1] = 75;
+            sData[p + 2] = 0;
+            sData[p + 3] = 230;
           }
         }
         sCtx.putImageData(sImg, 0, 0);
@@ -191,18 +209,18 @@ document.addEventListener("DOMContentLoaded", () => {
       pointConfirmBar.setAttribute("aria-hidden", "true");
     }
     if (pointGuideText) {
-      pointGuideText.textContent = "水辺の緑（光っている岸辺）をタップして釣りポイントを選択";
+      pointGuideText.textContent = "水辺の緑（点滅している岸辺）をタップして釣りポイントを選択";
     }
     closeSpotModal();
     pointOverlay.classList.add("is-open");
     pointOverlay.setAttribute("aria-hidden", "false");
   }
-
   function closePointSelect() {
     if (!pointOverlay) return;
     pointOverlay.classList.remove("is-open");
     pointOverlay.setAttribute("aria-hidden", "true");
   }
+
   if (spotGrid) {
     SPOTS.forEach((spot) => {
       const card = document.createElement("div");
@@ -294,7 +312,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!isValid) {
         if (pointGuideText) {
-          pointGuideText.textContent = "※光っている茨戸川の岸辺（2エリア）をタップしてください";
+          pointGuideText.textContent = "※点滅している茨戸川の岸辺（2エリア）をタップしてください";
         }
         return;
       }
