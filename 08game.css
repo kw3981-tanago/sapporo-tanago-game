@@ -39,27 +39,13 @@ html, body {
   }
 }
 
-.game-layer {
+.game-layer, .camera-zoom-layer, .bg-viewport, .sprite-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
-}
-
-.camera-zoom-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.bg-viewport {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+  pointer-events: none;
 }
 
 .bg-image {
@@ -73,26 +59,16 @@ html, body {
   pointer-events: none;
 }
 
-.sprite-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* =========================================================
-   左上HUD（09spot.css 共通戻るボタン＋黒ベタシンプルHUD）
-   ========================================================= */
+/* 左上HUD（横並び：Backボタン＋黒ベタシンプルHUD） */
 .hud-top-left {
   position: absolute;
   top: 1.8%;
   left: 2.2%;
   z-index: 20;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45em;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6em;
   pointer-events: none;
 }
 
@@ -123,34 +99,39 @@ html, body {
   color: #161412;
 }
 
-/* 黒ベタ枠＋白抜き文字シンプルHUD */
 .hud-black-box {
   display: inline-flex;
   align-items: center;
   gap: 0.65em;
-  padding: 0.38em 0.8em;
+  min-height: 44px;
+  padding: 0.42em 0.85em;
   background: #161412;
   color: #ffffff;
   font-family: "Noto Sans JP", Arial, sans-serif;
   font-weight: 700;
-  font-size: min(1.65vw, 2.95dvh);
+  font-size: min(1.7vw, 3.0dvh);
   letter-spacing: 0.05em;
-  line-height: 1.2;
+  line-height: 1.1;
   white-space: nowrap;
   border-radius: 0;
 }
 
-.hud-sep {
-  opacity: 0.45;
-}
-/* =========================================================
-   右上・右下 立体・陰影・光沢＋多言語フレキシブル幅ボタン
-   ========================================================= */
+.hud-sep { opacity: 0.45; }
+
+/* 右上・左下・右下 アクションUI */
 .hud-top-right {
   position: absolute;
   top: 1.8%;
   right: 2.2%;
   z-index: 20;
+  pointer-events: none;
+}
+
+.action-controls-bottom-left {
+  position: absolute;
+  left: 2.6%;
+  bottom: 3.4%;
+  z-index: 25;
   pointer-events: none;
 }
 
@@ -161,12 +142,19 @@ html, body {
   z-index: 25;
   display: flex;
   flex-direction: row;
-  align-items: center;
-  gap: 0.6em;
+  align-items: flex-end;
+  gap: 1.1vw;
   pointer-events: none;
 }
 
-/* 立体・陰影・光沢・文字数連動可変幅ボタン（全アクション共通） */
+.round-stack-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4dvh;
+}
+
+/* 立体・陰影・光沢ボタン共通 */
 .bauhaus-3d-btn {
   position: relative;
   display: inline-flex;
@@ -189,19 +177,8 @@ html, body {
   border-left-color: #7c7c7c;
   border-bottom-color: #080808;
   border-right-color: #121212;
-  background: linear-gradient(
-    180deg,
-    #4c4c4c 0%,
-    #252525 18%,
-    #121212 52%,
-    #060606 88%,
-    #1c1c1c 100%
-  );
-  box-shadow:
-    0 5px 11px rgba(0, 0, 0, 0.78),
-    0 2px 3px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.95);
+  background: linear-gradient(180deg, #4c4c4c 0%, #252525 18%, #121212 52%, #060606 88%, #1c1c1c 100%);
+  box-shadow: 0 5px 11px rgba(0, 0, 0, 0.78), 0 2px 3px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.95);
   text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(255, 255, 255, 0.18);
   cursor: pointer;
   pointer-events: auto;
@@ -210,7 +187,6 @@ html, body {
   transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.07s ease;
 }
 
-/* 上部の光反射（スペキュラハイライト） */
 .bauhaus-3d-btn::before {
   content: "";
   position: absolute;
@@ -218,28 +194,15 @@ html, body {
   left: 2px;
   right: 2px;
   height: 44%;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.36) 0%,
-    rgba(255, 255, 255, 0.08) 70%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0) 100%);
   pointer-events: none;
 }
 
 .bauhaus-3d-btn:active,
 .bauhaus-3d-btn.is-active {
   transform: translateY(3px);
-  background: linear-gradient(
-    180deg,
-    #161616 0%,
-    #090909 55%,
-    #1c1c1c 100%
-  );
-  box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.85),
-    inset 0 2px 5px rgba(0, 0, 0, 0.95),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #161616 0%, #090909 55%, #1c1c1c 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), inset 0 2px 5px rgba(0, 0, 0, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .bauhaus-3d-btn.is-active {
@@ -247,42 +210,56 @@ html, body {
   outline-offset: -3px;
 }
 
-.bauhaus-3d-label {
-  position: relative;
-  z-index: 1;
+/* 丸型ボタン（誘い・アワセ・エサ付け） */
+.bauhaus-round-btn {
+  border-radius: 50%;
+  padding: 0;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.82), 0 2px 4px rgba(0, 0, 0, 0.94), inset 0 2px 2px rgba(255, 255, 255, 0.48), inset 0 -3px 5px rgba(0, 0, 0, 0.96);
 }
 
-/* =========================================================
-   白空白の丸版サブ画面（ボタンに被らない上部中央配置）
-   ========================================================= */
+.bauhaus-round-btn::before {
+  top: 4%;
+  left: 14%;
+  right: 14%;
+  height: 42%;
+  border-radius: 50%;
+}
+
+.bauhaus-round-main {
+  width: min(10.5vw, 18.5dvh);
+  height: min(10.5vw, 18.5dvh);
+  font-size: min(2.2vw, 3.9dvh);
+}
+
+.bauhaus-round-bait {
+  width: min(8.8vw, 15.5dvh);
+  height: min(8.8vw, 15.5dvh);
+  font-size: min(1.75vw, 3.1dvh);
+}
+
+.bauhaus-3d-label { position: relative; z-index: 1; }
+
+/* 白空白の共通丸版サブ画面（拡大＆右寄り配置） */
 .round-sub-window {
   position: absolute;
-  top: 13%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(26vw, 46dvh);
-  height: min(26vw, 46dvh);
+  top: 14%;
+  right: 16.5%;
+  width: min(36vw, 64dvh);
+  height: min(36vw, 64dvh);
   border-radius: 50%;
   background-color: #ffffff;
   border: 2.5px solid #161412;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
   z-index: 22;
   display: none;
   overflow: hidden;
   pointer-events: auto;
 }
 
-.round-sub-window.is-open {
-  display: block;
-}
+.round-sub-window.is-open { display: block; }
+.round-sub-window-body { width: 100%; height: 100%; background-color: #ffffff; }
 
-.round-sub-window-body {
-  width: 100%;
-  height: 100%;
-  background-color: #ffffff;
-}
-
-/* NOT FOUND 画面（09spot.css モーダル準拠） */
+/* NOT FOUND 画面 */
 .not-found-overlay {
   position: absolute;
   inset: 0;
@@ -293,9 +270,7 @@ html, body {
   background: rgba(0, 0, 0, 0.78);
 }
 
-.not-found-overlay.is-open {
-  display: flex;
-}
+.not-found-overlay.is-open { display: flex; }
 
 .not-found-box {
   border: 2px solid #ffffff;
@@ -307,28 +282,17 @@ html, body {
   max-width: 82%;
 }
 
-.not-found-code {
-  font-size: min(3.4vw, 6.0dvh);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  margin-bottom: 0.5em;
-}
-
-.not-found-desc {
-  font-size: min(1.8vw, 3.2dvh);
-  line-height: 1.6;
-  margin-bottom: 1.4em;
-  color: #e4e0d8;
-}
+.not-found-code { font-size: min(3.4vw, 6.0dvh); font-weight: 700; letter-spacing: 0.14em; margin-bottom: 0.5em; }
+.not-found-desc { font-size: min(1.8vw, 3.2dvh); line-height: 1.6; margin-bottom: 1.4em; color: #e4e0d8; }
 
 @media (orientation: portrait) {
   .bauhaus-back-btn { font-size: min(1.85dvh, 3.3vw); }
-  .hud-black-box { font-size: min(1.65dvh, 2.95vw); }
+  .hud-black-box { font-size: min(1.7dvh, 3.0vw); }
   .bauhaus-3d-btn { font-size: min(1.9dvh, 3.4vw); }
-  .round-sub-window {
-    width: min(26dvh, 46vw);
-    height: min(26dvh, 46vw);
-  }
+  .bauhaus-round-main { width: min(10.5dvh, 18.5vw); height: min(10.5dvh, 18.5vw); font-size: min(2.2dvh, 3.9vw); }
+  .bauhaus-round-bait { width: min(8.8dvh, 15.5vw); height: min(8.8dvh, 15.5vw); font-size: min(1.75dvh, 3.1vw); }
+  .round-sub-window { width: min(36dvh, 64vw); height: min(36dvh, 64vw); }
   .not-found-code { font-size: min(3.4dvh, 6.0vw); }
   .not-found-desc { font-size: min(1.8dvh, 3.2vw); }
 }
+
