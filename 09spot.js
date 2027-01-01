@@ -64,11 +64,19 @@ document.addEventListener("DOMContentLoaded", () => {
       (rx < 0.56 || ry <= 0.25));
   }
 
-  // 南岸（ガトーキングダム側）候補判定（連結成分抽出で本流南岸のみ残し篠路川を除外）
+  // 南岸（ガトーキングダム側）候補判定
   function isSouthBaratoBank(x, y) {
     const rx = x / MAP_W;
     const ry = y / MAP_H;
     return (rx >= 0.42 && rx <= 0.82 && ry >= 0.26 && ry <= 0.63);
+  }
+
+  // 浅いプールポイント（北岸カーブ斜め区間）のファジー判定
+  function detectBaratoPointType(pctX, pctY) {
+    if (pctX >= 31 && pctX <= 57 && pctY >= 10 && pctY <= 44) {
+      return "pool";
+    }
+    return "normal";
   }
 
   // 指定候補マスクから最大面積の連結成分（1塊）のみを抽出する
@@ -363,7 +371,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const pctX = +(rx * 100).toFixed(2);
       const pctY = +(ry * 100).toFixed(2);
-      chosenPoint = { x: pctX, y: pctY };
+      const pointType = detectBaratoPointType(pctX, pctY);
+      chosenPoint = { x: pctX, y: pctY, type: pointType };
 
       if (pointRedDot) {
         pointRedDot.style.left = pctX + "%";
@@ -371,7 +380,8 @@ document.addEventListener("DOMContentLoaded", () => {
         pointRedDot.classList.add("is-visible");
       }
       if (pointGuideText) {
-        pointGuideText.textContent = "選択完了（別の岸辺をタップで変更可能）";
+        const label = pointType === "pool" ? "【浅いプールポイント】" : "【通常ポイント】";
+        pointGuideText.textContent = label + " 選択完了（別の岸辺をタップで変更可能）";
       }
       if (pointConfirmBar) {
         pointConfirmBar.classList.add("is-open");
@@ -388,6 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
         sessionStorage.setItem("tanago_spot", selectedSpotId);
         sessionStorage.setItem("tanago_mode", selectedMode);
         sessionStorage.setItem("tanago_point", JSON.stringify(chosenPoint));
+        sessionStorage.setItem("tanago_point_type", chosenPoint.type || "normal");
       } catch (e) {}
       window.location.href = "08game.html";
     });
