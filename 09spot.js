@@ -56,16 +56,62 @@ document.addEventListener("DOMContentLoaded", () => {
     return (rx >= 0.61 && rx <= 0.67 && ry >= 0.0 && ry <= 0.16);
   }
 
-  // 正式画像（01barato-map.jpg）上の指定2区間（北岸：焼肉屋側 / 南岸：ガトーキングダム側）フィルタ
-  function isAllowedBaratoShore(x, y) {
+  // 北岸（焼肉屋側）判定
+  function isNorthBaratoBank(x, y) {
     const rx = x / MAP_W;
     const ry = y / MAP_H;
-    // 北岸（焼肉屋側）：中州東側〜右端カーブ北側（y < 0.27 で本流の北側を確実に分離）
-    const isNorthBank = (rx >= 0.31 && rx <= 0.88 && ry >= 0.03 && ry <= 0.54 &&
+    return (rx >= 0.31 && rx <= 0.88 && ry >= 0.03 && ry <= 0.54 &&
       (rx < 0.56 || ry <= 0.25));
-    // 南岸（ガトーキングダム側）：篠路川合流東側〜カーブ内側（y >= 0.26 で北岸と分離）
-    const isSouthBank = (rx >= 0.42 && rx <= 0.82 && ry >= 0.26 && ry <= 0.63);
-    return isNorthBank || isSouthBank;
+  }
+
+  // 南岸（ガトーキングダム側）候補判定（連結成分抽出で本流南岸のみ残し篠路川を除外）
+  function isSouthBaratoBank(x, y) {
+    const rx = x / MAP_W;
+    const ry = y / MAP_H;
+    return (rx >= 0.42 && rx <= 0.82 && ry >= 0.26 && ry <= 0.63);
+  }
+
+  // 指定候補マスクから最大面積の連結成分（1塊）のみを抽出する
+  function extractLargestComponent(candidateMask, outMask, total, dxs, dys) {
+    const visited = new Uint8Array(total);
+    const bfsQueue = new Int32Array(total);
+    let bestIndices = null;
+    let bestSize = 0;
+
+    for (let i = 0; i < total; i++) {
+      if (!candidateMask[i] || visited[i]) continue;
+      let qHead = 0;
+      let qTail = 0;
+      visited[i] = 1;
+      bfsQueue[qTail++] = i;
+
+      while (qHead < qTail) {
+        const cur = bfsQueue[qHead++];
+        const cx = cur % MAP_W;
+        const cy = (cur / MAP_W) | 0;
+        for (let k = 0; k < 8; k++) {
+          const nx = cx + dxs[k];
+          const ny = cy + dys[k];
+          if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) continue;
+          const nIdx = ny * MAP_W + nx;
+          if (candidateMask[nIdx] && !visited[nIdx]) {
+            visited[nIdx] = 1;
+            bfsQueue[qTail++] = nIdx;
+          }
+        }
+      }
+
+      if (qTail > bestSize) {
+        bestSize = qTail;
+        bestIndices = bfsQueue.slice(0, qTail);
+      }
+    }
+
+    if (bestIndices) {
+      for (let j = 0; j < bestIndices.length; j++) {
+        outMask[bestIndices[j]] = 1;
+      }
+    }
   }
 
   function analyzeShoreline(imgEl) {
@@ -129,15 +175,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      const mask = new Uint8Array(total);
+      const northCand = new Uint8Array(total);
+      const southCand = new Uint8Array(total);
       for (let y = 0; y < MAP_H; y++) {
         for (let x = 0; x < MAP_W; x++) {
           const i = y * MAP_W + x;
-          if (!isWater[i] && dist[i] >= SHORE_MIN_PX && dist[i] <= SHORE_MAX_PX && isAllowedBaratoShore(x, y)) {
-            mask[i] = 1;
+          if (!isWater[i] && dist[i] >= SHORE_MIN_PX && dist[i] <= SHORE_MAX_PX) {
+            if (isNorthBaratoBank(x, y)) northCand[i] = 1;
+            if (isSouthBaratoBank(x, y)) southCand[i] = 1;
           }
         }
       }
+
+      const mask = new Uint8Array(total);
+      extractLargestComponent(northCand, mask, total, dxs, dys);
+      extractLargestComponent(southCand, mask, total, dxs, dys);
+
       validShoreMask = mask;
       mapReady = true;
 
@@ -163,7 +216,6 @@ document.addEventListener("DOMContentLoaded", () => {
       validShoreMask = null;
     }
   }
-
   if (pointMapImg) {
     if (pointMapImg.complete) {
       analyzeShoreline(pointMapImg);
@@ -349,4 +401,3 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("orientationchange", () => setTimeout(lockViewport, 120));
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 });
-
