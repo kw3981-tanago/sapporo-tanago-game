@@ -12,7 +12,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   background-color: #161412;
-  font-family: "Noto Sans JP", sans-serif;
+  font-family: "Noto Sans JP", Arial, sans-serif;
   touch-action: manipulation;
 }
 
@@ -47,6 +47,19 @@ html, body {
   overflow: hidden;
 }
 
+.camera-zoom-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 58% 64%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.camera-zoom-layer.is-zoomed {
+  transform: scale(1.75);
+}
+
 .bg-viewport {
   position: absolute;
   inset: 0;
@@ -68,64 +81,171 @@ html, body {
 
 .sprite-canvas {
   position: absolute;
-  pointer-events: none;
-  image-rendering: auto;
-}
-
-.tackle-canvas {
-  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-.bauhaus-btn {
-  appearance: none;
-  border: 2px solid #161412;
-  border-radius: 0;
-  background-color: #f4f1ea;
-  color: #161412;
-  font-family: "Noto Sans JP", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 6px 12px;
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-.bauhaus-btn:active {
-  background-color: #161412;
-  color: #f4f1ea;
-}
-
-.game-back-btn {
+/* =========================================================
+   09spot.css 完全共通化 UI スタイル
+   ========================================================= */
+.point-top-bar {
   position: absolute;
-  top: 10px;
-  left: 12px;
-  z-index: 40;
-}
-
-.hud-badge {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  z-index: 30;
+  top: 1.8%;
+  left: 2.2%;
+  right: 2.2%;
+  z-index: 20;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  background-color: rgba(22, 20, 18, 0.72);
-  color: #f4f1ea;
-  border: 1px solid rgba(244, 241, 234, 0.45);
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2%;
   pointer-events: none;
 }
 
+.bauhaus-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0.42em 0.95em;
+  font-family: "Noto Sans JP", Arial, sans-serif;
+  font-weight: 700;
+  font-size: min(1.85vw, 3.3dvh);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffffff;
+  background: rgba(22, 20, 18, 0.85);
+  border: 1.5px solid #ffffff;
+  border-radius: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bauhaus-back-btn:active,
+.bauhaus-back-btn.is-active {
+  background: #ffffff;
+  color: #161412;
+}
+
+.point-guide-text {
+  padding: 0.42em 0.9em;
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 700;
+  font-size: min(1.7vw, 3.0dvh);
+  color: #ffe885;
+  background: rgba(22, 20, 18, 0.85);
+  border: 1.5px solid #ffe885;
+  border-radius: 0;
+}
+/* =========================================================
+   右下揃えアクションボタン群（右・下マージン確保）
+   ========================================================= */
+.action-controls-bottom-right {
+  position: absolute;
+  right: 2.8%;
+  bottom: 3.6%;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65em;
+  pointer-events: none;
+}
+
+.sub-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  pointer-events: auto;
+}
+
+.action-sub-btn {
+  white-space: nowrap;
+}
+
+/* 黒の立体・陰影・光反射「誘う」ボタン */
+.tempt-3d-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: min(17vw, 30dvh);
+  min-height: min(7.6vw, 13.5dvh);
+  padding: 0.6em 1.8em;
+  font-family: "Noto Sans JP", sans-serif;
+  font-weight: 700;
+  font-size: min(2.4vw, 4.3dvh);
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  border-radius: 0;
+  border: 1.5px solid #585858;
+  border-top-color: #9e9e9e;
+  border-left-color: #767676;
+  border-bottom-color: #080808;
+  border-right-color: #121212;
+  background: linear-gradient(
+    180deg,
+    #484848 0%,
+    #242424 18%,
+    #111111 52%,
+    #060606 88%,
+    #1a1a1a 100%
+  );
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.78),
+    0 2px 3px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  pointer-events: auto;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.07s ease;
+}
+
+/* 上部の光反射（スペキュラハイライト） */
+.tempt-3d-btn::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  right: 2px;
+  height: 44%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.tempt-3d-btn:active,
+.tempt-3d-btn.is-pressed {
+  transform: translateY(3px);
+  background: linear-gradient(
+    180deg,
+    #161616 0%,
+    #090909 55%,
+    #1c1c1c 100%
+  );
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.85),
+    inset 0 2px 5px rgba(0, 0, 0, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.tempt-3d-label {
+  position: relative;
+  z-index: 1;
+}
+
+/* NOT FOUND 画面（09spot.css モーダル準拠） */
 .not-found-overlay {
   position: absolute;
   inset: 0;
@@ -133,7 +253,7 @@ html, body {
   display: none;
   align-items: center;
   justify-content: center;
-  background-color: rgba(22, 20, 18, 0.92);
+  background: rgba(0, 0, 0, 0.78);
 }
 
 .not-found-overlay.is-open {
@@ -141,25 +261,37 @@ html, body {
 }
 
 .not-found-box {
-  border: 2px solid #f4f1ea;
-  background-color: #161412;
-  color: #f4f1ea;
-  padding: 24px 32px;
+  border: 2px solid #ffffff;
+  border-radius: 0;
+  background: rgba(22, 20, 18, 0.95);
+  color: #ffffff;
+  padding: 3.5% 5%;
   text-align: center;
   max-width: 82%;
 }
 
 .not-found-code {
-  font-size: 28px;
+  font-size: min(3.4vw, 6.0dvh);
   font-weight: 700;
   letter-spacing: 0.14em;
-  margin-bottom: 10px;
-  color: #f4f1ea;
+  margin-bottom: 0.5em;
 }
 
 .not-found-desc {
-  font-size: 13px;
+  font-size: min(1.8vw, 3.2dvh);
   line-height: 1.6;
-  margin-bottom: 18px;
-  color: #d8d4cc;
+  margin-bottom: 1.4em;
+  color: #e4e0d8;
+}
+
+@media (orientation: portrait) {
+  .bauhaus-back-btn { font-size: min(1.85dvh, 3.3vw); }
+  .point-guide-text { font-size: min(1.7dvh, 3.0vw); }
+  .tempt-3d-btn {
+    min-width: min(17dvh, 30vw);
+    min-height: min(7.6dvh, 13.5vw);
+    font-size: min(2.4dvh, 4.3vw);
+  }
+  .not-found-code { font-size: min(3.4dvh, 6.0vw); }
+  .not-found-desc { font-size: min(1.8dvh, 3.2vw); }
 }
