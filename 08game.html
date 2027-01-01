@@ -4,29 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>鱮GO! - 実釣ステージ</title>
-  <link rel="stylesheet" href="08game.css?v=20270101a" />
+  <link rel="stylesheet" href="08game.css?v=20270101b" />
 </head>
 <body>
   <div id="stage">
     <!-- 浅いプールポイント（01barato.jpg）用ステージ -->
     <div id="poolStage" class="game-layer">
-      <div id="bgViewport" class="bg-viewport">
-        <img id="bgImage" class="bg-image" src="01barato.jpg" alt="茨戸川 浅いプールポイント" />
+      <div id="cameraZoomLayer" class="camera-zoom-layer">
+        <div id="bgViewport" class="bg-viewport">
+          <img id="bgImage" class="bg-image" src="01barato.jpg" alt="茨戸川 浅いプールポイント" />
+        </div>
+
+        <!-- 人物（00basemen.jpg 外周＋内側白抜け透過描画） -->
+        <canvas id="anglerCanvas" class="sprite-canvas"></canvas>
+
+        <!-- 手首＋竿（00hand.jpg 自動トリミング＋支点回転描画） -->
+        <canvas id="handRodCanvas" class="sprite-canvas"></canvas>
+
+        <!-- 支点・アクション確認用オーバーレイ -->
+        <canvas id="debugMarkerCanvas" class="sprite-canvas"></canvas>
       </div>
 
-      <!-- 人物（00basemen.jpg 外周透過描画） -->
-      <canvas id="anglerCanvas" class="sprite-canvas"></canvas>
+      <!-- 共通トップバー（09spot.css 完全共通仕様） -->
+      <div class="point-top-bar">
+        <button id="gameBackBtn" class="bauhaus-back-btn" type="button">◀︎Back to spot</button>
+        <div id="hudInfoText" class="point-guide-text">茨戸川：浅いプールポイント｜無限釣りモード</div>
+      </div>
 
-      <!-- 竿（差し替え可能なロッド描画＋将来的な道糸・ウキ・シモリ玉用レイヤー） -->
-      <canvas id="tackleCanvas" class="tackle-canvas"></canvas>
-
-      <!-- 手首（00hand.jpg 外周透過＋ピボット回転描画） -->
-      <canvas id="handCanvas" class="sprite-canvas"></canvas>
-
-      <!-- レイアウト確認用ステータスバー -->
-      <div id="hudTopRight" class="hud-badge">
-        <span id="hudSpotLabel">茨戸川：浅いプールポイント</span>
-        <span id="hudModeLabel">無限釣りモード</span>
+      <!-- 右下揃えアクションボタン群（右・下にマージン確保） -->
+      <div class="action-controls-bottom-right">
+        <div class="sub-actions-row">
+          <button id="zoomRigBtn" class="bauhaus-back-btn action-sub-btn" type="button">仕掛け拡大</button>
+          <button id="hookBtn" class="bauhaus-back-btn action-sub-btn" type="button">フッキング</button>
+        </div>
+        <button id="temptBtn" class="tempt-3d-btn" type="button">
+          <span class="tempt-3d-label">誘う</span>
+        </button>
       </div>
     </div>
 
@@ -35,14 +48,11 @@
       <div class="not-found-box">
         <div class="not-found-code">NOT FOUND</div>
         <div class="not-found-desc">このポイントは現在準備中です。<br />マップに戻り「浅いプールポイント（北岸カーブ）」を選択してください。</div>
-        <button id="notFoundBackBtn" class="bauhaus-btn" type="button">◀︎Back to spot</button>
+        <button id="notFoundBackBtn" class="bauhaus-back-btn" type="button">◀︎Back to spot</button>
       </div>
     </div>
-
-    <!-- 左上共通戻るボタン -->
-    <button id="gameBackBtn" class="bauhaus-btn game-back-btn" type="button">◀︎Back to spot</button>
   </div>
 
-  <script src="08game.js?v=20270101a"></script>
+  <script src="08game.js?v=20270101b"></script>
 </body>
 </html>
