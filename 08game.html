@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>鱮GO! - 実釣ステージ</title>
-  <link rel="stylesheet" href="08game.css?v=20270101b" />
+  <link rel="stylesheet" href="08game.css?v=20270101d" />
 </head>
 <body>
   <div id="stage">
@@ -20,25 +20,43 @@
 
         <!-- 手首＋竿（00hand.jpg 自動トリミング＋支点回転描画） -->
         <canvas id="handRodCanvas" class="sprite-canvas"></canvas>
-
-        <!-- 支点・アクション確認用オーバーレイ -->
-        <canvas id="debugMarkerCanvas" class="sprite-canvas"></canvas>
       </div>
 
-      <!-- 共通トップバー（09spot.css 完全共通仕様） -->
-      <div class="point-top-bar">
+      <!-- 左上：戻るボタン＆黒ベタシンプルHUD（タイマー・タナゴカウンター） -->
+      <div class="hud-top-left">
         <button id="gameBackBtn" class="bauhaus-back-btn" type="button">◀︎Back to spot</button>
-        <div id="hudInfoText" class="point-guide-text">茨戸川：浅いプールポイント｜無限釣りモード</div>
+        <div class="hud-black-box" aria-label="釣行ステータス">
+          <span id="hudTimerText">TIME 00:00</span>
+          <span class="hud-sep">|</span>
+          <span id="hudCountText">タナゴ 00匹</span>
+        </div>
       </div>
 
-      <!-- 右下揃えアクションボタン群（右・下にマージン確保） -->
+      <!-- 右上：サオ･仕掛け他を変更ボタン -->
+      <div class="hud-top-right">
+        <button id="changeTackleBtn" class="bauhaus-3d-btn" type="button">
+          <span class="bauhaus-3d-label">サオ･仕掛け他を変更</span>
+        </button>
+      </div>
+
+      <!-- 白空白の丸版サブ画面（ウキ拡大 / エサ付け共通・ボタン非干渉位置） -->
+      <div id="roundSubWindow" class="round-sub-window" role="dialog" aria-hidden="true">
+        <div id="roundSubWindowBody" class="round-sub-window-body"></div>
+      </div>
+
+      <!-- 右下揃えアクション4ボタン群（右・下にマージン確保・可変幅統一） -->
       <div class="action-controls-bottom-right">
-        <div class="sub-actions-row">
-          <button id="zoomRigBtn" class="bauhaus-back-btn action-sub-btn" type="button">仕掛け拡大</button>
-          <button id="hookBtn" class="bauhaus-back-btn action-sub-btn" type="button">フッキング</button>
-        </div>
-        <button id="temptBtn" class="tempt-3d-btn" type="button">
-          <span class="tempt-3d-label">誘う</span>
+        <button id="baitBtn" class="bauhaus-3d-btn" type="button">
+          <span class="bauhaus-3d-label">エサ付け</span>
+        </button>
+        <button id="temptBtn" class="bauhaus-3d-btn" type="button">
+          <span class="bauhaus-3d-label">誘い</span>
+        </button>
+        <button id="hookBtn" class="bauhaus-3d-btn" type="button">
+          <span class="bauhaus-3d-label">アワセ</span>
+        </button>
+        <button id="zoomRigBtn" class="bauhaus-3d-btn" type="button">
+          <span class="bauhaus-3d-label">ウキ拡大</span>
         </button>
       </div>
     </div>
@@ -53,6 +71,6 @@
     </div>
   </div>
 
-  <script src="08game.js?v=20270101b"></script>
+  <script src="08game.js?v=20270101d"></script>
 </body>
 </html>
