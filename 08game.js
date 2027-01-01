@@ -15,24 +15,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const STAGE_H = 540;
 
   // =========================================================
-  // レイアウト・支点調整用パラメータ
+  // レイアウト・支点パラメータ（画面上の＋マーカー描画は削除済み・コメントのみ保持）
   // =========================================================
   const LAYOUT_CONFIG = {
-    // 支点デバッグマーカー表示（確認用）
-    showPivotMarker: true,
-
     // 風景（01barato.jpg）：左カットしつつ上側へ少し引き上げ、水際エリアを広く確保
     bgScale: 1.15,
     bgOffsetX: -11.0,
     bgOffsetY: -10.5,
 
-    // 人物（00basemen.jpg）：現行の80%縮小（56% -> 44.8%）、ショートブーツ先が少し水に触れる水際位置
+    // 人物（00basemen.jpg）：水際配置・右手首支点比率
     angler: {
       src: "00basemen.jpg",
       leftPct: 16.5,
       bottomPct: 7.2,
       heightPct: 44.8,
-      // 参考画像のピンク点に基づく右手首の接続支点比率（画像幅・高さに対する割合）
+      // [支点マーキング] 人物側の右手首接合比率
       wristRatioX: 0.835,
       wristRatioY: 0.435
     },
@@ -40,9 +37,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // 手首＋竿（00hand.jpg）：自動トリミング後のサイズ・支点比率
     handRod: {
       src: "00hand.jpg",
-      // ステージ幅に対するトリミング後画像の横幅比率
-      widthPct: 36.5,
-      // トリミング後画像内の手首支点比率（参考画像のピンク点準拠）
+      // 参考画像準拠の等身大スケール（36.5% -> 23.5%へ縮小）
+      widthPct: 23.5,
+      // [支点マーキング] トリミング後画像内の手首回転支点比率
       pivotRatioX: 0.032,
       pivotRatioY: 0.285,
       // 初期構え角度（度）
@@ -51,22 +48,25 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const bgImage = document.getElementById("bgImage");
-  const cameraZoomLayer = document.getElementById("cameraZoomLayer");
   const anglerCanvas = document.getElementById("anglerCanvas");
   const handRodCanvas = document.getElementById("handRodCanvas");
-  const debugMarkerCanvas = document.getElementById("debugMarkerCanvas");
-  const hudInfoText = document.getElementById("hudInfoText");
+  const hudTimerText = document.getElementById("hudTimerText");
+  const hudCountText = document.getElementById("hudCountText");
 
   const gameBackBtn = document.getElementById("gameBackBtn");
   const notFoundOverlay = document.getElementById("notFoundOverlay");
   const notFoundBackBtn = document.getElementById("notFoundBackBtn");
+  const changeTackleBtn = document.getElementById("changeTackleBtn");
 
+  const baitBtn = document.getElementById("baitBtn");
   const temptBtn = document.getElementById("temptBtn");
   const hookBtn = document.getElementById("hookBtn");
   const zoomRigBtn = document.getElementById("zoomRigBtn");
 
+  const roundSubWindow = document.getElementById("roundSubWindow");
+
   let isNavigating = false;
-  let isZoomed = false;
+  let activeSubWindow = null; // "zoom" | "bait" | null
 
   // アクション角度管理（負の値が上方向へのしゃくり）
   let actionOffsetDeg = 0;
@@ -75,26 +75,32 @@ document.addEventListener("DOMContentLoaded", () => {
   function goBackToSpot() {
     if (isNavigating) return;
     isNavigating = true;
+    try {
+      sessionStorage.removeItem("tanago_elapsed");
+      sessionStorage.removeItem("tanago_count");
+      sessionStorage.removeItem("tanago_change_tackle");
+    } catch (e) {}
     window.location.href = "09spot.html";
   }
 
   if (gameBackBtn) gameBackBtn.addEventListener("click", goBackToSpot);
   if (notFoundBackBtn) notFoundBackBtn.addEventListener("click", goBackToSpot);
 
-  // sessionStorage 読み込み
+  // sessionStorage 読み込み（釣場・モード・復帰時の経過時間＆釣果）
   let pointType = "pool";
   let gameMode = "infinite";
+  let elapsedSec = 0;
+  let tanagoCount = 0;
   try {
     const savedType = sessionStorage.getItem("tanago_point_type");
     const savedMode = sessionStorage.getItem("tanago_mode");
+    const savedElapsed = parseInt(sessionStorage.getItem("tanago_elapsed") || "0", 10);
+    const savedCount = parseInt(sessionStorage.getItem("tanago_count") || "0", 10);
     if (savedType) pointType = savedType;
     if (savedMode) gameMode = savedMode;
+    if (!Number.isNaN(savedElapsed)) elapsedSec = savedElapsed;
+    if (!Number.isNaN(savedCount)) tanagoCount = savedCount;
   } catch (e) {}
-
-  const modeText = (gameMode === "ranking") ? "ランキングモード" : "無限釣りモード";
-  if (hudInfoText) {
-    hudInfoText.textContent = "茨戸川：浅いプールポイント｜" + modeText;
-  }
 
   if (pointType !== "pool") {
     if (notFoundOverlay) {
@@ -111,9 +117,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const oy = LAYOUT_CONFIG.bgOffsetY;
     bgImage.style.transform = `translate(${ox}%, ${oy}%) scale(${s})`;
   }
-
   // =========================================================
-  // 2. 白背景完全透過（外周フラッドフィル＋閉じた内側白領域＋フリンジ除去）
+  // 2. 白背景完全透過（閉じた内側白領域＋フリンジ除去）
   // =========================================================
   function createCleanSprite(img, targetH, autoTrim) {
     const scale = targetH / Math.max(1, img.naturalHeight);
@@ -130,8 +135,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = imgData.data;
     const total = w * h;
 
-    // 高輝度かつ無彩色のピクセルを白背景として透過（左腕と体の間の閉じた白抜けも解消）
-    // ※Tシャツの生成り色（R>G>B で黄みがある）や肌色は彩度差があるため保護される
     for (let i = 0; i < total; i++) {
       const p = i * 4;
       const r = data[p];
@@ -144,7 +147,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (minC >= 236 && diff <= 14) {
         data[p + 3] = 0;
       } else if (minC >= 215 && diff <= 18) {
-        // 輪郭アンチエイリアスの白フリンジを半透明フェザー化
         const alphaRatio = Math.max(0, Math.min(1, (236 - minC) / 21));
         data[p + 3] = Math.round(255 * alphaRatio);
       }
@@ -156,7 +158,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return { cvs, w, h };
     }
 
-    // 非透明ピクセルの外接矩形を検出して自動トリミング
     let minX = w;
     let minY = h;
     let maxX = 0;
@@ -194,6 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     return { cvs: trimCvs, w: tw, h: th };
   }
+
   let anglerRenderInfo = null;
   let handRodSprite = null;
 
@@ -210,6 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (!anglerRenderInfo) return;
+    // [支点マーキング] 人物右手首と手首パーツの回転接合座標
     const pivotX = anglerRenderInfo.pivotX;
     const pivotY = anglerRenderInfo.pivotY;
     const totalDeg = LAYOUT_CONFIG.handRod.baseAngleDeg + actionOffsetDeg;
@@ -231,41 +234,6 @@ document.addEventListener("DOMContentLoaded", () => {
         hCtx.rotate(rad);
         hCtx.drawImage(cvs, -localPivotX, -localPivotY, drawW, drawH);
         hCtx.restore();
-      }
-    }
-
-    // 支点位置＆現在角度のマーキング描画
-    if (debugMarkerCanvas) {
-      debugMarkerCanvas.width = STAGE_W;
-      debugMarkerCanvas.height = STAGE_H;
-      const dCtx = debugMarkerCanvas.getContext("2d");
-      dCtx.clearRect(0, 0, STAGE_W, STAGE_H);
-
-      if (LAYOUT_CONFIG.showPivotMarker) {
-        dCtx.save();
-        dCtx.translate(pivotX, pivotY);
-
-        // 外周白リング＋高視認マゼンタ中心点＋十字線
-        dCtx.beginPath();
-        dCtx.arc(0, 0, 7, 0, Math.PI * 2);
-        dCtx.fillStyle = "rgba(255, 255, 255, 0.85)";
-        dCtx.fill();
-
-        dCtx.beginPath();
-        dCtx.arc(0, 0, 4.2, 0, Math.PI * 2);
-        dCtx.fillStyle = "#ff00cc";
-        dCtx.fill();
-
-        dCtx.strokeStyle = "#161412";
-        dCtx.lineWidth = 1.2;
-        dCtx.beginPath();
-        dCtx.moveTo(-11, 0);
-        dCtx.lineTo(11, 0);
-        dCtx.moveTo(0, -11);
-        dCtx.lineTo(0, 11);
-        dCtx.stroke();
-
-        dCtx.restore();
       }
     }
   }
@@ -293,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     renderSceneSprites();
   };
-  anglerImg.src = LAYOUT_CONFIG.angler.src;
+  anglerImg.src = LAYOUT_CONFIG.angler.src + "?v=20270101d";
 
   // 手首＋竿画像の読み込み・自動トリミング・スケール計算
   const handImg = new Image();
@@ -308,18 +276,15 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     renderSceneSprites();
   };
-  handImg.src = LAYOUT_CONFIG.handRod.src;
+  handImg.src = LAYOUT_CONFIG.handRod.src + "?v=20270101d";
 
   // =========================================================
-  // 3. 手首回転アクション（誘う：上へ3度 / フッキング：上へ30度）
+  // 3. 手首回転アクション（誘い：上へ3度 / アワセ：上へ45度 → 自然に復帰）
   // =========================================================
-  function triggerWristAction(peakUpDeg, upMs, holdMs, downMs, label) {
+  function triggerWristAction(peakUpDeg, upMs, holdMs, downMs) {
     if (actionAnimId) {
       cancelAnimationFrame(actionAnimId);
       actionAnimId = null;
-    }
-    if (hudInfoText && label) {
-      hudInfoText.textContent = "茨戸川：浅いプールポイント｜" + label;
     }
 
     const targetDeg = -Math.abs(peakUpDeg);
@@ -353,34 +318,92 @@ document.addEventListener("DOMContentLoaded", () => {
     actionAnimId = requestAnimationFrame(step);
   }
 
-  // 「誘う」ボタン（手首支点から上側へ3度）
+  // 「誘い」ボタン（手首支点から上側へ3度 → 自然復帰）
   if (temptBtn) {
     temptBtn.addEventListener("click", () => {
-      triggerWristAction(3, 110, 70, 180, "誘いアクション（上3°）");
+      triggerWristAction(3, 110, 70, 180);
     });
   }
 
-  // 「フッキング」ボタン（手首支点から上側へ30度）
+  // 「アワセ」ボタン（手首支点から上側へ45度 → 自然復帰）
   if (hookBtn) {
     hookBtn.addEventListener("click", () => {
-      triggerWristAction(30, 95, 180, 260, "フッキングアクション（上30°）");
+      triggerWristAction(45, 95, 160, 280);
     });
   }
 
-  // 「仕掛け拡大」ボタン（トグル切替）
-  if (zoomRigBtn && cameraZoomLayer) {
-    zoomRigBtn.addEventListener("click", () => {
-      isZoomed = !isZoomed;
-      cameraZoomLayer.classList.toggle("is-zoomed", isZoomed);
-      zoomRigBtn.classList.toggle("is-active", isZoomed);
-      zoomRigBtn.textContent = isZoomed ? "全体表示" : "仕掛け拡大";
-      if (hudInfoText) {
-        hudInfoText.textContent = isZoomed
-          ? "茨戸川：浅いプールポイント｜仕掛け拡大ビュー"
-          : "茨戸川：浅いプールポイント｜" + modeText;
-      }
+  // =========================================================
+  // 4. 白空白の丸版サブ画面切替（ウキ拡大 / エサ付け 排他制御）
+  // =========================================================
+  function toggleRoundSubWindow(mode) {
+    if (!roundSubWindow) return;
+    if (activeSubWindow === mode) {
+      activeSubWindow = null;
+      roundSubWindow.classList.remove("is-open");
+      roundSubWindow.setAttribute("aria-hidden", "true");
+    } else {
+      activeSubWindow = mode;
+      roundSubWindow.classList.add("is-open");
+      roundSubWindow.setAttribute("aria-hidden", "false");
+    }
+    if (zoomRigBtn) zoomRigBtn.classList.toggle("is-active", activeSubWindow === "zoom");
+    if (baitBtn) baitBtn.classList.toggle("is-active", activeSubWindow === "bait");
+  }
+
+  if (zoomRigBtn) {
+    zoomRigBtn.addEventListener("click", () => toggleRoundSubWindow("zoom"));
+  }
+  if (baitBtn) {
+    baitBtn.addEventListener("click", () => toggleRoundSubWindow("bait"));
+  }
+
+  // =========================================================
+  // 5. 「サオ･仕掛け他を変更」→ メニュー画面の竿→仕掛け→鈎へ遷移
+  // =========================================================
+  if (changeTackleBtn) {
+    changeTackleBtn.addEventListener("click", () => {
+      if (isNavigating) return;
+      isNavigating = true;
+      try {
+        sessionStorage.setItem("tanago_change_tackle", "1");
+        sessionStorage.setItem("tanago_elapsed", String(elapsedSec));
+        sessionStorage.setItem("tanago_count", String(tanagoCount));
+      } catch (e) {}
+      window.location.href = "menu.html";
     });
   }
+
+  // =========================================================
+  // 6. 左上黒ベタHUD（タイマー＆タナゴカウンター）
+  // =========================================================
+  function renderHudStatus() {
+    if (hudTimerText) {
+      let showSec = elapsedSec;
+      let prefix = "TIME";
+      if (gameMode === "ranking") {
+        // ランキングモード：3時間（10倍速＝リアル18分＝1080秒）カウントダウン
+        showSec = Math.max(0, 1080 - elapsedSec);
+        prefix = "LEFT";
+      }
+      const mm = String(Math.floor(showSec / 60)).padStart(2, "0");
+      const ss = String(showSec % 60).padStart(2, "0");
+      hudTimerText.textContent = prefix + " " + mm + ":" + ss;
+    }
+    if (hudCountText) {
+      hudCountText.textContent = "タナゴ " + String(tanagoCount).padStart(2, "0") + "匹";
+    }
+  }
+
+  renderHudStatus();
+  const hudTimerId = setInterval(() => {
+    elapsedSec += 1;
+    try {
+      sessionStorage.setItem("tanago_elapsed", String(elapsedSec));
+    } catch (e) {}
+    renderHudStatus();
+  }, 1000);
+
+  window.addEventListener("beforeunload", () => clearInterval(hudTimerId));
 
   const lockViewport = () => {
     if (window.scrollY !== 0) window.scrollTo(0, 0);
