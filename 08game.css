@@ -1,108 +1,165 @@
-/* 08game.css - 実釣画面レイヤー＆上部HUD */
-#game-stage {
-  position: relative;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #f3efe4;
-  font-family: 'Noto Sans JP', sans-serif;
-  user-select: none;
-  -webkit-user-select: none;
+  background-color: #161412;
+  font-family: "Noto Sans JP", sans-serif;
+  touch-action: manipulation;
 }
 
-#game-stage.is-loading .stage-layer,
-#game-stage.is-loading #top-hud {
-  opacity: 0;
-  visibility: hidden;
+#stage {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 56.25vw;
+  max-height: 100vh;
+  max-width: 177.78vh;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background-color: #161412;
 }
 
-.stage-layer {
+@media (orientation: portrait) {
+  #stage {
+    width: 100vh;
+    height: 56.25vh;
+    max-height: 100vw;
+    max-width: 177.78vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+.game-layer {
   position: absolute;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
-
-/* 第1層：背景 00barato.jpg */
-#layer-bg {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  z-index: 1;
+  overflow: hidden;
 }
 
-/* 第2層：キャラクター本体 00basemen.jpg */
-#layer-man {
-  left: 3.5%;
-  bottom: 3.5%;
-  height: 56%;
-  width: auto;
-  z-index: 2;
-}
-
-/* 第3層：手首＋竿 00hand.jpg（キャラ右手首ピボット位置合わせ） */
-#layer-hand {
-  left: 22.8%;
-  bottom: 21.8%;
-  height: 29.5%;
-  width: auto;
-  transform-origin: 4.5% 22%;
-  z-index: 3;
-}
-
-/* 上部UI一列 */
-#top-hud {
+.bg-viewport {
   position: absolute;
-  top: 2.8%;
-  left: 2.5%;
-  right: 2.5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  z-index: 10;
-  transition: opacity 0.25s ease;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
-.hud-left-group {
-  display: flex;
-  align-items: center;
-  gap: 1.4vw;
+.bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: top left;
+  pointer-events: none;
 }
 
-.hud-box {
-  background-color: #000000;
-  color: #ffffff;
+.sprite-canvas {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: auto;
+}
+
+.tackle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bauhaus-btn {
+  appearance: none;
+  border: 2px solid #161412;
+  border-radius: 0;
+  background-color: #f4f1ea;
+  color: #161412;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 13px;
   font-weight: 700;
-  font-size: clamp(11px, 1.55vw, 20px);
   letter-spacing: 0.04em;
-  padding: 0.55em 0.95em;
-  line-height: 1.1;
-  white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-}
-
-/* 右端 Back to menu 点滅表示 */
-#btn-back-menu {
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  font-family: 'Noto Sans JP', sans-serif;
-  font-weight: 700;
-  font-size: clamp(12px, 1.65vw, 22px);
-  letter-spacing: 0.03em;
-  padding: 0.4em 0.6em;
+  padding: 6px 12px;
+  line-height: 1.2;
   cursor: pointer;
-  white-space: nowrap;
-  text-shadow:
-    -1.5px -1.5px 0 #000,
-     1.5px -1.5px 0 #000,
-    -1.5px  1.5px 0 #000,
-     1.5px  1.5px 0 #000,
-     0px    2px   4px rgba(0, 0, 0, 0.7);
-  animation: blinkMenuLink 1.35s ease-in-out infinite;
 }
 
-@keyframes blinkMenuLink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
+.bauhaus-btn:active {
+  background-color: #161412;
+  color: #f4f1ea;
+}
+
+.game-back-btn {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 40;
+}
+
+.hud-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  background-color: rgba(22, 20, 18, 0.72);
+  color: #f4f1ea;
+  border: 1px solid rgba(244, 241, 234, 0.45);
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.not-found-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(22, 20, 18, 0.92);
+}
+
+.not-found-overlay.is-open {
+  display: flex;
+}
+
+.not-found-box {
+  border: 2px solid #f4f1ea;
+  background-color: #161412;
+  color: #f4f1ea;
+  padding: 24px 32px;
+  text-align: center;
+  max-width: 82%;
+}
+
+.not-found-code {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-bottom: 10px;
+  color: #f4f1ea;
+}
+
+.not-found-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+  color: #d8d4cc;
 }
