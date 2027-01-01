@@ -1,44 +1,48 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>鱮GO! - 実釣テスト (08)</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="08game.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>鱮GO! - 実釣ステージ</title>
+  <link rel="stylesheet" href="08game.css?v=20270101a" />
 </head>
 <body>
-  <div id="stage-wrapper">
-    <div id="game-stage" class="is-loading">
-      <!-- 第1層：背景（茨戸川プール） -->
-      <img id="layer-bg" class="stage-layer" alt="茨戸川プール背景">
+  <div id="stage">
+    <!-- 浅いプールポイント（01barato.jpg）用ステージ -->
+    <div id="poolStage" class="game-layer">
+      <div id="bgViewport" class="bg-viewport">
+        <img id="bgImage" class="bg-image" src="01barato.jpg" alt="茨戸川 浅いプールポイント" />
+      </div>
 
-      <!-- 第2層：キャラクター本体 -->
-      <img id="layer-man" class="stage-layer" alt="釣り人本体">
+      <!-- 人物（00basemen.jpg 外周透過描画） -->
+      <canvas id="anglerCanvas" class="sprite-canvas"></canvas>
 
-      <!-- 第3層：手首＋のべ竿 -->
-      <img id="layer-hand" class="stage-layer" alt="右手とのべ竿">
+      <!-- 竿（差し替え可能なロッド描画＋将来的な道糸・ウキ・シモリ玉用レイヤー） -->
+      <canvas id="tackleCanvas" class="tackle-canvas"></canvas>
 
-      <!-- 最前面：上部UIバー -->
-      <header id="top-hud">
-        <div class="hud-left-group">
-          <div id="hud-timer" class="hud-box">残り時間 00:00:00</div>
-          <div id="hud-counter" class="hud-box">タナゴカウンター 00</div>
-        </div>
-        <button id="btn-back-menu" type="button" aria-label="メニューへ戻る">Back to menu</button>
-      </header>
+      <!-- 手首（00hand.jpg 外周透過＋ピボット回転描画） -->
+      <canvas id="handCanvas" class="sprite-canvas"></canvas>
 
-      <!-- ローディングゲージ -->
-      <div id="game-loader" class="loader-overlay">
-        <div class="loader-inner">
-          <div id="loader-text" class="loader-label">LOADING... 0%</div>
-          <div class="loader-bar-frame">
-            <div id="loader-bar-fill" class="loader-bar-fill"></div>
-          </div>
-        </div>
+      <!-- レイアウト確認用ステータスバー -->
+      <div id="hudTopRight" class="hud-badge">
+        <span id="hudSpotLabel">茨戸川：浅いプールポイント</span>
+        <span id="hudModeLabel">無限釣りモード</span>
       </div>
     </div>
+
+    <!-- 通常ポイント選択時の NOT FOUND 画面 -->
+    <div id="notFoundOverlay" class="not-found-overlay" aria-hidden="true">
+      <div class="not-found-box">
+        <div class="not-found-code">NOT FOUND</div>
+        <div class="not-found-desc">このポイントは現在準備中です。<br />マップに戻り「浅いプールポイント（北岸カーブ）」を選択してください。</div>
+        <button id="notFoundBackBtn" class="bauhaus-btn" type="button">◀︎Back to spot</button>
+      </div>
+    </div>
+
+    <!-- 左上共通戻るボタン -->
+    <button id="gameBackBtn" class="bauhaus-btn game-back-btn" type="button">◀︎Back to spot</button>
   </div>
-  <script src="08game.js"></script>
+
+  <script src="08game.js?v=20270101a"></script>
 </body>
 </html>
