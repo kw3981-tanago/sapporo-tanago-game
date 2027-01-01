@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>鱮GO! - 実釣ステージ</title>
-  <link rel="stylesheet" href="08game.css?v=20270101d" />
+  <link rel="stylesheet" href="08game.css?v=20270101e" />
 </head>
 <body>
   <div id="stage">
@@ -18,15 +18,15 @@
         <!-- 人物（00basemen.jpg 外周＋内側白抜け透過描画） -->
         <canvas id="anglerCanvas" class="sprite-canvas"></canvas>
 
-        <!-- 手首＋竿（00hand.jpg 自動トリミング＋支点回転描画） -->
+        <!-- 手首＋竿（08hand01.jpg 自動トリミング＋支点回転描画） -->
         <canvas id="handRodCanvas" class="sprite-canvas"></canvas>
       </div>
 
-      <!-- 左上：戻るボタン＆黒ベタシンプルHUD（タイマー・タナゴカウンター） -->
+      <!-- 左上：戻るボタン＆横並び黒ベタHUD（残り時間 3:00:00 | タナゴ 00匹） -->
       <div class="hud-top-left">
         <button id="gameBackBtn" class="bauhaus-back-btn" type="button">◀︎Back to spot</button>
         <div class="hud-black-box" aria-label="釣行ステータス">
-          <span id="hudTimerText">TIME 00:00</span>
+          <span id="hudTimerText">残り時間 3:00:00</span>
           <span class="hud-sep">|</span>
           <span id="hudCountText">タナゴ 00匹</span>
         </div>
@@ -39,25 +39,31 @@
         </button>
       </div>
 
-      <!-- 白空白の丸版サブ画面（ウキ拡大 / エサ付け共通・ボタン非干渉位置） -->
+      <!-- 白空白の共通丸版サブ画面（拡大＆右寄り配置） -->
       <div id="roundSubWindow" class="round-sub-window" role="dialog" aria-hidden="true">
         <div id="roundSubWindowBody" class="round-sub-window-body"></div>
       </div>
 
-      <!-- 右下揃えアクション4ボタン群（右・下にマージン確保・可変幅統一） -->
-      <div class="action-controls-bottom-right">
-        <button id="baitBtn" class="bauhaus-3d-btn" type="button">
+      <!-- 左下：エサ付け丸型ボタン -->
+      <div class="action-controls-bottom-left">
+        <button id="baitBtn" class="bauhaus-3d-btn bauhaus-round-btn bauhaus-round-bait" type="button">
           <span class="bauhaus-3d-label">エサ付け</span>
         </button>
-        <button id="temptBtn" class="bauhaus-3d-btn" type="button">
-          <span class="bauhaus-3d-label">誘い</span>
-        </button>
-        <button id="hookBtn" class="bauhaus-3d-btn" type="button">
-          <span class="bauhaus-3d-label">アワセ</span>
-        </button>
+      </div>
+
+      <!-- 右下：ウキ拡大（左横）＋ 誘い・アワセ大丸型（右縦2段） -->
+      <div class="action-controls-bottom-right">
         <button id="zoomRigBtn" class="bauhaus-3d-btn" type="button">
           <span class="bauhaus-3d-label">ウキ拡大</span>
         </button>
+        <div class="round-stack-right">
+          <button id="temptBtn" class="bauhaus-3d-btn bauhaus-round-btn bauhaus-round-main" type="button">
+            <span class="bauhaus-3d-label">誘い</span>
+          </button>
+          <button id="hookBtn" class="bauhaus-3d-btn bauhaus-round-btn bauhaus-round-main" type="button">
+            <span class="bauhaus-3d-label">アワセ</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -71,6 +77,7 @@
     </div>
   </div>
 
-  <script src="08game.js?v=20270101d"></script>
+  <script src="08game.js?v=20270101e"></script>
 </body>
 </html>
+
