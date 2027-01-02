@@ -157,6 +157,7 @@ html, body {
   align-items: center;
   gap: 1.4dvh;
 }
+
 /* 立体・陰影・光沢ボタン共通 */
 .bauhaus-3d-btn {
   position: relative;
