@@ -59,7 +59,6 @@ html, body {
   pointer-events: none;
 }
 
-/* 左上HUD（横並び：Backボタン＋黒ベタシンプルHUD） */
 .hud-top-left {
   position: absolute;
   top: 1.8%;
@@ -118,7 +117,6 @@ html, body {
 
 .hud-sep { opacity: 0.45; }
 
-/* 右上・左下・右下 アクションUI */
 .hud-top-right {
   position: absolute;
   top: 1.8%;
@@ -157,7 +155,7 @@ html, body {
   align-items: center;
   gap: 1.4dvh;
 }
-/* 立体・陰影・光沢ボタン共通 */
+
 .bauhaus-3d-btn {
   position: relative;
   display: inline-flex;
@@ -189,7 +187,6 @@ html, body {
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.07s ease;
 }
-
 .bauhaus-3d-btn::before {
   content: "";
   position: absolute;
@@ -213,7 +210,6 @@ html, body {
   outline-offset: -3px;
 }
 
-/* 丸型ボタン（誘い・アワセ・仕掛け取込み・エサ付け） */
 .bauhaus-round-btn {
   border-radius: 50%;
   padding: 0;
@@ -235,14 +231,13 @@ html, body {
 }
 
 .bauhaus-round-bait {
-  width: min(8.8vw, 15.5dvh);
-  height: min(8.8vw, 15.5dvh);
-  font-size: min(1.75vw, 3.1dvh);
+  width: min(10.5vw, 18.5dvh);
+  height: min(10.5vw, 18.5dvh);
+  font-size: min(2.05vw, 3.6dvh);
 }
 
-/* 左下：仕掛け取込み／仕掛け振出し丸型ボタン（黒60%・2行折り返し） */
 .bauhaus-btn-cast {
-  font-size: min(1.48vw, 2.6dvh);
+  font-size: min(1.75vw, 3.1dvh);
   line-height: 1.18;
   border-color: rgba(140, 140, 140, 0.65);
   background: linear-gradient(180deg, rgba(58, 56, 54, 0.60) 0%, rgba(22, 20, 18, 0.60) 55%, rgba(10, 9, 8, 0.60) 100%);
@@ -259,12 +254,10 @@ html, body {
   background: rgba(12, 11, 10, 0.72);
 }
 
-/* 右下：ウキ拡大ボタン（黒色立体＆5px下げ） */
 .bauhaus-btn-zoom {
   margin-bottom: max(0px, calc(min(2.4vw, 4.2dvh) - 5px));
 }
 
-/* 右下：誘いボタン（オレンジ色立体） */
 .bauhaus-btn-tempt {
   border-color: #9e4b08;
   border-top-color: #ffc278;
@@ -278,7 +271,6 @@ html, body {
   background: linear-gradient(180deg, #bd5500 0%, #8a3800 65%, #a84800 100%);
 }
 
-/* 右下：アワセボタン（赤色立体） */
 .bauhaus-btn-hook {
   border-color: #8f2218;
   border-top-color: #ff8a7a;
@@ -294,7 +286,6 @@ html, body {
 
 .bauhaus-3d-label { position: relative; z-index: 1; }
 
-/* 白空白の共通丸版サブ画面（拡大＆右寄り配置） */
 .round-sub-window {
   position: absolute;
   top: 14%;
@@ -314,7 +305,6 @@ html, body {
 .round-sub-window.is-open { display: block; }
 .round-sub-window-body { width: 100%; height: 100%; background-color: #ffffff; }
 
-/* NOT FOUND 画面 */
 .not-found-overlay {
   position: absolute;
   inset: 0;
@@ -344,10 +334,10 @@ html, body {
   .bauhaus-back-btn { font-size: min(1.85dvh, 3.3vw); }
   .hud-black-box { font-size: min(1.7dvh, 3.0vw); }
   .bauhaus-3d-btn { font-size: min(1.9dvh, 3.4vw); }
-  .bauhaus-btn-cast { font-size: min(1.48dvh, 2.6vw); }
+  .bauhaus-btn-cast { font-size: min(1.75dvh, 3.1vw); }
   .bauhaus-btn-zoom { margin-bottom: max(0px, calc(min(2.4dvh, 4.2vw) - 5px)); }
   .bauhaus-round-main { width: min(10.5dvh, 18.5vw); height: min(10.5dvh, 18.5vw); font-size: min(2.2dvh, 3.9vw); }
-  .bauhaus-round-bait { width: min(8.8dvh, 15.5vw); height: min(8.8dvh, 15.5vw); font-size: min(1.75dvh, 3.1vw); }
+  .bauhaus-round-bait { width: min(10.5dvh, 18.5vw); height: min(10.5dvh, 18.5vw); font-size: min(2.05dvh, 3.6vw); }
   .round-sub-window { width: min(36dvh, 64vw); height: min(36dvh, 64vw); }
   .not-found-code { font-size: min(3.4dvh, 6.0vw); }
   .not-found-desc { font-size: min(1.8dvh, 3.2vw); }
