@@ -11,7 +11,7 @@
 })();
 
 window.TanaGoMenuLoader = (() => {
-  const TOTAL = 16;
+  const TOTAL = 15;
   const MIN_DURATION_MS = 650;
   let done = 0;
   let finished = false;
@@ -482,7 +482,9 @@ window.TanaGoMenuUtils = {
 document.addEventListener("DOMContentLoaded", () => {
   const isTackleChangeMode = (() => {
     try {
-      return sessionStorage.getItem("tanago_change_tackle") === "1";
+      const q = new URLSearchParams(window.location.search).get("mode") === "tackle";
+      const s = sessionStorage.getItem("tanago_change_tackle") === "1";
+      return q || s;
     } catch (e) {
       return false;
     }
@@ -527,7 +529,7 @@ document.addEventListener("DOMContentLoaded", () => {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/'/g, "'");
 
   const syncGoFishingReadyState = () => {
     const isComplete = window.TanaGoMenuUtils.isAllRequiredSettingsComplete();
@@ -537,7 +539,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const navigateNextFromMenu = () => {
     if (isTackleChangeMode) {
       try { sessionStorage.removeItem("tanago_change_tackle"); } catch (e) {}
-      window.location.href = "08game.html";
+      window.location.href = "08game.html?v=20270102a";
       return;
     }
     window.dispatchEvent(new CustomEvent("tanago:openSpotSelect"));
@@ -766,7 +768,6 @@ document.addEventListener("DOMContentLoaded", () => {
       row.appendChild(card);
     });
   }
-
   function renderRankingView() {
     let savedName = "";
     let myBest = 0;
@@ -925,7 +926,6 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("resize", lockViewport);
   window.addEventListener("orientationchange", () => setTimeout(lockViewport, 120));
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
-
   function isUiHitTarget(e) {
     return (backHit && (e.target === backHit || backHit.contains(e.target))) ||
            (goFishingHit && (e.target === goFishingHit || goFishingHit.contains(e.target))) ||
@@ -935,125 +935,124 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getPointerAxis(e) {
     const touchList = e.touches;
-const pt = (touchList && touchList.length > 0) ? touchList.item(0) : e;
-return window.matchMedia("(orientation: portrait)").matches ? pt.clientY : pt.clientX;
-}
-function initCarousel(frameDataUrl, iconDataUrls) {
-const items = new Array(itemCount);
-const decodeTargets = new Array(itemCount * 2);
-for (let i = 0; i < itemCount; i++) {
-const item = document.createElement("div");
-item.className = "carousel-item";
-item.dataset.index = i;
-const frameImg = document.createElement("img");
-frameImg.src = frameDataUrl;
-frameImg.alt = "";
-frameImg.className = "o-frame";
-item.appendChild(frameImg);
-decodeTargets[i * 2] = frameImg;
-const iconImg = document.createElement("img");
-iconImg.src = iconDataUrls[i];
-iconImg.alt = menuItemsData[i].label;
-iconImg.className = "menu-icon";
-item.appendChild(iconImg);
-decodeTargets[i * 2 + 1] = iconImg;
-const label = document.createElement("div");
-label.className = "item-label";
-label.textContent = menuItemsData[i].label;
-item.appendChild(label);
-item.addEventListener("click", () => {
-if (movedDistance > 8) return;
-const currentIndex = Math.round(-targetAngle / stepAngle);
-let diff = i - (((currentIndex % itemCount) + itemCount) % itemCount);
-if (diff > itemCount / 2) diff -= itemCount;
-if (diff < -itemCount / 2) diff += itemCount;
-if (diff === 0) { openDetailModal(menuItemsData[i]); return; }
-targetAngle -= diff * stepAngle;
-});
-ring.appendChild(item);
-items[i] = item;
-}
-function updateLayout(force) {
-if (!force && Math.abs(currentAngle - lastRenderedAngle) < 0.01) return;
-lastRenderedAngle = currentAngle;
-const radius = cachedStageWidth * 0.56;
-viewport.style.perspective = ${cachedStageWidth * 1.38}px;
-ring.style.transform = translateZ(${-radius}px) rotateY(${currentAngle}deg);
-for (let i = 0; i < itemCount; i++) {
-const angle = i * stepAngle;
-const cosVal = Math.cos(((angle + currentAngle) * Math.PI) / 180);
-const item = items[i];
-item.style.transform = rotateY(${angle}deg) translateZ(${radius}px);
-item.classList.toggle("is-active", cosVal > 0.85);
-item.classList.toggle("is-side", cosVal <= 0.85 && cosVal > -0.2);
-item.classList.toggle("is-back", cosVal <= -0.2);
-}
-}
-function animate() {
-currentAngle += (targetAngle - currentAngle) * 0.14;
-updateLayout(false);
-requestAnimationFrame(animate);
-}
-const onStart = (e) => {
-if (!isUiHitTarget(e)) {
-isDragging = true;
-movedDistance = 0;
-startCoord = getPointerAxis(e);
-startAngle = currentAngle;
-}
-};
-const onMove = (e) => {
-if (!isDragging) return;
-if (e.cancelable) e.preventDefault();
-const d = getPointerAxis(e) - startCoord;
-movedDistance = Math.abs(d);
-currentAngle = startAngle + d * 0.35;
-targetAngle = currentAngle;
-};
-const onEnd = () => {
-if (!isDragging) return;
-isDragging = false;
-targetAngle = Math.round(currentAngle / stepAngle) * stepAngle;
-lockViewport();
-};
-viewport.addEventListener("mousedown", onStart);
-window.addEventListener("mousemove", onMove);
-window.addEventListener("mouseup", onEnd);
-viewport.addEventListener("touchstart", onStart, { passive: true });
-window.addEventListener("touchmove", onMove, { passive: false });
-window.addEventListener("touchend", onEnd);
-updateLayout(true);
-Promise.all(decodeTargets.map((el) => typeof el.decode === "function" ? el.decode().catch(() => {}) : Promise.resolve()))
-.finally(() => window.TanaGoMenuLoader.step());
-animate();
-// 「サオ･仕掛け他を変更」からの遷移時は自動で Rod → Rig → Hook を起動
-if (isTackleChangeMode) {
-const rodData = menuItemsData.find((it) => it.key === "rod");
-if (rodData) {
-rotateCarouselToKey("rod");
-currentAngle = targetAngle;
-updateLayout(true);
-setTimeout(() => openDetailModal(rodData), 180);
-}
-}
-}
-let loadedCount = 0;
-const totalToLoad = itemCount + 1;
-let frameUrl = "image_f20a7730.jpg";
-const iconUrls = new Array(itemCount);
-const checkAllLoaded = () => {
-loadedCount += 1;
-window.TanaGoMenuLoader.step();
-if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
-};
-window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
-frameUrl = url;
-checkAllLoaded();
-}, 420);
-menuItemsData.forEach((item, idx) => {
-window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
-iconUrls[idx] = url;
-checkAllLoaded();
-}, 240);
-});
+    const pt = (touchList && touchList.length > 0) ? touchList.item(0) : e;
+    return window.matchMedia("(orientation: portrait)").matches ? pt.clientY : pt.clientX;
+  }
+
+  function initCarousel(frameDataUrl, iconDataUrls) {
+    const items = new Array(itemCount);
+    const decodeTargets = new Array(itemCount * 2);
+    for (let i = 0; i < itemCount; i++) {
+      const item = document.createElement("div");
+      item.className = "carousel-item";
+      item.dataset.index = i;
+      const frameImg = document.createElement("img");
+      frameImg.src = frameDataUrl;
+      frameImg.alt = "";
+      frameImg.className = "o-frame";
+      item.appendChild(frameImg);
+      decodeTargets[i * 2] = frameImg;
+      const iconImg = document.createElement("img");
+      iconImg.src = iconDataUrls[i];
+      iconImg.alt = menuItemsData[i].label;
+      iconImg.className = "menu-icon";
+      item.appendChild(iconImg);
+      decodeTargets[i * 2 + 1] = iconImg;
+      const label = document.createElement("div");
+      label.className = "item-label";
+      label.textContent = menuItemsData[i].label;
+      item.appendChild(label);
+      item.addEventListener("click", () => {
+        if (movedDistance > 8) return;
+        const currentIndex = Math.round(-targetAngle / stepAngle);
+        let diff = i - (((currentIndex % itemCount) + itemCount) % itemCount);
+        if (diff > itemCount / 2) diff -= itemCount;
+        if (diff < -itemCount / 2) diff += itemCount;
+        if (diff === 0) { openDetailModal(menuItemsData[i]); return; }
+        targetAngle -= diff * stepAngle;
+      });
+      ring.appendChild(item);
+      items[i] = item;
+    }
+
+    function updateLayout(force) {
+      if (!force && Math.abs(currentAngle - lastRenderedAngle) < 0.01) return;
+      lastRenderedAngle = currentAngle;
+      const radius = cachedStageWidth * 0.56;
+      viewport.style.perspective = `\${cachedStageWidth * 1.38}px`;
+      ring.style.transform = `translateZ(-radiuspx) rotateY({currentAngle}deg)`;
+      for (let i = 0; i < itemCount; i++) {
+        const angle = i * stepAngle;
+        const cosVal = Math.cos(((angle + currentAngle) * Math.PI) / 180);
+        const item = items[i];
+        item.style.transform = `rotateY(angledeg) translateZ({radius}px)`;
+        item.classList.toggle("is-active", cosVal > 0.85);
+        item.classList.toggle("is-side", cosVal <= 0.85 && cosVal > -0.2);
+        item.classList.toggle("is-back", cosVal <= -0.2);
+      }
+    }
+
+    function animate() {
+      currentAngle += (targetAngle - currentAngle) * 0.14;
+      updateLayout(false);
+      requestAnimationFrame(animate);
+    }
+
+    const onStart = (e) => {
+      if (!isUiHitTarget(e)) {
+        isDragging = true;
+        movedDistance = 0;
+        startCoord = getPointerAxis(e);
+        startAngle = currentAngle;
+      }
+    };
+    const onMove = (e) => {
+      if (!isDragging) return;
+      if (e.cancelable) e.preventDefault();
+      const d = getPointerAxis(e) - startCoord;
+      movedDistance = Math.abs(d);
+      currentAngle = startAngle + d * 0.35;
+      targetAngle = currentAngle;
+    };
+    const onEnd = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      targetAngle = Math.round(currentAngle / stepAngle) * stepAngle;
+      lockViewport();
+    };
+
+    viewport.addEventListener("mousedown", onStart);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onEnd);
+    viewport.addEventListener("touchstart", onStart, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onEnd);
+
+    updateLayout(true);
+    Promise.all(decodeTargets.map((el) => typeof el.decode === "function" ? el.decode().catch(() => {}) : Promise.resolve()))
+      .finally(() => window.TanaGoMenuLoader.step());
+    animate();
+  }
+
+  let loadedCount = 0;
+  const totalToLoad = itemCount + 1;
+  let frameUrl = "image_f20a7730.jpg";
+  const iconUrls = new Array(itemCount);
+  const checkAllLoaded = () => {
+    loadedCount += 1;
+    window.TanaGoMenuLoader.step();
+    if (loadedCount >= totalToLoad) initCarousel(frameUrl, iconUrls);
+  };
+
+  window.TanaGoMenuUtils.createTransparentImage("image_f20a7730.jpg", 220, (url) => {
+    frameUrl = url;
+    checkAllLoaded();
+  }, 420);
+
+  menuItemsData.forEach((item, idx) => {
+    window.TanaGoMenuUtils.createTransparentImage(item.icon, 225, (url) => {
+      iconUrls[idx] = url;
+      checkAllLoaded();
+    }, 240);
+  });
 });
