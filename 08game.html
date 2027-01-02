@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>鱮GO! - 実釣ステージ</title>
-  <link rel="stylesheet" href="08game.css?v=20270101e" />
+  <link rel="stylesheet" href="08game.css?v=20270102a" />
 </head>
 <body>
   <div id="stage">
@@ -32,10 +32,10 @@
         </div>
       </div>
 
-      <!-- 右上：サオ･仕掛け他を変更ボタン -->
+      <!-- 右上：竿･仕掛け他を変更ボタン -->
       <div class="hud-top-right">
         <button id="changeTackleBtn" class="bauhaus-3d-btn" type="button">
-          <span class="bauhaus-3d-label">サオ･仕掛け他を変更</span>
+          <span class="bauhaus-3d-label">竿･仕掛け他を変更</span>
         </button>
       </div>
 
@@ -44,20 +44,23 @@
         <div id="roundSubWindowBody" class="round-sub-window-body"></div>
       </div>
 
-      <!-- 左下：エサ付け丸型ボタン -->
+      <!-- 左下：仕掛け取込み／仕掛け振出し（上）＋ エサ付け丸型ボタン（下） -->
       <div class="action-controls-bottom-left">
+        <button id="castRigBtn" class="bauhaus-3d-btn bauhaus-btn-cast" type="button">
+          <span id="castRigLabel" class="bauhaus-3d-label">仕掛け取込み</span>
+        </button>
         <button id="baitBtn" class="bauhaus-3d-btn bauhaus-round-btn bauhaus-round-bait" type="button">
           <span class="bauhaus-3d-label">エサ付け</span>
         </button>
       </div>
 
-      <!-- 右下：ウキ拡大（左横）＋ 誘い・アワセ大丸型（右縦2段） -->
+      <!-- 右下：ウキ拡大（赤・少し上）＋ 誘い（オレンジ）・アワセ大丸型（右縦2段） -->
       <div class="action-controls-bottom-right">
-        <button id="zoomRigBtn" class="bauhaus-3d-btn" type="button">
+        <button id="zoomRigBtn" class="bauhaus-3d-btn bauhaus-btn-zoom" type="button">
           <span class="bauhaus-3d-label">ウキ拡大</span>
         </button>
         <div class="round-stack-right">
-          <button id="temptBtn" class="bauhaus-3d-btn bauhaus-round-btn bauhaus-round-main" type="button">
+          <button id="temptBtn" class="bauhaus-3d-btn bauhaus-round-btn bauhaus-round-main bauhaus-btn-tempt" type="button">
             <span class="bauhaus-3d-label">誘い</span>
           </button>
           <button id="hookBtn" class="bauhaus-3d-btn bauhaus-round-btn bauhaus-round-main" type="button">
@@ -77,7 +80,6 @@
     </div>
   </div>
 
-  <script src="08game.js?v=20270101e"></script>
+  <script src="08game.js?v=20270102a"></script>
 </body>
 </html>
-
