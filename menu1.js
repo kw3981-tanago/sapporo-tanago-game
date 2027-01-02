@@ -425,7 +425,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const navigateNextFromMenu = () => {
     if (isTackleChangeMode) {
       try { sessionStorage.removeItem("tanago_change_tackle"); } catch (e) {}
-      window.location.href = "08game.html?v=20270102b";
+      window.location.href = "08game.html?v=20270102c";
       return;
     }
     window.dispatchEvent(new CustomEvent("tanago:openSpotSelect"));
@@ -445,6 +445,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const WIZARD_KEYS = isTackleChangeMode ? ["rod", "rig", "hook"] : ["gender", "costume", "rod", "rig", "hook"];
   let wizardTimer = null;
+  let pendingGuideMessage = "";
 
   const EQUIP_CATALOG = {
     gender: [
@@ -567,12 +568,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const selectedId = settings[categoryKey] || "";
     const selectedItem = list.find((it) => it.id === selectedId);
     const wIdx = WIZARD_KEYS.indexOf(categoryKey);
+    const guideHtml = pendingGuideMessage
+      ? '<span style="display:block;color:#b82015;font-weight:700;margin-bottom:0.25em;">' + escapeHtml(pendingGuideMessage) + "</span>"
+      : "";
     const statusText = selectedItem
       ? "現在の選択：【 " + selectedItem.name + " 】（タップで次へ）"
       : "未選択です。カードをタップして選択してください。";
 
     menuDetailBody.innerHTML =
-      '<p class="equip-status-note" id="equipStatusNote">' + statusText + "</p>" +
+      '<p class="equip-status-note" id="equipStatusNote">' + guideHtml + statusText + "</p>" +
       '<div class="equip-scroll-row" id="equipScrollRow"></div>';
 
     const row = document.getElementById("equipScrollRow");
@@ -608,6 +612,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!item.locked) {
         card.addEventListener("click", () => {
           if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
+          pendingGuideMessage = "";
           window.TanaGoMenuUtils.saveSetting(categoryKey, item.id);
           syncGoFishingReadyState();
           renderEquipSelector(categoryKey);
@@ -628,6 +633,7 @@ document.addEventListener("DOMContentLoaded", () => {
       row.appendChild(card);
     });
   }
+
   function renderRankingView() {
     let savedName = "", myBest = 0;
     try {
@@ -718,6 +724,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const closeDetailModal = () => {
     if (wizardTimer) { clearTimeout(wizardTimer); wizardTimer = null; }
+    pendingGuideMessage = "";
     if (!menuDetailOverlay) return;
     menuDetailOverlay.classList.remove("is-open");
     menuDetailOverlay.setAttribute("aria-hidden", "true");
@@ -729,15 +736,22 @@ document.addEventListener("DOMContentLoaded", () => {
     menuDetailOverlay.addEventListener("click", (e) => { if (e.target === menuDetailOverlay) closeDetailModal(); });
   }
 
-  const openAlert = () => {
-    if (settingAlertOverlay) { settingAlertOverlay.classList.add("is-open"); settingAlertOverlay.setAttribute("aria-hidden", "false"); }
-  };
   const closeAlert = () => {
     if (settingAlertOverlay) { settingAlertOverlay.classList.remove("is-open"); settingAlertOverlay.setAttribute("aria-hidden", "true"); }
   };
   if (goFishingHit) {
     goFishingHit.addEventListener("click", () => {
-      if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) { openAlert(); return; }
+      if (!window.TanaGoMenuUtils.isAllRequiredSettingsComplete()) {
+        const s = window.TanaGoMenuUtils.getSettings();
+        const firstUnsetKey = WIZARD_KEYS.find((k) => !s[k]) || WIZARD_KEYS[0];
+        const targetData = menuItemsData.find((it) => it.key === firstUnsetKey);
+        if (targetData) {
+          pendingGuideMessage = "まずは性別から、全てのセッティングをしてください。";
+          rotateCarouselToKey(firstUnsetKey);
+          openDetailModal(targetData);
+        }
+        return;
+      }
       navigateNextFromMenu();
     });
   }
