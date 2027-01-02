@@ -17,22 +17,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var styleEl = document.createElement("style");
   styleEl.textContent =
-    "#roundSubWindowBody{overflow:hidden;position:relative;user-select:none;-webkit-user-select:none;}" +
-    ".bait-stage{position:relative;width:100%;height:100%;touch-action:none;cursor:ew-resize;}" +
-    ".bait-canvas{width:100%;height:100%;display:block;}" +
+    "#roundSubWindow.is-bait-mode,#roundSubWindow.is-bait-mode #roundSubWindowBody{overflow:visible !important;}" +
+    "#roundSubWindowBody{position:relative;user-select:none;-webkit-user-select:none;}" +
+    ".bait-stage{position:relative;width:100%;height:100%;border-radius:50%;overflow:visible;touch-action:none;cursor:ew-resize;}" +
+    ".bait-canvas{width:100%;height:100%;border-radius:50%;display:block;}" +
     ".bait-guide-lines{position:absolute;top:0;bottom:0;left:7%;right:7%;pointer-events:none;display:grid;grid-template-columns:repeat(4,1fr);}" +
     ".bait-guide-col{position:relative;height:100%;}" +
     ".bait-guide-col:not(:last-child)::after{content:'';position:absolute;top:8%;bottom:8%;right:-1px;width:2px;background:repeating-linear-gradient(to bottom,#ffffff 0px,#ffffff 4px,transparent 4px,transparent 10px);box-shadow:0 0 2px rgba(0,0,0,0.55);}" +
-    ".bait-zone-label{position:absolute;top:29%;left:50%;transform:translateX(-50%);font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(12px,1.85vw,16px);color:#161412;background:rgba(255,255,255,0.88);padding:2px 6px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.3);}" +
+    ".bait-zone-label{position:absolute;top:29%;left:50%;transform:translateX(-50%);font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(20px,3.3vw,29px);color:#161412;background:rgba(255,255,255,0.92);padding:2px 7px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,0.35);}" +
     ".bait-zone-col.is-hover .bait-zone-label{background:#161412;color:#ffffff;}" +
-    ".bait-hint{position:absolute;top:9%;left:50%;transform:translateX(-50%);text-align:center;line-height:1.35;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(11px,1.55vw,14px);color:#ffffff;background:rgba(22,20,18,0.82);padding:4px 10px;white-space:nowrap;pointer-events:none;}" +
+    ".bait-hint{position:absolute;top:-2%;left:50%;transform:translateX(-50%);text-align:center;line-height:1.28;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(18px,2.8vw,25px);color:#ffffff;background:rgba(22,20,18,0.88);padding:6px 14px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.45);z-index:5;}" +
     "@keyframes tanagoCastBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,95,20,0),0 5px 12px rgba(0,0,0,0.45);filter:brightness(1);}50%{box-shadow:0 0 0 8px rgba(255,110,25,0.85),0 5px 16px rgba(255,90,0,0.9);filter:brightness(1.38);}}" +
     ".is-cast-blink{animation:tanagoCastBlink 0.72s ease-in-out infinite !important;}";
   document.head.appendChild(styleEl);
 
   var state = {
     hasBait: false, sizeKey: "sm", rRatio: 0.0044, amount: 0, hoverIdx: 3,
-    isAnimating: false, handOffsetX: 0, handOffsetY: 0, closeTimer: null, animId: null, rodLockId: null
+    isAnimating: false, holdRod75: false, handOffsetX: 0, handOffsetY: 0,
+    closeTimer: null, animId: null, rodLockId: null
   };
 
   window.TanagoBait = {
@@ -43,7 +45,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (state.amount <= 0) state.hasBait = false;
     }
   };
-
   var rodCache = { ready: false, cvs: null, drawW: 0, drawH: 0, pivotX: 0, pivotY: 0 };
   (function initRodCache() {
     var STAGE_W = 960, STAGE_H = 540;
@@ -89,6 +90,22 @@ document.addEventListener("DOMContentLoaded", function () {
     ctx.drawImage(rodCache.cvs, -rodCache.drawW * 0.012, -rodCache.drawH * 0.155, rodCache.drawW, rodCache.drawH);
     ctx.restore();
   }
+
+  function startRod75Loop() {
+    if (state.rodLockId) return;
+    function loop() {
+      var isBaitOpen = roundSubWindow.classList.contains("is-open") && baitBtn.classList.contains("is-active");
+      if (isBaitOpen || state.holdRod75) {
+        drawHandRodAngle(-75);
+        state.rodLockId = requestAnimationFrame(loop);
+      } else {
+        state.rodLockId = null;
+        drawHandRodAngle(0);
+      }
+    }
+    state.rodLockId = requestAnimationFrame(loop);
+  }
+
   var sprites = { ready: false, leftCvs: null, rightCvs: null, w: 0, h: 0, splitX: 0 };
 
   function buildMaskedSprites(img) {
@@ -149,7 +166,6 @@ document.addEventListener("DOMContentLoaded", function () {
   var esaImg = new Image();
   esaImg.onload = function () { buildMaskedSprites(esaImg); };
   esaImg.src = "08esa.jpg?v=20270102a";
-
   var stageEl = null, canvasEl = null, colEls = new Array(), hintEl = null;
 
   function renderBaitCanvas() {
@@ -231,6 +247,7 @@ document.addEventListener("DOMContentLoaded", function () {
         state.handOffsetX = -0.0375 * (1 - e3); state.handOffsetY = -0.01 * (1 - e3);
       } else {
         state.handOffsetX = 0; state.handOffsetY = 0; state.hasBait = true; state.amount = 100;
+        state.holdRod75 = true;
         renderBaitCanvas();
         if (hintEl) hintEl.textContent = z.label + "サイズ完了！";
         state.closeTimer = setTimeout(function () {
@@ -253,6 +270,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (state.closeTimer) { clearTimeout(state.closeTimer); state.closeTimer = null; }
     if (state.animId) { cancelAnimationFrame(state.animId); state.animId = null; }
     state.isAnimating = false; state.handOffsetX = 0; state.handOffsetY = 0;
+    roundSubWindow.classList.add("is-bait-mode");
 
     roundSubWindowBody.innerHTML = "";
     stageEl = document.createElement("div");
@@ -311,26 +329,13 @@ document.addEventListener("DOMContentLoaded", function () {
     requestAnimationFrame(renderBaitCanvas);
   }
 
-  function startRod75Loop() {
-    if (state.rodLockId) return;
-    function loop() {
-      if (roundSubWindow.classList.contains("is-open") && baitBtn.classList.contains("is-active")) {
-        drawHandRodAngle(-75);
-        state.rodLockId = requestAnimationFrame(loop);
-      } else {
-        state.rodLockId = null;
-        drawHandRodAngle(0);
-      }
-    }
-    state.rodLockId = requestAnimationFrame(loop);
-  }
-
   function syncWindowState() {
     var isBaitOpen = roundSubWindow.classList.contains("is-open") && baitBtn.classList.contains("is-active");
     if (isBaitOpen) {
       startRod75Loop();
       mountBaitUI();
     } else {
+      roundSubWindow.classList.remove("is-bait-mode");
       if (state.closeTimer) { clearTimeout(state.closeTimer); state.closeTimer = null; }
       if (state.animId) { cancelAnimationFrame(state.animId); state.animId = null; }
       state.isAnimating = false;
@@ -345,6 +350,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (castRigBtn) {
     castRigBtn.addEventListener("click", function () {
       castRigBtn.classList.remove("is-cast-blink");
+      state.holdRod75 = false;
     });
   }
 });
