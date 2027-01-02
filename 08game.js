@@ -24,14 +24,14 @@ document.addEventListener("DOMContentLoaded", () => {
       leftPct: 16.5,
       bottomPct: 7.2,
       heightPct: 44.8,
-      wristRatioX: 0.835,
-      wristRatioY: 0.435
+      wristRatioX: 0.822,
+      wristRatioY: 0.432
     },
     handRod: {
       src: "08hand01.jpg",
-      widthPct: 23.5,
-      pivotRatioX: 0.008,
-      pivotRatioY: 0.145,
+      widthPct: 20.0,
+      pivotRatioX: 0.012,
+      pivotRatioY: 0.155,
       baseAngleDeg: 0
     }
   };
@@ -45,6 +45,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const notFoundOverlay = document.getElementById("notFoundOverlay");
   const notFoundBackBtn = document.getElementById("notFoundBackBtn");
   const changeTackleBtn = document.getElementById("changeTackleBtn");
+  const castRigBtn = document.getElementById("castRigBtn");
+  const castRigLabel = document.getElementById("castRigLabel");
   const baitBtn = document.getElementById("baitBtn");
   const temptBtn = document.getElementById("temptBtn");
   const hookBtn = document.getElementById("hookBtn");
@@ -53,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let isNavigating = false;
   let activeSubWindow = null;
+  let isRigInWater = true;
   let actionOffsetDeg = 0;
   let actionAnimId = null;
 
@@ -150,7 +153,6 @@ document.addEventListener("DOMContentLoaded", () => {
     trimCvs.getContext("2d").drawImage(cvs, tx, ty, tw, th, 0, 0, tw, th);
     return { cvs: trimCvs, w: tw, h: th };
   }
-
   let anglerRenderInfo = null;
   let handRodSprite = null;
 
@@ -194,7 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     renderSceneSprites();
   };
-  anglerImg.src = LAYOUT_CONFIG.angler.src + "?v=20270101e";
+  anglerImg.src = LAYOUT_CONFIG.angler.src + "?v=20270102a";
 
   const handImg = new Image();
   handImg.onload = () => {
@@ -204,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
     handRodSprite = { cvs: sprite.cvs, drawW, drawH };
     renderSceneSprites();
   };
-  handImg.src = LAYOUT_CONFIG.handRod.src + "?v=20270101e";
+  handImg.src = LAYOUT_CONFIG.handRod.src + "?v=20270102a";
 
   function triggerWristAction(peakUpDeg, upMs, holdMs, downMs) {
     if (actionAnimId) cancelAnimationFrame(actionAnimId);
@@ -237,8 +239,11 @@ document.addEventListener("DOMContentLoaded", () => {
     actionAnimId = requestAnimationFrame(step);
   }
 
-  if (temptBtn) temptBtn.addEventListener("click", () => triggerWristAction(3, 110, 70, 180));
-  if (hookBtn) hookBtn.addEventListener("click", () => triggerWristAction(45, 95, 160, 280));
+  function syncCastRigLabel() {
+    if (castRigLabel) {
+      castRigLabel.textContent = isRigInWater ? "仕掛け取込み" : "仕掛け振出し";
+    }
+  }
 
   function toggleRoundSubWindow(mode) {
     if (!roundSubWindow) return;
@@ -249,8 +254,28 @@ document.addEventListener("DOMContentLoaded", () => {
     if (baitBtn) baitBtn.classList.toggle("is-active", activeSubWindow === "bait");
   }
 
+  if (castRigBtn) {
+    castRigBtn.addEventListener("click", () => {
+      isRigInWater = !isRigInWater;
+      syncCastRigLabel();
+      if (isRigInWater && activeSubWindow === "bait") {
+        toggleRoundSubWindow("bait");
+      }
+    });
+  }
+
+  if (temptBtn) temptBtn.addEventListener("click", () => triggerWristAction(3, 110, 70, 180));
+  if (hookBtn) hookBtn.addEventListener("click", () => triggerWristAction(45, 95, 160, 280));
   if (zoomRigBtn) zoomRigBtn.addEventListener("click", () => toggleRoundSubWindow("zoom"));
-  if (baitBtn) baitBtn.addEventListener("click", () => toggleRoundSubWindow("bait"));
+  if (baitBtn) {
+    baitBtn.addEventListener("click", () => {
+      toggleRoundSubWindow("bait");
+      if (activeSubWindow === "bait") {
+        isRigInWater = false;
+        syncCastRigLabel();
+      }
+    });
+  }
 
   if (changeTackleBtn) {
     changeTackleBtn.addEventListener("click", () => {
@@ -261,7 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
         sessionStorage.setItem("tanago_game_sec", String(gameElapsedSec));
         sessionStorage.setItem("tanago_count", String(tanagoCount));
       } catch (e) {}
-      window.location.href = "menu.html";
+      window.location.href = "menu.html?mode=tackle&v=20270102a";
     });
   }
 
@@ -287,6 +312,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  syncCastRigLabel();
   renderHudStatus();
   const hudTimerId = setInterval(() => {
     gameElapsedSec += 1;
