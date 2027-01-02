@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var baitBtn = document.getElementById("baitBtn");
   var castRigBtn = document.getElementById("castRigBtn");
   var castRigLabel = document.getElementById("castRigLabel");
+  var handRodCanvas = document.getElementById("handRodCanvas");
   if (!roundSubWindow || !roundSubWindowBody || !baitBtn) return;
 
   var BG_COLORS = { pool: "#7d8084", default: "#7a7d80" };
@@ -19,19 +20,19 @@ document.addEventListener("DOMContentLoaded", function () {
     "#roundSubWindowBody{overflow:hidden;position:relative;user-select:none;-webkit-user-select:none;}" +
     ".bait-stage{position:relative;width:100%;height:100%;touch-action:none;cursor:ew-resize;}" +
     ".bait-canvas{width:100%;height:100%;display:block;}" +
-    ".bait-guide-lines{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(4,1fr);}" +
-    ".bait-guide-col{border-right:2px dashed #ff33aa;position:relative;height:100%;}" +
-    ".bait-guide-col:last-child{border-right:none;}" +
-    ".bait-zone-label{position:absolute;bottom:14%;left:50%;transform:translateX(-50%);font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(14px,2.4vw,20px);color:#161412;background:rgba(255,255,255,0.75);padding:2px 7px;white-space:nowrap;}" +
+    ".bait-guide-lines{position:absolute;top:0;bottom:0;left:7%;right:7%;pointer-events:none;display:grid;grid-template-columns:repeat(4,1fr);}" +
+    ".bait-guide-col{position:relative;height:100%;}" +
+    ".bait-guide-col:not(:last-child)::after{content:'';position:absolute;top:8%;bottom:8%;right:-1px;width:2px;background:repeating-linear-gradient(to bottom,#ffffff 0px,#ffffff 4px,transparent 4px,transparent 10px);box-shadow:0 0 2px rgba(0,0,0,0.55);}" +
+    ".bait-zone-label{position:absolute;top:29%;left:50%;transform:translateX(-50%);font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(12px,1.85vw,16px);color:#161412;background:rgba(255,255,255,0.88);padding:2px 6px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.3);}" +
     ".bait-zone-col.is-hover .bait-zone-label{background:#161412;color:#ffffff;}" +
-    ".bait-hint{position:absolute;top:10%;left:50%;transform:translateX(-50%);font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(12px,1.8vw,15px);color:#ffffff;background:rgba(22,20,18,0.78);padding:3px 10px;white-space:nowrap;pointer-events:none;}" +
+    ".bait-hint{position:absolute;top:9%;left:50%;transform:translateX(-50%);text-align:center;line-height:1.35;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(11px,1.55vw,14px);color:#ffffff;background:rgba(22,20,18,0.82);padding:4px 10px;white-space:nowrap;pointer-events:none;}" +
     "@keyframes tanagoCastBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,95,20,0),0 5px 12px rgba(0,0,0,0.45);filter:brightness(1);}50%{box-shadow:0 0 0 8px rgba(255,110,25,0.85),0 5px 16px rgba(255,90,0,0.9);filter:brightness(1.38);}}" +
     ".is-cast-blink{animation:tanagoCastBlink 0.72s ease-in-out infinite !important;}";
   document.head.appendChild(styleEl);
 
   var state = {
     hasBait: false, sizeKey: "sm", rRatio: 0.0044, amount: 0, hoverIdx: 3,
-    isAnimating: false, handOffsetX: 0, handOffsetY: 0, closeTimer: null, animId: null
+    isAnimating: false, handOffsetX: 0, handOffsetY: 0, closeTimer: null, animId: null, rodLockId: null
   };
 
   window.TanagoBait = {
@@ -43,6 +44,51 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   };
 
+  var rodCache = { ready: false, cvs: null, drawW: 0, drawH: 0, pivotX: 0, pivotY: 0 };
+  (function initRodCache() {
+    var STAGE_W = 960, STAGE_H = 540;
+    var aImg = new Image();
+    aImg.onload = function () {
+      var aScale = (STAGE_H * 0.448) / Math.max(1, aImg.naturalHeight);
+      var aW = Math.max(1, Math.round(aImg.naturalWidth * aScale)), aH = Math.max(1, Math.round(STAGE_H * 0.448));
+      var drawX = STAGE_W * 0.165, drawY = STAGE_H - STAGE_H * 0.072 - aH;
+      rodCache.pivotX = drawX + aW * 0.822;
+      rodCache.pivotY = drawY + aH * 0.432;
+      var hImg = new Image();
+      hImg.onload = function () {
+        var s = STAGE_H / Math.max(1, hImg.naturalHeight), w = Math.max(1, Math.round(hImg.naturalWidth * s)), h = STAGE_H;
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        var cx = c.getContext("2d"); cx.drawImage(hImg, 0, 0, w, h);
+        var id = cx.getImageData(0, 0, w, h), dt = id.data, minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+        for (var i = 0; i < w * h; i++) {
+          var p = i * 4, r = dt[p], g = dt[p + 1], b = dt[p + 2], diff = Math.max(r, g, b) - Math.min(r, g, b), minC = Math.min(r, g, b);
+          if (minC >= 236 && diff <= 14) dt[p + 3] = 0;
+          else if (minC >= 215 && diff <= 18) dt[p + 3] = Math.round(255 * Math.max(0, Math.min(1, (236 - minC) / 21)));
+          if (dt[p + 3] > 20) { var ix = i % w, iy = (i - ix) / w; if (ix < minX) minX = ix; if (ix > maxX) maxX = ix; if (iy < minY) minY = iy; if (iy > maxY) maxY = iy; found = true; }
+        }
+        cx.putImageData(id, 0, 0);
+        if (found && maxX > minX && maxY > minY) {
+          var tx = Math.max(0, minX - 2), ty = Math.max(0, minY - 2), tw = Math.min(w - tx, maxX - minX + 5), th = Math.min(h - ty, maxY - minY + 5);
+          var tc = document.createElement("canvas"); tc.width = tw; tc.height = th; tc.getContext("2d").drawImage(c, tx, ty, tw, th, 0, 0, tw, th);
+          rodCache.cvs = tc; rodCache.drawW = STAGE_W * 0.20; rodCache.drawH = rodCache.drawW * (th / Math.max(1, tw)); rodCache.ready = true;
+        }
+      };
+      hImg.src = "08hand01.jpg?v=20270102a";
+    };
+    aImg.src = "00basemen.jpg?v=20270102a";
+  })();
+
+  function drawHandRodAngle(deg) {
+    if (!handRodCanvas || !rodCache.ready) return;
+    handRodCanvas.width = 960; handRodCanvas.height = 540;
+    var ctx = handRodCanvas.getContext("2d");
+    ctx.clearRect(0, 0, 960, 540);
+    ctx.save();
+    ctx.translate(rodCache.pivotX, rodCache.pivotY);
+    ctx.rotate((deg * Math.PI) / 180);
+    ctx.drawImage(rodCache.cvs, -rodCache.drawW * 0.012, -rodCache.drawH * 0.155, rodCache.drawW, rodCache.drawH);
+    ctx.restore();
+  }
   var sprites = { ready: false, leftCvs: null, rightCvs: null, w: 0, h: 0, splitX: 0 };
 
   function buildMaskedSprites(img) {
@@ -103,6 +149,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var esaImg = new Image();
   esaImg.onload = function () { buildMaskedSprites(esaImg); };
   esaImg.src = "08esa.jpg?v=20270102a";
+
   var stageEl = null, canvasEl = null, colEls = new Array(), hintEl = null;
 
   function renderBaitCanvas() {
@@ -172,16 +219,16 @@ document.addEventListener("DOMContentLoaded", function () {
       var el = now - t0;
       if (el < durLeft) {
         var e1 = 1 - Math.pow(1 - el / durLeft, 2);
-        state.handOffsetX = -0.075 * e1; state.handOffsetY = -0.012 * e1;
+        state.handOffsetX = -0.0375 * e1; state.handOffsetY = -0.01 * e1;
       } else if (el < durLeft + durArc) {
         var p2 = (el - durLeft) / durArc, ang = p2 * Math.PI;
-        state.handOffsetX = -0.075 - Math.sin(ang) * 0.032;
-        state.handOffsetY = -0.012 + Math.sin(ang * 2) * 0.022;
+        state.handOffsetX = -0.0375 - Math.sin(ang) * 0.018;
+        state.handOffsetY = -0.01 + Math.sin(ang * 2) * 0.018;
         if (p2 >= 0.55 && !state.hasBait) { state.hasBait = true; state.amount = 100; }
       } else if (el < total) {
         var p3 = (el - durLeft - durArc) / durBack;
         var e3 = p3 < 0.5 ? 2 * p3 * p3 : 1 - Math.pow(-2 * p3 + 2, 2) / 2;
-        state.handOffsetX = -0.075 * (1 - e3); state.handOffsetY = -0.012 * (1 - e3);
+        state.handOffsetX = -0.0375 * (1 - e3); state.handOffsetY = -0.01 * (1 - e3);
       } else {
         state.handOffsetX = 0; state.handOffsetY = 0; state.hasBait = true; state.amount = 100;
         renderBaitCanvas();
@@ -193,7 +240,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (castRigLabel) castRigLabel.textContent = "仕掛け振込み";
             castRigBtn.classList.add("is-cast-blink");
           }
-        }, 500);
+        }, 1000);
         return;
       }
       renderBaitCanvas();
@@ -231,7 +278,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     hintEl = document.createElement("div");
     hintEl.className = "bait-hint";
-    hintEl.textContent = "左右スライドでサイズ決定";
+    hintEl.innerHTML = "特大･大･中･小から選び、<br />縦にスライドしよう！";
     stageEl.appendChild(hintEl);
 
     var isSliding = false;
@@ -240,14 +287,14 @@ document.addEventListener("DOMContentLoaded", function () {
       isSliding = true;
       var nx = getNormalizedX(e.clientX, e.clientY);
       updateZoneHighlight(Math.floor(nx * 4));
-      state.handOffsetX = (nx - 0.75) * 0.04;
+      state.handOffsetX = (nx - 0.75) * 0.03;
       renderBaitCanvas();
     });
     stageEl.addEventListener("pointermove", function (e) {
       if (!isSliding || state.isAnimating) return;
       var nx = getNormalizedX(e.clientX, e.clientY);
       updateZoneHighlight(Math.floor(nx * 4));
-      state.handOffsetX = (nx - 0.75) * 0.04;
+      state.handOffsetX = (nx - 0.75) * 0.03;
       renderBaitCanvas();
     });
     stageEl.addEventListener("pointerup", function (e) {
@@ -264,9 +311,24 @@ document.addEventListener("DOMContentLoaded", function () {
     requestAnimationFrame(renderBaitCanvas);
   }
 
+  function startRod75Loop() {
+    if (state.rodLockId) return;
+    function loop() {
+      if (roundSubWindow.classList.contains("is-open") && baitBtn.classList.contains("is-active")) {
+        drawHandRodAngle(-75);
+        state.rodLockId = requestAnimationFrame(loop);
+      } else {
+        state.rodLockId = null;
+        drawHandRodAngle(0);
+      }
+    }
+    state.rodLockId = requestAnimationFrame(loop);
+  }
+
   function syncWindowState() {
     var isBaitOpen = roundSubWindow.classList.contains("is-open") && baitBtn.classList.contains("is-active");
     if (isBaitOpen) {
+      startRod75Loop();
       mountBaitUI();
     } else {
       if (state.closeTimer) { clearTimeout(state.closeTimer); state.closeTimer = null; }
